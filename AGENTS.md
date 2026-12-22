@@ -16,7 +16,7 @@ Netcode for GameObjects, целевая платформа Windows/PC.
 ## Технический стек
 
 - Unity 6000.7.1f1 (LTS), рендер URP, C# 9 (Unity 6 runtime)
-- Netcode for GameObjects (NGO) 2.x + **Unity Transport (UTP)** — прямое подключение по IP.
+- Netcode for GameObjects (NGO) **3.x** + **Unity Transport (UTP)** — прямое подключение по IP.
   **Steam НЕ используется.** Хост создаёт сервер, клиенты вводят IPv4/домен → подключение.
   Для игры через интернет — Radmin VPN / Hamachi / порт-форвардинг (порт по умолчанию 7777).
 - Физика: встроенный PhysX, персонажи — CharacterController + фейковый рэгдолл (без честной ragdoll-физики)
