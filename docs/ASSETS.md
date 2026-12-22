@@ -51,11 +51,12 @@
 ## Пайплайн: Астра → Blender → Unity
 
 1. **Промпт для Астры** (шаблон):
-   > Напиши Python-скрипт для Blender 4.x (bpy API): low-poly модель <ОБЪЕКТ> в
+   > Напиши Python-скрипт для Blender 5.x (bpy API, версия Blender 5.3.1): low-poly модель <ОБЪЕКТ> в
    > мультяшном стиле. Требования: масштаб 1 unit = 1 метр, pivot в ногах/основании,
    > flat-shading, палитра [цвета], полигонаж ≤ <N>, материал с именем `mat_<имя>`.
    > В конце скрипта — экспорт в FBX рядом со скриптом. Без зависимостей вне bpy.
-2. **Запуск:** `blender --background --python script.py` (headless, окно Блендера не нужно).
+2. **Запуск:** `& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --background --python script.py`
+   (Blender 5.3.1, установлен через Steam — окно Блендера не нужно, работает headless).
 3. **Ревью:** открываем FBX в Блендере/Unity, делаем скриншот, правки — новым прогоном скрипта.
 4. **Импорт в Unity:** `Assets/_Project/Art/Models/<Имя>/`, материалы перекрашиваем в URP при необходимости.
 5. Blender-исходники `.blend` и скрипты — в `art-src/` (вне Assets, Unity их не импортирует).
