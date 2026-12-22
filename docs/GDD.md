@@ -18,7 +18,7 @@ Chameleon (маскировка, суспенз, наглость), Human Fall F
 |---|---|
 | Игроки | 6 (1 браконьер + 5 хамелеонов), поддержать 1+3 |
 | Раунд | 12–15 минут |
-| Движок | Unity 6 LTS, Netcode for GameObjects, Steam |
+| Движок | Unity 6 LTS, Netcode for GameObjects + Unity Transport (IP, без Steam) |
 | Жанр | социальный стелс / проп-хант с сюжетным финалом |
 
 ## Условия победы

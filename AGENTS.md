@@ -2,7 +2,7 @@
 
 Ты работаешь в репозитории игры «Chameleon: Дай показания» — асимметричный
 кооп-стелс 5+1 (5 хамелеонов против браконьера-игрока), Unity 6000.7.1f1, C#,
-Netcode for GameObjects, целевая платформа Steam/PC.
+Netcode for GameObjects, целевая платформа Windows/PC.
 
 ## Суть игры в одном абзаце
 
@@ -16,7 +16,9 @@ Netcode for GameObjects, целевая платформа Steam/PC.
 ## Технический стек
 
 - Unity 6000.7.1f1 (LTS), рендер URP, C# 9 (Unity 6 runtime)
-- Netcode for GameObjects (NGO) 2.x + Steam transport (Facepunch.Steamworks или Steamworks.NET)
+- Netcode for GameObjects (NGO) 2.x + **Unity Transport (UTP)** — прямое подключение по IP.
+  **Steam НЕ используется.** Хост создаёт сервер, клиенты вводят IPv4/домен → подключение.
+  Для игры через интернет — Radmin VPN / Hamachi / порт-форвардинг (порт по умолчанию 7777).
 - Физика: встроенный PhysX, персонажи — CharacterController + фейковый рэгдолл (без честной ragdoll-физики)
 - IDE: VS Code (+ расширение Unity), git через GitHub
 
@@ -48,6 +50,7 @@ docs/
 
 1. **Namespaces:** всё под `Chameleon.<Module>` (`Chameleon.Camouflage`, `Chameleon.Poacher`...).
 2. **Сетевые правила (самое важное):**
+   - Транспорт — Unity Transport, прямое подключение по IP. Никаких Steam-API вызовов: игра должна работать без Steam (Radmin VPN/порт-форвардинг). Если в будущем понадобится Steam-транспорт — он добавляется отдельным модулем, не вплетается в игровую логику.
    - Любое состояние, видимое другим игрокам, — через `NetworkVariable<T>` или RPC. Никаких синхронизаций через `FindObjectOfType` каждые кадр.
    - Логика владения: хамелеон управляет своей маскировкой, браконьер — своими действиями; сервер авторитарен по поимке/изъятию улик.
    - Не ставить `NetworkObject` спавн в `Awake`; только через `NetworkManager` спавнер.
