@@ -4,54 +4,70 @@ using UnityEngine;
 namespace Chameleon.Camouflage
 {
     [DisallowMultipleComponent]
-    public sealed class ThreatSource : MonoBehaviour
+    public sealed class ThreatSource : MonoBehaviour, IThreatSource
     {
         [SerializeField] private Transform _aimPoint;
+        [SerializeField] private bool _isSuspicious;
         public Transform AimPoint => _aimPoint ? _aimPoint : transform;
+        public Vector3 Position => AimPoint.position;
+        public bool IsSuspicious => _isSuspicious;
 
         private void OnEnable() { if (Application.isPlaying) LocalThreats.Register(this); }
         private void OnDisable() => LocalThreats.Unregister(this);
     }
 
-    /// <summary>A local presentation choice. No scene scans, target IDs or network writes.</summary>
+    /// <summary>Register on enable, unregister on disable/disposal. No scene scans or network writes.</summary>
     public static class LocalThreats
     {
-        private static readonly List<ThreatSource> Active = new List<ThreatSource>();
-        private static ThreatSource _override;
+        private static readonly List<IThreatSource> Active = new List<IThreatSource>();
+        private static IThreatSource _override;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset() { Active.Clear(); _override = null; }
 
-        internal static void Register(ThreatSource source)
+        private static bool Available(IThreatSource source)
         {
-            if (source && !Active.Contains(source)) Active.Add(source);
+            if (ReferenceEquals(source, null) || (source is Object obj && !obj)) return false;
+            return !(source is Behaviour component) || component.isActiveAndEnabled;
         }
-        internal static void Unregister(ThreatSource source)
+        private static int IndexOf(IThreatSource source)
         {
-            Active.Remove(source);
-            if (_override == source) _override = null;
+            for (int i = 0; i < Active.Count; i++)
+                if (ReferenceEquals(Active[i], source)) return i;
+            return -1;
         }
+        public static void Register(IThreatSource source)
+        {
+            if (Available(source) && IndexOf(source) < 0) Active.Add(source);
+        }
+        public static void Unregister(IThreatSource source)
+        {
+            int index = IndexOf(source);
+            if (index >= 0) Active.RemoveAt(index);
+            if (ReferenceEquals(_override, source)) _override = null;
+        }
+        public static void SetOverride(IThreatSource source) =>
+            _override = Available(source) && IndexOf(source) >= 0 ? source : null;
 
-        public static void SetOverride(ThreatSource source)
-        {
-            _override = source && source.isActiveAndEnabled && Active.Contains(source) ? source : null;
-        }
-
-        public static bool TryGetCurrent(Vector3 observer, out ThreatSource source)
+        // Only gaze honors the local override. A nearby secondary threat must still affect calmness.
+        public static bool TryGetCurrent(Vector3 observer, out IThreatSource source)
         {
             source = _override;
-            if (source && source.isActiveAndEnabled) return true;
+            return Available(source) || TryGetNearest(observer, out source);
+        }
+        public static bool TryGetNearest(Vector3 observer, out IThreatSource source)
+        {
             source = null;
             float best = float.PositiveInfinity;
             foreach (var candidate in Active)
             {
-                if (!candidate || !candidate.isActiveAndEnabled) continue;
-                float distance = (candidate.AimPoint.position - observer).sqrMagnitude;
+                if (!Available(candidate)) continue;
+                float distance = (candidate.Position - observer).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;
                 source = candidate;
             }
-            return source != null;
+            return !ReferenceEquals(source, null);
         }
     }
 }

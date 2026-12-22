@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fd95f7caa116ea45a44ecebe80ee752, type: 3}
+  m_Name: Calmness
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.CalmnessConfig
+  <StartCalmness>k__BackingField: 1
+  <Radius>k__BackingField: 6
+  <DrainRate>k__BackingField: 0.18
+  <RecoveryRate>k__BackingField: 0.12
+  <BreathMoveMultiplier>k__BackingField: 0.3
+  <CalmThreshold>k__BackingField: 0.7
+  <NervousThreshold>k__BackingField: 0.3
+  <CalmTipDegrees>k__BackingField: 0.6
+  <NervousTipDegrees>k__BackingField: 8
+  <MaxTipDegrees>k__BackingField: 14
+  <CalmFrequencyHz>k__BackingField: 0.6
+  <NervousFrequencyHz>k__BackingField: 4.5
+  <PhasePerSegment>k__BackingField: 0.55
+  <TailBaseWeight>k__BackingField: 0.35
+  <CalmColor>k__BackingField: {r: 0.2, g: 0.81, b: 0.36, a: 1}
+  <MidColor>k__BackingField: {r: 1, g: 0.81, b: 0.16, a: 1}
+  <NervousColor>k__BackingField: {r: 0.93, g: 0.2, b: 0.15, a: 1}
+  <DebugCenterOffset>k__BackingField: {x: 6, y: 0, z: 0}
+  <DebugAmplitude>k__BackingField: 5
+  <DebugPeriod>k__BackingField: 12

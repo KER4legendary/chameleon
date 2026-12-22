@@ -47,7 +47,7 @@ namespace Chameleon.Camouflage
             }
             bool held = _heldFrame == Time.frameCount && _morph.IsOwner;
             Vector3? point = !held && LocalThreats.TryGetCurrent(transform.position, out var threat)
-                ? threat.AimPoint.position : (Vector3?)null;
+                ? threat.Position : (Vector3?)null;
             _left.Step(point, _config, Time.deltaTime, held);
             _right.Step(point, _config, Time.deltaTime, held);
         }

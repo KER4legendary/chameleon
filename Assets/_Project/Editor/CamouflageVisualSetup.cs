@@ -62,6 +62,7 @@ namespace Chameleon.EditorTools
             try
             {
                 EyeTrackingSetup.Bind(root);
+                CalmnessSetup.BindVisuals(root,baseline);
                 var rig=root.GetComponent<ChameleonRig>();
                 var skin=root.GetComponent<CamouflageSkin>();
                 if (!skin)skin=root.AddComponent<CamouflageSkin>();

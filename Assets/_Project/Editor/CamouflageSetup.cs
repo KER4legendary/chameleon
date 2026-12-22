@@ -28,6 +28,7 @@ namespace Chameleon.EditorTools
                 var aim = root.GetComponent<CamouflageAim>();
                 if (!aim) aim = root.AddComponent<CamouflageAim>();
                 if (!root.GetComponent<ChameleonCamouflage>()) root.AddComponent<ChameleonCamouflage>();
+                CalmnessSetup.Bind(root);
                 var so = new SerializedObject(aim);
                 so.FindProperty("_config").objectReferenceValue = cfg;
                 so.ApplyModifiedPropertiesWithoutUndo();

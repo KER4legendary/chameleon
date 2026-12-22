@@ -48,15 +48,15 @@ namespace Chameleon.EditorTools
             var tip = new GameObject("aim point").transform;
             tip.SetParent(far.transform,false); tip.position=at+Vector3.up*.25f;
             var so=new SerializedObject(far);so.FindProperty("_aimPoint").objectReferenceValue=tip;so.ApplyModifiedPropertiesWithoutUndo();
-            Check(LocalThreats.TryGetCurrent(at,out var pick)&&pick==far&&far.AimPoint==tip,"Optional world aim point");
+            Check(LocalThreats.TryGetCurrent(at,out var pick)&&ReferenceEquals(pick,far)&&far.AimPoint==tip,"Optional world aim point");
             LocalThreats.SetOverride(near);
-            Check(LocalThreats.TryGetCurrent(at,out pick)&&pick==near,"Local override");
+            Check(LocalThreats.TryGetCurrent(at,out pick)&&ReferenceEquals(pick,near),"Local override");
             near.enabled=false;
-            Check(LocalThreats.TryGetCurrent(at,out pick)&&pick==far,"Disabled override must fall back");
+            Check(LocalThreats.TryGetCurrent(at,out pick)&&ReferenceEquals(pick,far),"Disabled override must fall back");
             Object.DestroyImmediate(far.gameObject);
             Check(!LocalThreats.TryGetCurrent(at,out _),"No threat must return none");
             near.enabled=true;
-            Check(LocalThreats.TryGetCurrent(at,out pick)&&pick==near,"Re-enabled source");
+            Check(LocalThreats.TryGetCurrent(at,out pick)&&ReferenceEquals(pick,near),"Re-enabled source");
             LocalThreats.SetOverride(near); Object.DestroyImmediate(near.gameObject);
             Check(!LocalThreats.TryGetCurrent(at,out _),"Destroyed override must be removed");
         }

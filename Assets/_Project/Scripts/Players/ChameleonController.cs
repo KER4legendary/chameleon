@@ -10,7 +10,7 @@ namespace Chameleon.Players
         [SerializeField] private ChameleonConfig _config;
         private CharacterController _motor;
         private NetworkLocomotion _network;
-        private ILocomotionModifier _modifier;
+        private ILocomotionModifier[] _modifiers;
         private ChameleonInput _input;
         private Transform _movementFrame;
         private Vector3 _horizontalVelocity;
@@ -19,13 +19,27 @@ namespace Chameleon.Players
         public ChameleonConfig Config => _config;
         public LocomotionSnapshot Motion => _network.Motion;
         public ChameleonInput LocalInput => _input;
+        public float CurrentSpeedMultiplier
+        {
+            get
+            {
+                float combined = 1f;
+                if (_modifiers == null) return combined;
+                foreach (var modifier in _modifiers)
+                {
+                    if (modifier is Behaviour b && (!b || !b.isActiveAndEnabled)) continue;
+                    combined *= Mathf.Max(0f, modifier.SpeedMultiplier);
+                }
+                return combined;
+            }
+        }
         public void SetMovementFrame(Transform frame) => _movementFrame = frame;
 
         private void Awake()
         {
             _motor = GetComponent<CharacterController>();
             _network = GetComponent<NetworkLocomotion>();
-            _modifier = GetComponent<ILocomotionModifier>();
+            _modifiers = GetComponents<ILocomotionModifier>();
         }
 
         public override void OnNetworkSpawn() => UpdateInputOwnership();
@@ -73,7 +87,7 @@ namespace Chameleon.Players
             var dt = Time.deltaTime;
             var direction = CameraRelativeDirection(_input.Move, _movementFrame ? _movementFrame.eulerAngles.y : 0f);
             var sprint = _input.Sprint && direction.sqrMagnitude > 0f;
-            var target = direction * ((sprint ? _config.RunSpeed : _config.WalkSpeed) * (_modifier?.SpeedMultiplier ?? 1f));
+            var target = direction * ((sprint ? _config.RunSpeed : _config.WalkSpeed) * CurrentSpeedMultiplier);
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, target, _config.Acceleration * dt);
             if (_horizontalVelocity.sqrMagnitude > _config.StopSpeedEpsilon * _config.StopSpeedEpsilon)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
