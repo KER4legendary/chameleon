@@ -9,8 +9,8 @@
 
 ## Неделя 0: Фундамент
 - [x] Git-репозиторий, `.gitignore`, структура папок, документация
-- [ ] Unity Hub + редактор 6000.7.1f1 + лицензия Personal (аккаунт Unity)
-- [ ] Проект Unity (URP), импорт Netcode for GameObjects + Unity Transport
+- [x] Unity Hub + редактор 6000.7.1f1 + лицензия Personal (аккаунт Unity)
+- [x] Проект Unity (URP), импорт Netcode for GameObjects + Unity Transport
 - [ ] «Пустая катка»: хост создаёт сервер → клиент подключается по IP → 2 капсулы видят друг друга (тест через Radmin VPN или localhost)
 
 **Критерий:** два окна игры подключаются друг к другу по IP-адресу (localhost для теста, Radmin VPN — для проверки с другом). Steam не нужен.
