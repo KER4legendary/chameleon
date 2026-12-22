@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4d51cf5dac95194eb76c927d57fef4c, type: 3}
+  m_Name: Chameleon
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Players.ChameleonConfig
+  <WalkSpeed>k__BackingField: 2
+  <RunSpeed>k__BackingField: 4.5
+  <Acceleration>k__BackingField: 12
+  <TurnSpeed>k__BackingField: 540
+  <Gravity>k__BackingField: 20
+  <GroundStickSpeed>k__BackingField: 2
+  <RemoteSmoothing>k__BackingField: 14
+  <StopSpeedEpsilon>k__BackingField: 0.02
+  <StrideLength>k__BackingField: 1.65
+  <BodyRollDegrees>k__BackingField: 9
+  <SquashStretchAmount>k__BackingField: 0.09
+  <PivotHeight>k__BackingField: 1.15
+  <LookSensitivity>k__BackingField: 0.15
+  <ZoomStep>k__BackingField: 0.6
+  <MinDistance>k__BackingField: 3
+  <MaxDistance>k__BackingField: 8
+  <StartDistance>k__BackingField: 5
+  <MinPitch>k__BackingField: -15
+  <MaxPitch>k__BackingField: 75
+  <StartPitch>k__BackingField: 25

@@ -1,0 +1,26 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Chameleon.Players
+{
+    public struct LocomotionSnapshot : INetworkSerializable, IEquatable<LocomotionSnapshot>
+    {
+        public Vector3 Position;
+        public float Yaw;
+        public float PlanarSpeed;
+        public bool IsRunning;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Position);
+            serializer.SerializeValue(ref Yaw);
+            serializer.SerializeValue(ref PlanarSpeed);
+            serializer.SerializeValue(ref IsRunning);
+        }
+
+        public bool Equals(LocomotionSnapshot other) =>
+            Position.Equals(other.Position) && Yaw.Equals(other.Yaw) &&
+            PlanarSpeed.Equals(other.PlanarSpeed) && IsRunning == other.IsRunning;
+    }
+}
