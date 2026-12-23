@@ -9,6 +9,7 @@ namespace Chameleon.Core
     public sealed class GameNetworkUI : MonoBehaviour
     {
         private const ushort Port = 7777;
+        [SerializeField] private string _sessionTitle = "Неделя 0 — пустая катка";
 
         private string _ip = "127.0.0.1";
         private string _status = "Выбери режим.";
@@ -22,7 +23,7 @@ namespace Chameleon.Core
 
             GUILayout.BeginArea(new Rect(20f, 20f, 340f, 300f), GUI.skin.box);
             GUILayout.Label("Chameleon: Дай показания", _bigStyle);
-            GUILayout.Label("Неделя 0 — пустая катка", _labelStyle);
+            GUILayout.Label(_sessionTitle, _labelStyle);
             GUILayout.Space(8f);
 
             var nm = NetworkManager.Singleton;
