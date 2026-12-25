@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using Chameleon.Core;
@@ -16,17 +18,26 @@ namespace Chameleon.EditorTools
     {
         private const string Deadline = "BreathGame.Practice.Deadline";
         private const string CheckPath = "Builds/Check/BreathGame.exe";
+        private const string ReleasePath = "Builds/Windows/BreathGame.exe";
+        private const string ArchivePath = "Builds/BreathGame-Windows-x64.zip";
 
-        private static string[] Scenes() => EditorBuildSettings.scenes.Where(s => s.enabled)
-            .Select(s => s.path).ToArray();
+        private static string[] Scenes()
+        {
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            var names = scenes.Select(s => Path.GetFileNameWithoutExtension(s)).ToArray();
+            if (names.FirstOrDefault() != "BreathGame")
+                throw new InvalidOperationException("BreathGame must be the first enabled scene");
+            foreach (var scene in new[] { "Camp", "Minigame_SpaceWar" })
+                if (!names.Contains(scene))
+                    throw new InvalidOperationException("Missing enabled scene: " + scene);
+            return scenes;
+        }
 
         // Run in a separate editor process without -quit. SessionState survives Play Mode reload.
         public static void Practice()
         {
             if (!Application.isBatchMode) throw new InvalidOperationException("Use Windows-Check.cmd");
             string[] scenes = Scenes();
-            if (Path.GetFileNameWithoutExtension(scenes.First()) != "BreathGame")
-                throw new InvalidOperationException("BreathGame must be the first enabled scene");
             EditorSceneManager.OpenScene(scenes.Single(s => Path.GetFileNameWithoutExtension(s) == "Camp"));
             CampSceneTools.Validate();
             EditorSceneManager.OpenScene(scenes[0]);
@@ -55,7 +66,7 @@ namespace Chameleon.EditorTools
 
         private static void Build(bool check)
         {
-            string path = check ? CheckPath : "Builds/Windows/BreathGame.exe";
+            string path = check ? CheckPath : ReleasePath;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
@@ -65,8 +76,61 @@ namespace Chameleon.EditorTools
                 options = check ? BuildOptions.Development : BuildOptions.None,
                 extraScriptingDefines = check ? new[] { "BREATHGAME_CHECK" } : Array.Empty<string>()
             });
-            if (report.summary.result != BuildResult.Succeeded || !File.Exists(path))
+            if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"Windows build failed: {report.summary.result}");
+            var folder = Path.GetDirectoryName(path);
+            foreach (string file in new[] { path, Path.Combine(folder, "UnityPlayer.dll") })
+                if (!File.Exists(file) || new FileInfo(file).Length == 0)
+                    throw new InvalidOperationException("Missing or empty player file: " + file);
+            var data = Path.Combine(folder, "BreathGame_Data");
+            if (!Directory.Exists(data) || !Directory.EnumerateFiles(data).Any())
+                throw new InvalidOperationException("Missing player data: " + data);
+        }
+
+        // Unity also writes debugging and backup folders beside the EXE. Leave those out.
+        private static IEnumerable<string> PlayerFiles(string folder)
+        {
+            yield return Path.GetFullPath(ReleasePath);
+            string crashHandler = Path.Combine(folder, "UnityCrashHandler64.exe");
+            if (File.Exists(crashHandler)) yield return crashHandler;
+            foreach (string file in Directory.EnumerateFiles(folder, "*.dll"))
+                yield return file;
+            foreach (string name in new[] { "BreathGame_Data", "MonoBleedingEdge", "D3D12" })
+            {
+                string path = Path.Combine(folder, name);
+                if (!Directory.Exists(path)) continue;
+                foreach (string file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                    yield return file;
+            }
+        }
+
+        public static void BuildRelease()
+        {
+            if (!Application.isBatchMode) throw new InvalidOperationException("Use Windows-Release.cmd");
+            Build(false);
+            string folder = Path.GetDirectoryName(Path.GetFullPath(ReleasePath));
+            string temporary = ArchivePath + ".tmp";
+            try
+            {
+                using (var stream = File.Create(temporary))
+                using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
+                {
+                    foreach (string file in PlayerFiles(folder))
+                    {
+                        string name = file.Substring(folder.Length + 1).Replace('\\', '/');
+                        using var input = File.OpenRead(file);
+                        using var output = zip.CreateEntry(name).Open();
+                        input.CopyTo(output);
+                    }
+                }
+                if (File.Exists(ArchivePath)) File.Replace(temporary, ArchivePath, null);
+                else File.Move(temporary, ArchivePath);
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
+            Debug.Log("[BreathGame] Windows release ready: " + ArchivePath);
         }
 
         private static Process Start(string role, string log) => Process.Start(new ProcessStartInfo
@@ -114,7 +178,7 @@ namespace Chameleon.EditorTools
                 using (var guest = Start("guest", guestLog)) Verify(guest, guestLog);
                 Verify(host, hostLog);
             }
-            Build(false);
+            BuildRelease();
         }
     }
 }
