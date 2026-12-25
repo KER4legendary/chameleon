@@ -59,6 +59,17 @@ namespace Chameleon.EditorTools
             Check(s.Apply(0, LobbyCommand.Cancel, 2, 3, 0) && !s.Launch(5), "host cancels");
             s.Apply(7, LobbyCommand.Volunteer, 5, 3, 0);
             Check(s.Apply(0, LobbyCommand.Start, 5, 3, 2) && s.Hunter == 7, "volunteer wins");
+            var rematch = s;
+            Check(rematch.Launch(8), "launch with guest hunter");
+            rematch.Reset(LobbyNotice.NextRound);
+            Check(rematch.Phase == LobbyPhase.Waiting && rematch.ReadyCount == 1 && rematch.Count == 3 &&
+                rematch.Hunter == LobbyState.Nobody && rematch.Candidate == LobbyState.Nobody &&
+                rematch.StartsAt == 0 && !rematch.CanStart, "keep members but clear roles and ready flags");
+            Check(rematch.Apply(0, LobbyCommand.Volunteer, 10, 3, 0) &&
+                rematch.Apply(7, LobbyCommand.Ready, 10, 3, 0) &&
+                rematch.Apply(42, LobbyCommand.Ready, 10, 3, 0) &&
+                rematch.Apply(0, LobbyCommand.Start, 10, 3, 1) &&
+                !rematch.Launch(12.99) && rematch.Launch(13) && rematch.Hunter == 0, "rematch swaps roles");
             Check(s.Leave(7) && !s.Launch(10) && s.Candidate == LobbyState.Nobody, "cancel on disconnect");
             for (ulong id = 100; id < 104; ++id) Check(s.Join(id, "Хамелеон"), "add guest");
             Check(!s.Join(111, "") && s.Count == 6, "six player limit");

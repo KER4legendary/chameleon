@@ -35,6 +35,7 @@ namespace Chameleon.Core
         {
             if (state.Phase != RoundPhase.Finale || (state.BaitUntil > 0 && now < state.BaitUntil + cfg.BaitCooldown))
                 return false;
+            state.HoldStart = -1;
             state.BaitUntil = now + cfg.BaitSeconds;
             return true;
         }
@@ -52,13 +53,19 @@ namespace Chameleon.Core
             if (!atMail) state.MailboxSince = -1;
             else if (state.MailboxSince < 0) state.MailboxSince = now;
 
-            if (state.Phase != RoundPhase.Finale || now >= state.BaitUntil || !inZone) state.HoldStart = -1;
-            else if (state.HoldStart < 0) state.HoldStart = now;
+            // A tick can cross both deadlines. Credit a complete hold within the
+            // bait window, including one ending exactly at its right edge.
+            bool captured = state.Phase == RoundPhase.Finale && inZone && state.HoldStart >= 0 &&
+                state.HoldStart + cfg.ArrestSeconds <= Math.Min(now, state.BaitUntil);
+            if (!captured)
+            {
+                if (state.Phase != RoundPhase.Finale || now >= state.BaitUntil || !inZone) state.HoldStart = -1;
+                else if (state.HoldStart < 0) state.HoldStart = now;
+            }
 
             if (now >= state.Deadline) state.Result = RoundResult.Departure;
             else if (state.Loading > 0 && now >= state.Loading) state.Result = RoundResult.Loaded;
-            else if (state.HoldStart >= 0 && now - state.HoldStart >= cfg.ArrestSeconds)
-                state.Result = RoundResult.Arrest;
+            else if (captured) state.Result = RoundResult.Arrest;
             if (state.Result != RoundResult.None)
             {
                 state.Phase = RoundPhase.Results;

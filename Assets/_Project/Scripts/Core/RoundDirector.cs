@@ -32,6 +32,8 @@ namespace Chameleon.Core
         private readonly Transform[] _passengers = new Transform[SpaceFrame.Slots];
         private Chameleon.Cage.Cage _cell;
         private LobbySync _room;
+        private NetworkSceneManager _scenes;
+        private NetworkSceneManager.VerifySceneBeforeLoadingDelegateHandler _previousFilter, _campFilter;
         internal Chameleon.Camouflage.FlyHunt Flies { get; private set; }
         private Chameleon.Camp.CabinDoor _door;
         internal Chameleon.Camp.CabinDoor Door => _door;
@@ -83,6 +85,18 @@ namespace Chameleon.Core
             _events.Round = this;
             if (IsServer)
             {
+                // NGO enumerates additive scenes for late joiners. Only the local
+                // captive's RoundClient should ever load or unload the flight view.
+                var client = GetComponent<RoundClient>();
+                _scenes = NetworkManager.SceneManager;
+                if (_scenes != null && client && !string.IsNullOrEmpty(client.FlightScene))
+                {
+                    string flight = client.FlightScene;
+                    _previousFilter = _scenes.VerifySceneBeforeLoading;
+                    _campFilter = (index, name, mode) => name != flight &&
+                        (_previousFilter == null || _previousFilter(index, name, mode));
+                    _scenes.VerifySceneBeforeLoading = _campFilter;
+                }
                 _state.Value = default;
                 _flight.Value = default;
                 _files.Clear();
@@ -95,6 +109,10 @@ namespace Chameleon.Core
 
         public override void OnNetworkDespawn()
         {
+            if (_scenes != null && _scenes.VerifySceneBeforeLoading == _campFilter)
+                _scenes.VerifySceneBeforeLoading = _previousFilter;
+            _scenes = null;
+            _campFilter = _previousFilter = null;
             _events.OnCaught -= OnCatch;
             if (NetworkManager) NetworkManager.OnClientDisconnectCallback -= OnLeft;
             if (_events.Round == this) _events.Round = null;

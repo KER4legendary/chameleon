@@ -84,6 +84,18 @@ namespace Chameleon.EditorTools
             Check(state.Result == RoundResult.Arrest && state.Phase == RoundPhase.Results, "arrest");
             RoundRules.Step(ref state, c, 2*c.Duration, 0, false, false);
             Check(state.Result == RoundResult.Arrest, "terminal outcome");
+            foreach (double delay in new[] { 0d, .02d })
+            {
+                state = RoundRules.Begin(0, 0, c);
+                state.Phase = RoundPhase.Finale;
+                RoundRules.Lure(ref state, 30, c);
+                double start = state.BaitUntil - c.ArrestSeconds;
+                RoundRules.Step(ref state, c, start + delay, 0, true, false);
+                RoundRules.Step(ref state, c, state.BaitUntil + .03, 0, true, false);
+                Check(state.Result == (delay == 0 ? RoundResult.Arrest : RoundResult.None), "bait boundary");
+            }
+            Check(state.HoldStart < 0 && RoundRules.Lure(ref state, state.BaitUntil + c.BaitCooldown, c),
+                "expired bait clears hold before retry");
             state = RoundRules.Begin(0, 0, c);
             RoundRules.Step(ref state, c, 40, c.DepartureCount, false, false);
             RoundRules.Step(ref state, c, 40+c.LoadingSeconds, c.DepartureCount, false, false);

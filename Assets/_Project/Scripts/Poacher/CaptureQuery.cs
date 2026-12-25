@@ -4,6 +4,35 @@ using UnityEngine;
 
 namespace Chameleon.Poacher
 {
+    // Both originals and moving copies compete for the same horizontal aim.
+    // Use surface distance for reach and the centre for alignment.
+    public struct InspectionFocus
+    {
+        private readonly Vector3 _forward;
+        private readonly float _range;
+        private float _alignment, _distance;
+
+        public InspectionFocus(Vector3 forward, float coneDegrees, float range)
+        {
+            forward.y = 0;
+            _forward = forward.normalized;
+            _alignment = Mathf.Cos(coneDegrees * .5f * Mathf.Deg2Rad);
+            _range = range;
+            _distance = float.PositiveInfinity;
+        }
+
+        public bool Prefer(Vector3 offset, float distance)
+        {
+            if (distance > _range) return false;
+            offset.y = 0;
+            float alignment = offset.sqrMagnitude < Mathf.Epsilon ? 1f : Vector3.Dot(_forward, offset.normalized);
+            if (alignment < _alignment || (alignment == _alignment && distance >= _distance)) return false;
+            _alignment = alignment;
+            _distance = distance;
+            return true;
+        }
+    }
+
     internal static class CaptureQuery
     {
         private const int Layers = Physics.DefaultRaycastLayers;
@@ -59,32 +88,29 @@ namespace Chameleon.Poacher
         internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config,
             CaptureEvents actors, out PlayerCapture disguised)
         {
-            // A copy has only the player's capsule. Inspect it at its current position
-            // even if the original object is now far away.
-            disguised = null;
-            float closest = config.InspectReach;
-            foreach (var player in actors.Players.Values)
-            {
-                if (!player || !player.IsSpawned || !player.Mask || !player.Mask.IsProp) continue;
-                float distance = Mathf.Max(0, Vector3.Distance(origin, player.Center) - player.Motor.radius);
-                if (distance > closest || !InCone(actor.forward, player.Center - origin, config.ConeDegrees) ||
-                    !Visible(origin, player.Center, actor, player.transform)) continue;
-                closest = distance;
-                disguised = player;
-            }
-            if (disguised && MaskTargetRegistry.TryResolve(disguised.Mask.TargetId, out var original)) return original;
             disguised = null;
             MaskTarget best = null;
-            float limit = config.InspectReach;
-            foreach (var col in Physics.OverlapSphere(origin, limit, Layers, Ignore))
+            var focus = new InspectionFocus(actor.forward, config.ConeDegrees, config.InspectReach);
+            foreach (var col in Physics.OverlapSphere(origin, config.InspectReach, Layers, Ignore))
             {
                 if (!MaskTargetRegistry.TryGet(col, out var item)) continue;
                 Vector3 point = item.ClosestTo(origin);
                 float distance = Vector3.Distance(origin, point);
-                if (distance > limit || !InCone(actor.forward, point - origin, config.ConeDegrees) ||
-                    !Visible(origin, point, actor, item.transform)) continue;
-                limit = distance;
-                best = item;
+                if (Visible(origin, point, actor, item.transform) && focus.Prefer(col.bounds.center - origin, distance))
+                    best = item;
+            }
+            // The original can be far away. Only the player's current position
+            // matters for inspecting a copy.
+            foreach (var player in actors.Players.Values)
+            {
+                if (!player || !player.IsSpawned || !player.Mask || !player.Mask.IsProp ||
+                    !MaskTargetRegistry.TryResolve(player.Mask.TargetId, out var original)) continue;
+                Vector3 center = player.Center;
+                float distance = Mathf.Max(0, Vector3.Distance(origin, center) - player.Motor.radius);
+                if (distance > config.InspectReach || !Visible(origin, center, actor, player.transform) ||
+                    !focus.Prefer(center - origin, distance)) continue;
+                best = original;
+                disguised = player;
             }
             return best;
         }

@@ -190,7 +190,7 @@ namespace Chameleon.Camouflage
                 // Use the published speed instead of network interpolation. Allow one short
                 // settling interval for a walking player to slow down after transforming.
                 if (Blocked || SecondsLeft <= 0 || !MaskTargetRegistry.TryResolve(_charge.Value.Target, out _) ||
-                    (motion.PlanarSpeed > Config.BreakSpeed && (motion.IsRunning || Settle >= 1)))
+                    Config.BreaksDisguise(motion.IsRunning, motion.PlanarSpeed, Settle))
                     StopProp();
                 return;
             }

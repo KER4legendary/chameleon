@@ -17,5 +17,10 @@ namespace Chameleon.Camouflage
         [Min(.01f)] public float PropSettleSeconds = .2f;
         [SerializeField] private Material _blendTemplate;
         public Material BlendTemplate => _blendTemplate;
+
+        // IsRunning is published only for actual movement. Water and breath holding
+        // can reduce a sprint below the speed threshold for ordinary walking.
+        public bool BreaksDisguise(bool running, float speed, float settle) =>
+            running || (settle >= 1f && speed > BreakSpeed);
     }
 }

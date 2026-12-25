@@ -8,8 +8,7 @@ namespace Chameleon.Camouflage
     {
         private readonly Transform _body, _left, _right, _tongue;
 
-        private Transform _restingTongue;
-        private Vector3 _restScale;
+        private PlayerCapture _eater;
 
         internal FlyVisual(Transform parent, Mesh body, Mesh wing, Mesh tongue, Material paint)
         {
@@ -35,14 +34,12 @@ namespace Chameleon.Camouflage
 
         // The base model already has a dangling tongue. Retract it for the
         // duration of the strike, including when a catch is cut short.
-        private void SetTongue(Transform bone)
+        private void SetTongue(PlayerCapture eater)
         {
-            if (_restingTongue == bone) return;
-            if (_restingTongue) _restingTongue.localScale = _restScale;
-            _restingTongue = bone;
-            if (!bone) return;
-            _restScale = bone.localScale;
-            bone.localScale = _restScale * .01f;
+            if (_eater == eater) return;
+            if (_eater) _eater.SetTongueStrike(false);
+            _eater = eater;
+            if (_eater) _eater.SetTongueStrike(true);
         }
 
         internal void Hide()
@@ -55,7 +52,7 @@ namespace Chameleon.Camouflage
         internal void Pose(Vector3 position, float time, PlayerCapture eater, float progress)
         {
             if (!_body.gameObject.activeSelf) _body.gameObject.SetActive(true);
-            SetTongue(eater ? eater.RestingTongue : null);
+            SetTongue(eater);
             if (_tongue.gameObject.activeSelf != (bool)eater) _tongue.gameObject.SetActive(eater);
             if (eater)
             {

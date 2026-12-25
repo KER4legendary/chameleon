@@ -16,6 +16,7 @@ namespace Chameleon.Core
         [SerializeField] private FlightFeed _flight;
         [SerializeField] private Camera _camera;
         [SerializeField] private string _flightScene;
+        internal string FlightScene => _flightScene;
         private RoundDirector _match;
         private RoundConfig _config;
         private readonly RoundView _view = new RoundView();

@@ -1,5 +1,6 @@
 using System;
 using Chameleon.Camouflage;
+using Chameleon.Poacher;
 using UnityEditor;
 using UnityEngine;
 
@@ -32,6 +33,26 @@ namespace Chameleon.EditorTools
             charge.Begin(1, 120);
             charge.Stop(120.25);
             Check(charge.Eat(121, 1, 5) && charge.Gained == .25f && charge.Saved == 5, "cap");
+            var profile = ScriptableObject.CreateInstance<CamouflageConfig>();
+            try
+            {
+                Check(!profile.BreaksDisguise(false, 1f, 1f), "walk in disguise");
+                Check(!profile.BreaksDisguise(false, 2f, .5f), "settle while slowing down");
+                Check(profile.BreaksDisguise(true, 1.15f, 0f), "sprint in water");
+                Check(profile.BreaksDisguise(true, .69f, 1f), "sprint holding breath");
+                Check(profile.BreaksDisguise(false, 2f, 1f), "too fast after settling");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(profile); }
+
+            var focus = new InspectionFocus(Vector3.forward, 90, 1.2f);
+            Check(focus.Prefer(Vector3.forward, 1f), "look at original");
+            Check(!focus.Prefer(new Vector3(.65f, -.54f, .76f), .95f), "ignore closer copy to the side");
+            Check(focus.Prefer(Vector3.forward, .8f), "closer copy on axis");
+            Check(!focus.Prefer(Vector3.forward, 1.3f), "reach");
+            focus = new InspectionFocus(Vector3.forward, 90, 1.2f);
+            Check(!focus.Prefer(Vector3.right, .1f), "outside inspection cone");
+            Check(focus.Prefer(new Vector3(.65f, 0, .76f), .95f) &&
+                focus.Prefer(Vector3.forward, 1f), "independent of candidate order");
             Debug.Log("[Camp] Disguise timing and fly recharge checks passed.");
         }
     }

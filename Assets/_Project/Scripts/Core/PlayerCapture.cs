@@ -19,6 +19,8 @@ namespace Chameleon.Core
         private CharacterController _motor;
         private ChameleonController _player;
         private Transform _mouth;
+        private Vector3 _tongueScale;
+        private int _strikes;
         private NetworkLocomotion _movement;
         private ChameleonCamouflage _mask;
         private PoacherController _hunter;
@@ -40,8 +42,23 @@ namespace Chameleon.Core
         public bool Revealed => IsSpawned && _revealUntil.Value > Now;
         public bool BlocksMask => RoundOver || !IsFree || Revealed || (_movement && !_movement.CurrentVersion);
         public uint ReleaseVersion => _release.Value.Version;
-        internal Transform RestingTongue => _mouth;
         internal Vector3 Mouth => _mouth ? _mouth.position : Center;
+
+        // A new fly may animate before the previous one hides in the same frame.
+        // Only the last visual to finish can restore the model's tongue.
+        internal void SetTongueStrike(bool active)
+        {
+            if (!_mouth) return;
+            if (active)
+            {
+                if (_strikes++ == 0)
+                {
+                    _tongueScale = _mouth.localScale;
+                    _mouth.localScale = _tongueScale * .01f;
+                }
+            }
+            else if (_strikes > 0 && --_strikes == 0) _mouth.localScale = _tongueScale;
+        }
         internal Vector3 Center => transform.TransformPoint(_motor.center);
         internal CharacterController Motor => _motor;
 
@@ -71,6 +88,8 @@ namespace Chameleon.Core
 
         public override void OnNetworkDespawn()
         {
+            if (_strikes > 0 && _mouth) _mouth.localScale = _tongueScale;
+            _strikes = 0;
             if (IsOwner && NetworkObject.IsPlayerObject) _events.Close();
             if (_hunter) return;
             _state.OnValueChanged -= Changed;
