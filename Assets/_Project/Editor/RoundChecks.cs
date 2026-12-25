@@ -1,0 +1,137 @@
+using System;
+using Chameleon.Core;
+using Chameleon.Evidence;
+using Chameleon.Minigames.SpaceWar;
+using UnityEditor;
+using UnityEngine;
+
+namespace Chameleon.EditorTools
+{
+    internal static class RoundChecks
+    {
+        private static int _count;
+        private static void Check(bool success, string label)
+        {
+            if (!success) throw new InvalidOperationException("Round check failed: " + label);
+            ++_count;
+        }
+
+        [MenuItem("Chameleon/Camp/Check round rules")]
+        public static void Validate()
+        {
+            _count = 0;
+            var config = ScriptableObject.CreateInstance<RoundConfig>();
+            var boss = ScriptableObject.CreateInstance<BossConfig>();
+            try
+            {
+                Evidence(config);
+                Finish(config);
+                Flight(boss);
+                Debug.Log($"[Camp] {_count} round rule checks passed.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(config);
+                UnityEngine.Object.DestroyImmediate(boss);
+            }
+        }
+
+        private static void Evidence(RoundConfig c)
+        {
+            var state = RoundRules.Begin(0, 1, c);
+            var file = new Contribution { Owner = 17 };
+            Check(CaseLedger.Photograph(ref file, float.NaN, 0, c) == 0, "invalid distance");
+            Check(CaseLedger.Photograph(ref file, c.CameraRange + 1, 0, c) == 0, "photo range");
+            int near = CaseLedger.Photograph(ref file, 1, 0, c);
+            Check(near > c.Photo, "risk bonus");
+            Check(CaseLedger.Photograph(ref file, 1, .1, c) == 0, "camera cooldown");
+            Check(!CaseLedger.Submit(ref file, ref state, c.Goal), "cannot submit before scouting ends");
+            RoundRules.Step(ref state, c, 20, 0, false, false);
+            Check(state.Phase == RoundPhase.CaseBuilding, "scouting ends");
+            CaseLedger.Confiscate(ref file, ref state);
+            Check(file.Pocket == 0 && state.Safe == near, "confiscation");
+            Check(!CaseLedger.Open(ref file, ref state, 1234, 21, c), "wrong code");
+            Check(!CaseLedger.Open(ref file, ref state, 409, 22, c), "lockout");
+            Check(CaseLedger.Open(ref file, ref state, 409, 25, c), "leading zero");
+            Check(file.Key == 1 && file.Pocket == c.Journal + near && state.Safe == 0, "recover case");
+            CaseLedger.Open(ref file, ref state, 409, 30, c);
+            Check(file.Pocket == c.Journal + near, "journal once");
+            Check(CaseLedger.Submit(ref file, ref state, c.Goal), "submit");
+            Check(!CaseLedger.Submit(ref file, ref state, c.Goal), "no duplicate");
+            Check(file.Delivered == state.Total && file.Pocket == 0, "personal score");
+            var second = new Contribution { Owner = 33, Pocket = c.Goal - state.Total };
+            CaseLedger.Submit(ref second, ref state, c.Goal);
+            Check(state.Phase == RoundPhase.Finale && state.WinnerId == 33, "golden fly");
+            CaseLedger.Confiscate(ref second, ref state);
+            Check(state.Total == c.Goal && state.Safe == 0, "delivered evidence survives");
+        }
+
+        private static void Finish(RoundConfig c)
+        {
+            var state = RoundRules.Begin(0, 0, c);
+            Check(!RoundRules.Lure(ref state, 5, c), "no early bait");
+            RoundRules.Step(ref state, c, 10, c.DepartureCount, false, true);
+            Check(state.Loading > 0 && RoundRules.Guarded(state, 10+c.MailboxGrace, c), "loading and mailbox");
+            RoundRules.Step(ref state, c, 20, c.DepartureCount-1, false, false);
+            Check(state.Loading == 0 && !RoundRules.Guarded(state, 20, c), "rescue cancels loading");
+            state.Phase = RoundPhase.Finale;
+            Check(RoundRules.Lure(ref state, 24, c) && !RoundRules.Lure(ref state, 25, c), "one bait");
+            RoundRules.Step(ref state, c, 26, 0, true, false);
+            RoundRules.Step(ref state, c, 28, 0, false, false);
+            Check(state.HoldStart < 0 && state.Result == RoundResult.None, "exit resets arrest");
+            RoundRules.Step(ref state, c, 30, 0, true, false);
+            RoundRules.Step(ref state, c, 30+c.ArrestSeconds, 0, true, false);
+            Check(state.Result == RoundResult.Arrest && state.Phase == RoundPhase.Results, "arrest");
+            RoundRules.Step(ref state, c, 2*c.Duration, 0, false, false);
+            Check(state.Result == RoundResult.Arrest, "terminal outcome");
+            state = RoundRules.Begin(0, 0, c);
+            RoundRules.Step(ref state, c, 40, c.DepartureCount, false, false);
+            RoundRules.Step(ref state, c, 40+c.LoadingSeconds, c.DepartureCount, false, false);
+            Check(state.Result == RoundResult.Loaded, "three prisoners leave");
+            state = RoundRules.Begin(0, 0, c);
+            RoundRules.Step(ref state, c, c.Duration, 0, false, false);
+            Check(state.Result == RoundResult.Departure, "round timeout");
+        }
+
+        private static void Flight(BossConfig c)
+        {
+            int wins = 0, losses = 0;
+            using (var game = new SpaceSession())
+            {
+                game.Start(c, () => ++wins, () => ++losses);
+                game.SetCrew(1);
+                game.Input(0, 1, 1, false);
+                game.Step();
+                Check(game.Frame.A.X > .5f && game.Frame.A.Y > .8f, "pilot moves");
+                game.SetCrew(5);
+                Check(game.Frame.MaxHealth == c.Health + c.ExtraHealth && game.Frame.Joined(2), "co-op");
+                game.SetCrew(4);
+                Check(game.Frame.C.Health > 0 && game.Frame.A.Health == 0, "stable seats");
+                game.SetCrew(0);
+                game.Step();
+                Check(wins == 0 && losses == 0, "empty crew");
+                c.OrbitSpan = 0;
+                c.PilotHealth = 1;
+                c.Recovery = .1f;
+                c.Warning = .2f;
+                game.Start(c, () => ++wins, () => ++losses);
+                game.SetCrew(1);
+                for (int i = 0; i < c.TickRate * 2; ++i) game.Step();
+                Check(losses == 1 && game.Frame.Retry > 0, "loss and delay");
+                for (int i = 0; i < c.TickRate * 5 && game.Frame.Attempt == 1; ++i) game.Step();
+                Check(game.Frame.Attempt == 2 && game.Frame.A.Health > 0, "retry without disconnect");
+                c.PilotHealth = 5;
+                c.Health = 2;
+                game.Start(c, () => ++wins, () => ++losses);
+                game.SetCrew(1);
+                for (int i = 0; i < c.TickRate / 4; ++i) game.Step();
+                Check(game.Frame.A.Health < c.PilotHealth, "beam damage");
+                game.ApplyFoodBoost(50);
+                Check(game.Frame.A.Health == c.PilotHealth, "food cap");
+                game.Input(0, 0, 0, true);
+                for (int i = 0; i < c.TickRate * 2; ++i) game.Step();
+                Check(wins == 1 && game.Frame.Health == 0, "victory once");
+            }
+        }
+    }
+}

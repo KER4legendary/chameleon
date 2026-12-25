@@ -9,6 +9,8 @@ namespace Chameleon.Players
         public const int TailSegments = 6;
         [SerializeField] private Transform _torso;
         [SerializeField] private Transform _eyeL, _eyeR;
+        [SerializeField] private Transform _tongue;
+        public Transform Tongue => _tongue;
         [SerializeField] private Transform[] _tail = new Transform[TailSegments];
 
         public Transform Torso => _torso;

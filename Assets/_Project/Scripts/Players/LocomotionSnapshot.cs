@@ -8,6 +8,7 @@ namespace Chameleon.Players
     {
         public Vector3 Position;
         public float Yaw;
+        public uint ReleaseVersion;
         public float PlanarSpeed;
         public bool IsRunning;
 
@@ -15,12 +16,13 @@ namespace Chameleon.Players
         {
             serializer.SerializeValue(ref Position);
             serializer.SerializeValue(ref Yaw);
+            serializer.SerializeValue(ref ReleaseVersion);
             serializer.SerializeValue(ref PlanarSpeed);
             serializer.SerializeValue(ref IsRunning);
         }
 
         public bool Equals(LocomotionSnapshot other) =>
-            Position.Equals(other.Position) && Yaw.Equals(other.Yaw) &&
+            ReleaseVersion == other.ReleaseVersion && Position.Equals(other.Position) && Yaw.Equals(other.Yaw) &&
             PlanarSpeed.Equals(other.PlanarSpeed) && IsRunning == other.IsRunning;
     }
 }

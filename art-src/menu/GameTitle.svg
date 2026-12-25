@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1500" height="875" viewBox="0 0 600 350">
+ <defs>
+   <linearGradient id="mint" x1=".3" y1=".05" x2=".68" y2=".93"><stop stop-color="#edff60"/><stop offset=".42" stop-color="#b5ec38"/><stop offset="1" stop-color="#62bc2d"/></linearGradient>
+   <linearGradient id="belly" x2="0" y2="1"><stop stop-color="#fffbaf"/><stop offset="1" stop-color="#f8e953"/></linearGradient>
+   <linearGradient id="gold" x2=".04" y2="1"><stop stop-color="#fff986"/><stop offset=".55" stop-color="#ffdf37"/><stop offset="1" stop-color="#ffb919"/></linearGradient>
+   <linearGradient id="white" x2=".12" y2="1"><stop stop-color="#fff"/><stop offset=".8" stop-color="#fffbd2"/><stop offset="1" stop-color="#fff3a1"/></linearGradient>
+   <path id="leaf" d="M1 0Q5 -45 83 -43C75 -1 34 8 1 0Z"/>
+   <g id="frond" stroke-linejoin="round"><use xlink:href="#leaf" fill="#70c43c" stroke="#103227" stroke-width="8"/><path fill="#bcf044" d="M78 -39Q27 -39 7 -5Q60 -30 78 -39Z"/><path d="M2 -1Q36 -18 59 -27Q17 0 2 -1" fill="#398439"/></g>
+   <g id="word" font-family="Open Sans" font-weight="800" text-anchor="middle" stroke-linejoin="round" letter-spacing="-4">
+    <text id="line" x="0" y="0" font-size="118">ДАЙ</text>
+    <text id="name" x="0" y="0" font-size="86">ПОКАЗАНИЯ</text>
+   </g>
+   <g id="first" font-family="Open Sans" font-weight="800" text-anchor="middle" letter-spacing="-4"><use xlink:href="#line"/></g>
+   <g id="second" font-family="Open Sans" font-weight="800" text-anchor="middle" letter-spacing="-4"><use xlink:href="#name"/></g>
+ </defs>
+ <g transform="rotate(-4 300 210)" stroke-linejoin="round" stroke-linecap="round">
+ <use xlink:href="#frond" transform="translate(116 203) rotate(-112) scale(1.02)"/>
+ <use xlink:href="#frond" transform="translate(84 216) rotate(-131) scale(.72)"/>
+ <use xlink:href="#frond" transform="translate(511 209) rotate(-30) scale(1.16)"/>
+ <use xlink:href="#frond" transform="translate(526 213) rotate(1) scale(.76)"/>
+ <use xlink:href="#frond" transform="translate(482 272) rotate(51) scale(.77)"/>
+ <use xlink:href="#frond" transform="translate(108 287) rotate(196) scale(.7)"/>
+ <g transform="translate(209 188) skewX(-5) scale(1 1.15)" stroke="#102c21">
+   <use xlink:href="#first" y="10" stroke-width="25"/>
+   <use xlink:href="#first" stroke-width="23"/>
+   <use xlink:href="#first" y="7" stroke-width="6" stroke="#71932d" fill="#71932d"/>
+   <use xlink:href="#first" y="3" stroke-width="5" stroke="#d8cd5c" fill="#d8cd5c"/>
+   <use xlink:href="#first" fill="url(#white)" stroke="none"/>
+ </g>
+ <!-- The tail curls upward behind the neck. -->
+ <path d="M410 218C374 207 352 176 351 147C350 103 395 80 428 109C452 132 431 172 402 160Q378 152 393 124" fill="none" stroke="#102e23" stroke-width="36"/>
+ <path d="M410 218C374 207 352 176 351 147C350 103 395 80 428 109C452 132 431 172 402 160Q378 152 393 124" fill="none" stroke="url(#mint)" stroke-width="21"/>
+ <path d="M387 214Q348 153 369 104L375 88 381 46Q383 36 393 41L433 62C464 52 481 74 485 95Q515 97 527 122C545 156 517 181 466 187L450 214Z" fill="#318345" stroke="#102e23" stroke-width="11"/>
+ <path d="M384 189Q353 122 382 100L387 48 432 70Q470 60 480 103Q512 102 522 129Q531 145 510 158L453 178 421 202Z" fill="url(#mint)"/>
+ <path d="M388 52L430 71 420 75 392 66 386 91Z" fill="#f5ff86"/>
+ <path d="M402 150Q445 181 524 144Q521 169 464 180L447 208 420 198Z" fill="url(#belly)"/>
+ <path d="M405 142Q447 176 523 140M401 145Q402 139 412 138" stroke="#143525" stroke-width="6" fill="none"/>
+ <path d="M377 121L394 133 386 139 374 136ZM379 151L399 162 391 168 381 166ZM389 180L407 188 403 194Z" fill="#3ba13b"/>
+ <circle cx="447" cy="103" r="39" fill="#7abd26" stroke="#173622" stroke-width="6"/>
+ <circle cx="448" cy="105" r="32" fill="#fffddd" stroke="#f8ee61" stroke-width="4"/>
+ <circle cx="458" cy="106" r="21.5" fill="#183428"/>
+ <circle cx="461" cy="105" r="16" fill="#091e1d"/>
+ <circle cx="463" cy="97" r="7" fill="#fff"/><circle cx="453" cy="113" r="3" fill="#fffabc"/>
+ <ellipse cx="509" cy="124" rx="4" ry="3" fill="#244328" transform="rotate(18 509 124)"/>
+ <g fill="#f3ff7e"><circle cx="393" cy="100" r="6"/><circle cx="389" cy="115" r="3"/><circle cx="402" cy="111" r="3"/></g>
+ <path d="M487 113Q502 112 507 116" stroke="#f2ff86" stroke-width="5" fill="none"/>
+ <g transform="translate(298 279) skewX(-6) scale(1 1.24)">
+   <use xlink:href="#second" y="10" stroke="#0a251d" stroke-width="27"/>
+   <use xlink:href="#second" stroke="#102c21" stroke-width="25"/>
+   <use xlink:href="#second" y="7" stroke="#a26710" stroke-width="6" fill="#a26710"/>
+   <use xlink:href="#second" y="4" stroke="#ed8e10" stroke-width="5" fill="#ed8e10"/>
+   <use xlink:href="#second" stroke="#fff67e" stroke-width="2.5"/>
+   <use xlink:href="#second" fill="url(#gold)" stroke="none"/>
+ </g>
+ <path d="M389 186Q407 173 416 187L419 206Q415 219 405 212L402 207Q393 219 388 207Q378 213 376 204Q376 196 389 186Z" stroke="#112e21" stroke-width="6" fill="url(#mint)"/>
+ <path d="M388 207L390 199M402 207L401 198" stroke="#397425" stroke-width="4"/>
+ <g fill="#ffe653"><path d="M112 53L121 72 140 80 121 88 112 107 104 88 85 80 105 72Z"/><path d="M516 50L522 64 535 69 522 75 516 89 510 75 497 69 510 64Z"/><path d="M545 88L548 96 557 99 548 102 545 111 542 102 533 99 542 96Z"/></g>
+ </g>
+</svg>

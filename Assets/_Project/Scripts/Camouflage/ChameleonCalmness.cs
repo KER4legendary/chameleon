@@ -19,7 +19,7 @@ namespace Chameleon.Camouflage
         public CalmnessConfig Config => _config;
         public float Calmness => Controls || !IsSpawned ? _precise : Decode(_encoded.Value);
         public byte EncodedCalmness => _encoded.Value;
-        public bool IsHoldingBreath => Controls && _player.LocalInput?.BreathHeld == true;
+        public bool IsHoldingBreath => Controls && _motor.enabled && _player.LocalInput?.BreathHeld == true;
         public float SpeedMultiplier => IsHoldingBreath ? _config.BreathMoveMultiplier : 1f;
 
         private void Awake()
@@ -64,7 +64,7 @@ namespace Chameleon.Camouflage
             if (!Controls) return;
             bool held = IsHoldingBreath;
             if (held) return; // Freeze both directions; keep the owner's exact float even across a network tick.
-            var origin = _motor.bounds.center;
+            var origin = transform.TransformPoint(_motor.center);
             float distance = LocalThreats.TryGetNearest(origin, out var threat)
                 ? Vector3.Distance(origin, threat.Position) : float.PositiveInfinity;
             _precise = Advance(_precise, distance, false, Time.deltaTime, _config);

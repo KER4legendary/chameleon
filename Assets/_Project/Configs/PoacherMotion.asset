@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527f5c7ccee75a1c81fdd68338e928ef, type: 3}
+  m_Name: PoacherMotion
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Poacher.PoacherConfig
+  <WalkSpeed>k__BackingField: 4.2
+  <RunSpeed>k__BackingField: 4.4
+  <WaterMultiplier>k__BackingField: 0.5
+  <Acceleration>k__BackingField: 12
+  <TurnSpeed>k__BackingField: 540
+  <Gravity>k__BackingField: 20
+  <GroundStickSpeed>k__BackingField: 2
+  <RemoteSmoothing>k__BackingField: 14
+  <StopSpeedEpsilon>k__BackingField: 0.02
+  <StrideLength>k__BackingField: 2.4
+  <BodyRollDegrees>k__BackingField: 9
+  <SquashStretchAmount>k__BackingField: 0.09
+  <PivotHeight>k__BackingField: 1.48
+  <LookSensitivity>k__BackingField: 0.15
+  <ZoomStep>k__BackingField: 0.6
+  <MinDistance>k__BackingField: 2
+  <MaxDistance>k__BackingField: 8
+  <StartDistance>k__BackingField: 4.5
+  <MinPitch>k__BackingField: -15
+  <MaxPitch>k__BackingField: 75
+  <StartPitch>k__BackingField: 15
+  <LegSwing>k__BackingField: 30
+  <KneeBend>k__BackingField: 32
+  <ArmSwing>k__BackingField: 13
+  <Swing>k__BackingField: {fileID: 11400000, guid: e81a02dd43825cfd9342f05717cf7735, type: 2}
+  <Cage>k__BackingField: {fileID: 11400000, guid: 02d5d3c03407520594a464a5907d81aa, type: 2}
+  <CarryMultiplier>k__BackingField: 0.7
+  <Reach>k__BackingField: 2.5
+  <ConeDegrees>k__BackingField: 90
+  <CastRadius>k__BackingField: 1.8
+  <InspectReach>k__BackingField: 1.2
+  <InspectSeconds>k__BackingField: 1.5
+  <InspectCooldown>k__BackingField: 4
+  <RevealSeconds>k__BackingField: 5
+  <CutReach>k__BackingField: 1.5
+  <CutSeconds>k__BackingField: 2
+  <DropDistance>k__BackingField: 1.2
+  <EscapeSeconds>k__BackingField: 1
+  <CutArc>k__BackingField: 140
+  <CameraReturn>k__BackingField: 8
+  <HipShift>k__BackingField: 0.028
+  <HideBend>k__BackingField: 0
+  <TurnLean>k__BackingField: 9
+  <ForwardLean>k__BackingField: 8
+  <BreathHz>k__BackingField: 0.28
+  <PoseResponse>k__BackingField: 12
+  <TransferSeconds>k__BackingField: 0.32
+  <PickupArc>k__BackingField: 1.12
+  <ReleaseArc>k__BackingField: 0.24
+  <TransferLimit>k__BackingField: 4

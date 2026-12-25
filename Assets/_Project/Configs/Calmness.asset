@@ -32,3 +32,6 @@ MonoBehaviour:
   <DebugCenterOffset>k__BackingField: {x: 6, y: 0, z: 0}
   <DebugAmplitude>k__BackingField: 5
   <DebugPeriod>k__BackingField: 12
+  <TrailResponse>k__BackingField: 18
+  <TurnDrag>k__BackingField: 4
+  <StrideWag>k__BackingField: 2.5

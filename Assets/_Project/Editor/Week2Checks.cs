@@ -1,0 +1,222 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Chameleon.Camouflage;
+using Chameleon.Core;
+using Chameleon.Players;
+using Chameleon.Poacher;
+using Chameleon.UI;
+using Unity.Netcode;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using Cell = Chameleon.Cage.Cage;
+
+namespace Chameleon.EditorTools
+{
+    internal static class Week2Checks
+    {
+        private static T[] All<T>(Scene scene) where T : Component => scene.GetRootGameObjects()
+            .SelectMany(root => root.GetComponentsInChildren<T>(true)).ToArray();
+
+        private static UnityEngine.Object Reference(Component owner, string key)
+        {
+            if (!owner) throw new InvalidOperationException("Missing component for " + key);
+            var value = new SerializedObject(owner).FindProperty(key)?.objectReferenceValue;
+            if (!value) throw new InvalidOperationException($"{owner.name} needs {key}.");
+            return value;
+        }
+
+        internal static void Validate(Scene scene, GameObject player, GameObject hunter)
+        {
+            var cell = All<Cell>(scene).Single();
+            var hunterLogic = hunter.GetComponent<PoacherController>();
+            var channel = Reference(cell, "_events");
+            var config = Reference(hunterLogic, "_config") as PoacherConfig;
+            if (!config || !config.Swing || !config.Cage || config.Cage != Reference(cell, "_config") ||
+                config.Swing != Reference(hunter.GetComponent<NetSwing>(), "_config") ||
+                config != hunter.GetComponent<ChameleonController>().Config ||
+                (Vector3.Distance(cell.transform.position, new Vector3(7, 0, 22)) > .1f) ||
+                !cell.GetComponent<NetworkObject>() || !cell.Seat || !Reference(cell, "_door") ||
+                !hunterLogic.CarryAnchor || !hunter.GetComponent<ChameleonWobble>() ||
+                Reference(hunterLogic, "_events") != channel || Reference(All<CaptureHud>(scene).Single(), "_events") != channel)
+                throw new InvalidOperationException("Broken capture channel, anchors, poacher or cage config.");
+
+            var humanoid = hunter.GetComponent<PoacherHumanoid>();
+            if (!humanoid) throw new InvalidOperationException("Hunter needs a Humanoid mapping.");
+            var avatar = humanoid.BuildAvatar();
+            try
+            {
+                if (!avatar || !avatar.isHuman || !avatar.isValid)
+                    throw new InvalidOperationException("Invalid hunter Humanoid.");
+            }
+            finally
+            {
+                if (avatar) UnityEngine.Object.DestroyImmediate(avatar);
+            }
+
+            foreach (var actor in new[] { player, hunter })
+            {
+                var stride = actor.GetComponent<CharacterStride>();
+                var visual = Reference(stride, "_visual") as Transform;
+                if (!visual || visual.parent != actor.transform || visual.GetComponentInChildren<CharacterController>())
+                    throw new InvalidOperationException("Visual transfer must not move colliders on " + actor.name);
+                foreach (string key in new[] { "_head", "_chest", "_elbowL", "_elbowR",
+                    "_thighL", "_thighR", "_shinL", "_shinR", "_armL", "_armR", "_footL", "_footR" })
+                    if (!((Transform)Reference(stride, key)).IsChildOf(visual))
+                        throw new InvalidOperationException("Unbound joint " + key + " on " + actor.name);
+                var sole = new SerializedObject(stride).FindProperty("_sole").vector3Value;
+                if (sole.x <= 0 || sole.y <= 0 || sole.z <= 0)
+                    throw new InvalidOperationException("Missing foot dimensions on " + actor.name);
+                var capture = actor.GetComponent<PlayerCapture>();
+                if (!capture || !actor.GetComponent<WaterSlow>() || Reference(capture, "_events") != channel ||
+                    Reference(capture, "_config") != config)
+                    throw new InvalidOperationException("Check capture and water components on " + actor.name);
+            }
+
+            var masks = All<MaskTarget>(scene);
+            var near = masks.Where(m => Vector2.Distance(new Vector2(m.transform.position.x, m.transform.position.z),
+                new Vector2(0, 20)) <= 12).ToArray();
+            var furnishings = near.Where(m => m.transform.parent && m.transform.parent.name == "Cabin").ToArray();
+            if (near.Length != 6 || !near.Any(m => m.name.StartsWith("cover_barrel_")) ||
+                !near.Any(m => m.name.StartsWith("cover_bush_")) || All<WaterZone>(scene).Length != 1)
+                throw new InvalidOperationException("Camp needs the bush, barrel, cabin surfaces and brook.");
+            if (furnishings.Length != 4 || furnishings.Any(m => !m.IsConfigured || !m.GetComponent<BoxCollider>())
+                || furnishings.Select(m => m.SkinMaterial).Distinct().Count() != 4)
+                throw new InvalidOperationException("Check the blanket, stove, stool and trunk camouflage materials.");
+            var transforms = All<Transform>(scene);
+            if (!Application.isPlaying)
+            {
+                Physics.SyncTransforms();
+                var rug = transforms.Single(t => t.name == "Woven trail rug");
+                var start = rug.position + player.GetComponent<CharacterController>().center;
+                var aim = player.GetComponent<CamouflageAim>().Config;
+                foreach (var target in furnishings)
+                {
+                    var surface = target.GetComponent<BoxCollider>();
+                    var ray = (surface.bounds.center - start).normalized;
+                    if (!scene.GetPhysicsScene().Raycast(start, ray, out var hit, aim.AimDistance,
+                        aim.AimMask, QueryTriggerInteraction.Ignore) || hit.collider != surface)
+                        throw new InvalidOperationException("Cannot reach " + target.name + " from the rug.");
+                }
+            }
+            if (transforms.Single(t => t.name == "Patrol").childCount != 21 ||
+                transforms.Single(t => t.name == "Passages").childCount != 5)
+                throw new InvalidOperationException("Check patrol or crossing markers.");
+        }
+
+        [MenuItem("Chameleon/Camp/Check live capture")]
+        public static void CheckLive()
+        {
+            if (!Application.isPlaying || !NetworkManager.Singleton || !NetworkManager.Singleton.IsConnectedClient)
+                throw new InvalidOperationException("Run Camp and join or host a game first.");
+            var players = UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None)
+                .Where(p => p.IsSpawned && p.NetworkObject.IsPlayerObject).ToArray();
+            var selected = players.SingleOrDefault(p => p.Role == PlayerRole.Poacher);
+            if (!selected) throw new InvalidOperationException("Start a multiplayer round first.");
+            var hunter = selected.GetComponent<PoacherController>();
+            var cell = UnityEngine.Object.FindObjectsByType<Cell>(FindObjectsSortMode.None).Single(c => c.IsSpawned);
+            if (!hunter || !selected.IsFree)
+                throw new InvalidOperationException("Missing or invalid hunter.");
+
+            var roster = cell.GetComponent<LobbySync>().State;
+            if (roster.Phase != LobbyPhase.Playing || selected.OwnerClientId != roster.Hunter ||
+                players.Length != roster.Count || players.Any(p => roster.Index(p.OwnerClientId) < 0) ||
+                players.Select(p => p.OwnerClientId).Distinct().Count() != players.Length)
+                throw new InvalidOperationException("Players or hunter do not match the lobby roster.");
+
+            ulong carried = LobbyState.Nobody;
+            int caged = 0;
+            foreach (var actor in players.Where(p => p != selected))
+            {
+                if (actor.Role != PlayerRole.Chameleon || actor.GetComponent<CharacterController>().enabled != actor.IsFree)
+                    throw new InvalidOperationException($"Role or motor mismatch for {actor.OwnerClientId}.");
+                var mask = actor.GetComponent<ChameleonCamouflage>();
+                if (!mask || (actor.BlocksMask && (mask.State != CamoState.Normal || mask.TargetId != 0)))
+                    throw new InvalidOperationException($"Mask mismatch for {actor.OwnerClientId}.");
+                if (actor.IsFree) continue;
+                bool inCell = actor.State == PlayerCaptureState.Caged;
+                var anchor = inCell ? cell.Anchor(actor.OwnerClientId) : hunter.CarryAnchor;
+                if ((inCell ? cell.Slot(actor.OwnerClientId) < 0 : carried != LobbyState.Nobody) || Vector3.Distance(actor.transform.position, anchor.position) > .05f)
+                    throw new InvalidOperationException($"Bad anchor or duplicate occupant for {actor.OwnerClientId}.");
+                if (inCell) ++caged;
+                else carried = actor.OwnerClientId;
+            }
+
+            var camera = UnityEngine.Object.FindObjectsByType<ChameleonOrbitCamera>(FindObjectsSortMode.None).Single();
+            if (carried != hunter.CarriedClientId || caged != cell.Count ||
+                camera.Target != players.Single(p => p.IsOwner).GetComponent<ChameleonController>())
+                throw new InvalidOperationException("Mismatched occupant, carried player or local camera.");
+            Debug.Log($"[Camp] {players.Length} players, carried ID {carried}, caged count {caged}. Camera and masks OK.");
+        }
+
+        [MenuItem("Chameleon/Camp/Check walkable routes")]
+        public static void CheckRoutes()
+        {
+            if (Application.isPlaying || SceneManager.sceneCount != 1)
+                throw new InvalidOperationException("Open only Camp in Edit Mode.");
+            CampSceneTools.Validate();
+            var scene = SceneManager.GetActiveScene();
+            var roots = All<Transform>(scene);
+            var sources = new List<NavMeshBuildSource>();
+            var bounds = new Bounds(Vector3.zero, new Vector3(104, 46, 104));
+            UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders,
+                0, new List<NavMeshBuildMarkup>(), sources);
+            if (NavMesh.GetSettingsCount() == 0) throw new InvalidOperationException("Missing NavMesh agent.");
+            var settings = NavMesh.GetSettingsByIndex(0);
+            settings.agentRadius = .39f;
+            settings.agentHeight = 1.84f;
+            settings.agentClimb = .3f;
+            settings.agentSlope = 45;
+            settings.overrideVoxelSize = true;
+            settings.voxelSize = .08f;
+            var data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
+            if (!data) throw new InvalidOperationException("Could not build the temporary NavMesh.");
+            var instance = NavMesh.AddNavMeshData(data);
+            try
+            {
+                if (!instance.valid) throw new InvalidOperationException("Invalid NavMesh.");
+                var camp = Sample(new Vector3(0, 0, 20));
+                foreach (Transform spawn in roots.Single(t => t.name == "Spawns"))
+                    CheckPath(Sample(spawn.position), camp, spawn.name);
+                CheckPath(Sample(new Vector3(7, 0, 20.25f)), camp, "Cage");
+                foreach (Transform marker in roots.Single(t => t.name == "Passages"))
+                {
+                    Vector3 delta = marker.forward * 3f;
+                    Vector3 a = Sample(marker.position - delta), b = Sample(marker.position + delta);
+                    float length = CheckPath(a, b, marker.name);
+                    if (length > 9) throw new InvalidOperationException("Detour at " + marker.name);
+                }
+                var trail = roots.Single(t => t.name == "MailboxTrail").Cast<Transform>().ToArray();
+                float trailLength = 0;
+                for (int i = 1; i < trail.Length; ++i)
+                    trailLength += CheckPath(Sample(trail[i-1].position), Sample(trail[i].position), trail[i].name);
+                Debug.Log($"[Camp] Mailbox trail length {trailLength:0.0} m.");
+                Debug.Log("[Camp] Temporary NavMesh connected six starts, cage, bridge, two fords and two ravine passes.");
+            }
+            finally
+            {
+                if (instance.valid) instance.Remove();
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        private static Vector3 Sample(Vector3 p)
+        {
+            if (NavMesh.SamplePosition(p, out var hit, 1.25f, NavMesh.AllAreas)) return hit.position;
+            throw new InvalidOperationException("No walkable ground near " + p);
+        }
+
+        private static float CheckPath(Vector3 a, Vector3 b, string name)
+        {
+            var path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+                throw new InvalidOperationException("Unreachable marker " + name);
+            Vector3[] corners = path.corners;
+            float length = 0;
+            for (int i = 1; i < corners.Length; ++i) length += Vector3.Distance(corners[i - 1], corners[i]);
+            return length;
+        }
+    }
+}

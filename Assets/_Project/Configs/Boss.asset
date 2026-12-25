@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e07a0bcb57a55049e43c272bc291e4a, type: 3}
+  m_Name: Boss
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Minigames.SpaceWar.BossConfig
+  InputInterval: 0.16
+  InputTimeout: 0.5
+  TickRate: 20
+  Health: 52
+  PilotHealth: 6
+  ExtraHealth: 32
+  Speed: 0.55
+  FireInterval: 0.29
+  ShotDamage: 1
+  Recovery: 1.05
+  Retry: 3
+  OrbitRate: 1.16
+  OrbitSpan: 0.35
+  HitWidth: 0.105
+  MeteorGap: 0.48
+  MeteorSpeed: 0.32
+  MeteorRadius: 0.044
+  BeamPeriod: 4.5
+  Warning: 1.1
+  BeamDuration: 0.48
+  BeamRadius: 0.089

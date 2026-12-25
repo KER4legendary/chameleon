@@ -356,17 +356,17 @@ def tongue(g):
         (.074, -.282, .488, 0, 0),
     ]
     centers = [Vector(row[:3]) for row in path]
-    last = [g.vertex(centers[0], "head")]
+    last = [g.vertex(centers[0], "tongue")]
     for k in range(1, len(path)-1):
         u, v = basis(centers[k+1]-centers[k-1])
         w, h = path[k][3:]
         # Небольшая продольная бороздка плавно сходит на нет к кончику.
-        ring = g.ring(centers[k], u*w, v*h, 12, "head")
+        ring = g.ring(centers[k], u*w, v*h, 12, "tongue")
         groove = (.001, .004, .006, .006, .005, .003, .001)[k-1]
         g.points[ring[3]] = tuple(centers[k] + v*(h-groove))
         g.join(last, ring, PINK)
         last = ring
-    g.join(last, [g.vertex(centers[-1], "head")], PINK)
+    g.join(last, [g.vertex(centers[-1], "tongue")], PINK)
 
 
 def eyeball(g, name, center, look, s):
@@ -433,6 +433,7 @@ def skeleton():
                 name = f"{part}_{side}_{ending}"
                 bones[name] = (joints[i], joints[i+1], parent)
                 parent = name
+    bones["tongue"] = (Vector((.012,-.215,.552)), Vector((.074,-.282,.488)), "head")
     return bones
 
 

@@ -25,6 +25,7 @@ Shader "Chameleon/URP/Camp Landscape"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "CampLight.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
@@ -94,18 +95,23 @@ Shader "Chameleon/URP/Camp Landscape"
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.world, false), true, false);
                 half key = smoothstep(-.26,1,dot(n,sun.direction));
-                half3 fill = lerp(half3(.46,.35,.30),half3(.64,.68,.77),saturate(n.y*.5+.5));
+                half room = CabinInterior(i.world);
+                half3 fill = lerp(half3(.366,.292,.296),half3(.551,.632,.731),saturate(n.y*.5+.5));
                 // Ground alpha stores a blurred projection of the landscape's shadow casters.
                 // Blend it in as realtime shadows end, including in the elevated overview.
-                half farView = smoothstep(36, 50, distance(_WorldSpaceCameraPos, i.world));
+                half farView = smoothstep(40, 56, distance(_WorldSpaceCameraPos, i.world));
                 half shadow = lerp(sun.shadowAttenuation, 1 - .84*i.paint.a, farView*_Grass);
-                half3 lighting = fill + half3(.62,.54,.39)*key*shadow*sun.color;
+                half3 day = fill + half3(.74,.67,.56)*key*shadow*sun.color;
+                half3 lighting = lerp(day, half3(.538,.445,.425) + n.y*.076, room);
+                lighting += .79 * CampBounce(i.world, n, room) + .89 * CabinSun(i.world, n, sun, room);
+                // Keep detail in nearby wood and metal even directly under a lamp.
+                lighting = min(lighting, 1.0) + .66 * (1.0 - rcp(1.0 + max(0,lighting - 1.0)));
                 half3 col = albedo*lighting;
                 // On props alpha marks fire and illuminated glass.
                 half flicker = .93 + .07*sin(time*8.6+i.world.x*2.7) + .035*sin(time*13.4);
                 col = lerp(col, albedo*(1.55*flicker), i.paint.a*(1-_Grass));
-                float3 delta = i.world - float3(0,1.07,18);
-                col += half3(1,.38,.07) * (.5*flicker / (1 + dot(delta,delta))) * saturate(n.y+.15);
+                float3 fire = i.world - float3(0,1.07,18);
+                col += half3(1,.38,.07) * (.16*flicker / (1 + dot(fire,fire))) * saturate(n.y+.15);
                 #ifndef UNITY_COLORSPACE_GAMMA
                     col = SRGBToLinear(col);
                 #endif

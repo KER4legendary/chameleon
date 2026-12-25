@@ -46,11 +46,10 @@ namespace Chameleon.EditorTools
             Check(CalmnessHud.FillColor(0,cfg)==cfg.NervousColor && CalmnessHud.FillColor(.5f,cfg)==cfg.MidColor && CalmnessHud.FillColor(1,cfg)==cfg.CalmColor,"HUD ramp");
             Check(asset.GetComponentInChildren<CharacterController>(true)==asset.GetComponent<CharacterController>(),"Root motor");
             var rig=asset.GetComponent<ChameleonRig>();Check(rig.IsValid(),"Tail rig");
+            var renderer=asset.GetComponentInChildren<SkinnedMeshRenderer>();
             foreach(var t in rig.Tail)
-            {
-                var link=t.Find("FallbackTailLink");
-                Check(link && link.GetComponent<MeshRenderer>() && !link.GetComponent<Collider>() && !link.GetComponent<NetworkObject>(),"Missing or physical/networked dummy tail link");
-            }
+                Check(renderer && renderer.bones.Contains(t) && !t.GetComponent<Collider>() && !t.GetComponent<NetworkObject>(),
+                    "Missing skinned tail bone or unexpected collider/network object");
             EditorSceneManager.OpenScene(Week1CameraSetup.BootPath);
             SessionState.SetFloat(Pending+".Deadline",(float)EditorApplication.timeSinceStartup+80f);
             Next(1);Watch();EditorApplication.EnterPlaymode();
@@ -95,12 +94,15 @@ namespace Chameleon.EditorTools
                     Check(hud.ShouldDraw && hud.Percent>38 && hud.Percent<54,"Hidden owner's middle-range HUD");
                     Capture("hidden-yellow",calm,hud.Percent);
                     var block=new MaterialPropertyBlock();
-                    foreach(var t in rig.Tail)
+                    var skin=obj.GetComponentInChildren<SkinnedMeshRenderer>();
+                    var materials=skin.sharedMaterials;
+                    Check(materials.Count(EyeTrackingSetup.IsAuthoredEyeMaterial)==2,"Eye preservation");
+                    for(int i=0;i<materials.Length;i++)
                     {
-                        var r=t.Find("FallbackTailLink").GetComponent<Renderer>();r.GetPropertyBlock(block,0);
-                        Check(r.sharedMaterial==mask.Config.BlendTemplate && block.GetFloat("_MorphBlend")>.99f,"Mask failed to cover tail link");
+                        if(EyeTrackingSetup.IsAuthoredEyeMaterial(materials[i]))continue;
+                        skin.GetPropertyBlock(block,i);
+                        Check(materials[i]==mask.Config.BlendTemplate && block.GetFloat("_MorphBlend")>.99f,"Mask failed to cover body/tail");
                     }
-                    Check(rig.EyeL.Find("FallbackEyeball").GetComponent<Renderer>().sharedMaterial!=mask.Config.BlendTemplate,"Eye preservation");
                     Next(4);
                 }
                 if(p==4 && calm<=.12f)
@@ -131,11 +133,16 @@ namespace Chameleon.EditorTools
         }
 
         // Batch has no presented IMGUI surface. Render the real player camera and compare the same frame
-        // with/without just the six tail meshes; the standalone check captures the overlaid HUD.
+        // with/without the triangles weighted to tail bones; the standalone check captures the overlaid HUD.
         private static void Capture(string name,float value,int percent)
         {
             var player=NetworkManager.Singleton.LocalClient.PlayerObject;
-            var links=player.GetComponent<ChameleonRig>().Tail.Select(t=>t.Find("FallbackTailLink").GetComponent<Renderer>()).ToArray();
+            var tail=player.GetComponent<ChameleonRig>().Tail;
+            var skin=player.GetComponentInChildren<SkinnedMeshRenderer>();
+            var original=skin.sharedMesh;
+            var clipped=UnityEngine.Object.Instantiate(original);
+            var bones=skin.bones;
+            var isTail=original.boneWeights.Select(w=>tail.Contains(bones[w.boneIndex0])).ToArray();
             var camera=Camera.main;
             var request=new UniversalRenderPipeline.SingleCameraRequest();
             var dest=RenderTexture.GetTemporary(640,360,24,RenderTextureFormat.ARGB32);
@@ -154,7 +161,18 @@ namespace Chameleon.EditorTools
             {
                 Check(RenderPipeline.SupportsRenderRequest(camera,request),"URP camera render unsupported");
                 var withTail=Pixels(true);
-                foreach(var link in links)link.enabled=false;
+                for(int slot=0;slot<clipped.subMeshCount;slot++)
+                {
+                    var indices=original.GetTriangles(slot);
+                    var keep=new System.Collections.Generic.List<int>();
+                    for(int j=0;j<indices.Length;j+=3)
+                    {
+                        if(isTail[indices[j]] || isTail[indices[j+1]] || isTail[indices[j+2]]) continue;
+                        keep.Add(indices[j]);keep.Add(indices[j+1]);keep.Add(indices[j+2]);
+                    }
+                    clipped.SetTriangles(keep,slot,false);
+                }
+                skin.sharedMesh=clipped;
                 var without=Pixels(false);
                 int seen=0;
                 for(int i=0;i<withTail.Length;i++)
@@ -167,7 +185,8 @@ namespace Chameleon.EditorTools
             }
             finally
             {
-                foreach(var link in links)link.enabled=true;
+                skin.sharedMesh=original;
+                UnityEngine.Object.DestroyImmediate(clipped);
                 RenderTexture.active=old;RenderTexture.ReleaseTemporary(dest);UnityEngine.Object.DestroyImmediate(tex);
             }
         }

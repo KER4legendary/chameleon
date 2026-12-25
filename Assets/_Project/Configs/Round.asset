@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f97181ce11aa508baf63fb9c7611d621, type: 3}
+  m_Name: Round
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundConfig
+  Duration: 780
+  ScoutingSeconds: 12
+  DepartureCount: 3
+  LoadingSeconds: 35
+  DriveSeconds: 6
+  DriveDistance: 35
+  Goal: 100
+  Journal: 35
+  Photo: 8
+  DaringBonus: 16
+  CameraRange: 18
+  AimTolerance: 13
+  PhotoCooldown: 5
+  Lockout: 3
+  Reach: 2.45
+  ReadDistance: 4
+  MailboxRadius: 5
+  MailboxGrace: 6
+  Questions:
+  - День рождения жены
+  - Дата первой охоты
+  - Номер нашего фургона
+  Answers:
+  - Поздравить жену 20.12
+  - Первый трофей 04.09
+  - Фургон № 7316
+  Codes:
+  - "2012"
+  - "0409"
+  - "7316"
+  FoodHeal: 2
+  FoodRange: 6
+  FoodCooldown: 12
+  KeyCooldown: 35
+  ThrowSeconds: 0.65
+  Boss: {fileID: 11400000, guid: 22d6687446c1569fb881b37278a22065, type: 2}
+  ZoneRadius: 8
+  ArrestSeconds: 5
+  BaitSeconds: 25
+  BaitCooldown: 6
+  NoticeSeconds: 2.5
+  HearingRange: 28
+  StepLength: 1.15
+  TwitchInterval: 1.2
+  MusicRange: 15
+  PreviewInterval: 0.08
+  DoorSeconds: 0.72
+  DoorReach: 2.45
+  DoorRoomReach: 2.95
+  DoorClearance: 0.08
+  CountdownSeconds: 3
+  FlyReach: 1.55
+  FlyRespawnSeconds: 14
+  FlyHintDistance: 18
+  FlyViewDistance: 34
+  FlyStrikeSeconds: 0.3

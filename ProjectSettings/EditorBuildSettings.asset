@@ -6,9 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/Boot.unity
-    guid: 33d125f46a90d2143858238352cc7061
+    path: Assets/_Project/Scenes/BreathGame.unity
+    guid: 31291f8a925356d4a091df6515913096
   - enabled: 1
     path: Assets/_Project/Scenes/Camp.unity
     guid: c2e1cdc88e0d530588e9ce7b41928b8f
+  - enabled: 1
+    path: Assets/_Project/Scenes/Boot.unity
+    guid: 33d125f46a90d2143858238352cc7061
+  - enabled: 1
+    path: Assets/_Project/Scenes/Glade.unity
+    guid: 51f895cb6e875c7599114612747e28c1
+  - enabled: 1
+    path: Assets/_Project/Scenes/Minigame_SpaceWar.unity
+    guid: d3eb62fbfc53557c9fa77a9d2ab55350
   m_configObjects: {}

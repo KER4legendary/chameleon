@@ -25,7 +25,7 @@ namespace Chameleon.Camouflage
         private void Update()
         {
             var input = _player.LocalInput;
-            if (!_player.IsSpawned || !_player.IsClient || !_player.IsOwner || input == null) return;
+            if (!_motor.enabled || !_player.IsSpawned || !_player.IsClient || !_player.IsOwner || input == null) return;
             if (input.HoldEyesHeld) _camouflage?.HoldEyes();
             if (!_config) return;
             if (input.CancelMaskPressed) { CancelPressed?.Invoke(); return; }

@@ -10,6 +10,11 @@ namespace Chameleon.Camouflage
         [field: SerializeField, Range(0f, 1f)] public float HiddenMoveMultiplier { get; private set; } = 0.5f;
         [field: SerializeField, Min(0f)] public float BreakSpeed { get; private set; } = 1.5f;
         [field: SerializeField] public LayerMask AimMask { get; private set; } = Physics.DefaultRaycastLayers;
+        [Header("Camp disguise")]
+        [Min(.1f)] public float CapacitySeconds = 5f;
+        [Min(.1f)] public float SecondsPerFly = 1f;
+        [Min(.1f)] public float MaxPropSize = 1.8f;
+        [Min(.01f)] public float PropSettleSeconds = .2f;
         [SerializeField] private Material _blendTemplate;
         public Material BlendTemplate => _blendTemplate;
     }

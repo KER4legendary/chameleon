@@ -6,6 +6,7 @@ Shader "Chameleon/URP/Mask Morph"
         [MainColor] _BaseColor("Base color", Color) = (1,1,1,1)
         _MaskMap("Mask map", 2D) = "white" {}
         _MaskColor("Mask color", Color) = (1,1,1,1)
+        _Reveal("Revealed", Range(0,1)) = 0
         _MorphBlend("Morph blend", Range(0,1)) = 0
     }
     SubShader
@@ -18,14 +19,17 @@ Shader "Chameleon/URP/Mask Morph"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "CampLight.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST, _MaskMap_ST;
                 half4 _BaseColor, _MaskColor;
-                half _MorphBlend;
+                half _MorphBlend, _Reveal;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; float2 uv : TEXCOORD2; };
@@ -47,7 +51,12 @@ Shader "Chameleon/URP/Mask Morph"
                 half3 n = normalize(i.normalWS);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS, false), true, false);
                 half3 diffuse = max(0, SampleSH(n)) + sun.color * (saturate(dot(n, sun.direction)) * sun.distanceAttenuation * sun.shadowAttenuation);
-                return half4(albedo * diffuse, 1);
+                half room = CabinInterior(i.positionWS);
+                diffuse = lerp(diffuse, half3(.48,.42,.417),room) + .72 * CampBounce(i.positionWS,n,room);
+                diffuse += CabinSun(i.positionWS, n, sun, room);
+                half rim = 1 - saturate(dot(n, GetWorldSpaceNormalizeViewDir(i.positionWS)));
+                half3 glow = half3(1.0, .35, .045) * (.45 + 1.65 * rim * rim);
+                return half4(albedo * diffuse + _Reveal * glow, 1);
             }
             ENDHLSL
         }

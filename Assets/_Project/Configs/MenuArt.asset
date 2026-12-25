@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94ad0e2339ed565b9cc48b5a2317e556, type: 3}
+  m_Name: MenuArt
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.UI.MenuArt
+  BreathGame: {fileID: 2800000, guid: e063f2f638e45b599b6d113c27831ca9, type: 3}
+  Canopy: {fileID: 2800000, guid: 70786de47ca5520f9b0b5ac06d8680c2, type: 3}
+  Dusk: {fileID: 2800000, guid: 89f007dde59052c6b037615d4983b528, type: 3}
+  Exit: {fileID: 2800000, guid: ca01105436a55c6eb66869ddd0d6aa91, type: 3}
+  Friends: {fileID: 2800000, guid: 0baa013600f35d9c8643dd021ed3bc6f, type: 3}
+  GameTitle: {fileID: 2800000, guid: 36b4e44028485b098248e6ac04631f7b, type: 3}
+  Location: {fileID: 2800000, guid: 5820618e62ad57b697a3531aa72b4339, type: 3}
+  Settings: {fileID: 2800000, guid: c8d8240450905704971f1e1e7792e988, type: 3}
+  IntroSeconds: 1.85
+  FadeIn: 0.48
+  FadeOut: 0.57
+  FlightSeconds: 48
+  NearFocus: {x: 0, y: 2, z: 19}
+  FarFocus: {x: 0, y: 2, z: 3}
+  NearSize: 12.5
+  FarSize: 34

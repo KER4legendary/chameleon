@@ -5,6 +5,10 @@ namespace Chameleon.Camouflage
     [CreateAssetMenu(menuName = "Chameleon/Calmness Configuration")]
     public sealed class CalmnessConfig : ScriptableObject
     {
+        [field: Header("Tail follow-through")]
+        [field: SerializeField, Min(1f)] public float TrailResponse { get; private set; } = 18f;
+        [field: SerializeField, Range(0, 8)] public float TurnDrag { get; private set; } = 4f;
+        [field: SerializeField, Range(0, 6)] public float StrideWag { get; private set; } = 2.5f;
         [field: Header("Calmness and breath")]
         [field: SerializeField, Range(0f,1f)] public float StartCalmness { get; private set; } = 1f;
         [field: SerializeField, Min(.01f)] public float Radius { get; private set; } = 6f;

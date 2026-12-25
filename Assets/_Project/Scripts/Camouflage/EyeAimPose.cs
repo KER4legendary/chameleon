@@ -22,7 +22,7 @@ namespace Chameleon.Camouflage
             forward.sqrMagnitude > Mathf.Epsilon && up.sqrMagnitude > Mathf.Epsilon &&
             Vector3.Cross(forward.normalized, up.normalized).sqrMagnitude > 0.0001f;
 
-        public void Step(Vector3? worldTarget, EyeTrackingConfig config, float deltaTime, bool held)
+        public void Step(Vector3? worldTarget, EyeTrackingConfig config, float deltaTime, bool held, Vector2 offset = default)
         {
             if (!_bone) return;
             if (held) { _bone.localRotation = _applied; return; }
@@ -41,9 +41,19 @@ namespace Chameleon.Camouflage
                         Mathf.Clamp(pitch, -config.MaxPitchDegrees, config.MaxPitchDegrees));
                 }
             }
+            desired.x = Mathf.Clamp(desired.x + offset.x, -config.MaxYawDegrees, config.MaxYawDegrees);
+            desired.y = Mathf.Clamp(desired.y + offset.y, -config.MaxPitchDegrees, config.MaxPitchDegrees);
             _angles = Vector2.MoveTowards(_angles, desired, Mathf.Max(0f, deltaTime) * config.TurnDegreesPerSecond);
             _applied = _angles == Vector2.zero ? _rest :
                 _rest * _basis * Quaternion.Euler(-_angles.y, _angles.x, 0f) * Quaternion.Inverse(_basis);
+            _bone.localRotation = _applied;
+        }
+
+        public void FreezeAt(Vector2 angles, EyeTrackingConfig config)
+        {
+            _angles = new Vector2(Mathf.Clamp(angles.x, -config.MaxYawDegrees, config.MaxYawDegrees),
+                Mathf.Clamp(angles.y, -config.MaxPitchDegrees, config.MaxPitchDegrees));
+            _applied = _rest * _basis * Quaternion.Euler(-_angles.y, _angles.x, 0) * Quaternion.Inverse(_basis);
             _bone.localRotation = _applied;
         }
 

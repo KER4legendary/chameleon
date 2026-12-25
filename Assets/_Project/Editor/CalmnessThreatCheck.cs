@@ -91,11 +91,11 @@ namespace Chameleon.EditorTools
                     _minX=Mathf.Min(_minX,_dummy.transform.position.x);_maxX=Mathf.Max(_maxX,_dummy.transform.position.x);_samples++;
                     if(Time.realtimeSinceStartup-_start<1.4f || _samples<5 || _maxX-_minX<.1f)return;
                     var span=_maxX-_minX;_dummy.enabled=false;Check(!LocalThreats.TryGetNearest(_center,out _),"Disabled dummy stayed in registry");
-                    Object.Destroy(_dummy.gameObject);_dummy=null;_proxy=new Proxy(obj.transform.position+new Vector3(15,1.5f,20),true);
+                    Object.Destroy(_dummy.gameObject);_dummy=null;_proxy=new Proxy(obj.transform.position+new Vector3(20,1.5f,15),true);
                     LocalThreats.SetOverride(_proxy);Debug.Log($"[Calmness] Debug mannequin actual motion span={span:F3}m from server time, no network object.");Next(4);
                 }
                 else if(p==4 && eyes.LeftAngles.x>25f && eyes.RightAngles.x>25f)
-                {_proxy.Position=obj.transform.position+new Vector3(-15,1.5f,20);Next(5);}
+                {_proxy.Position=obj.transform.position+new Vector3(-20,1.5f,15);Next(5);}
                 else if(p==5 && eyes.LeftAngles.x< -25f && eyes.RightAngles.x< -25f)
                 {_proxy.Dispose();_proxy=null;Next(6);}
                 else if(p==6 && eyes.LeftAngles.sqrMagnitude<.0001f&&eyes.RightAngles.sqrMagnitude<.0001f)

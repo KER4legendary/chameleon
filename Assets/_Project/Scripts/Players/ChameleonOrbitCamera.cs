@@ -72,7 +72,7 @@ namespace Chameleon.Players
         private void LateUpdate()
         {
             if (!_target || _target.LocalInput == null) return;
-            Step(_target.LocalInput.Look, _target.LocalInput.Zoom);
+            Step(_target.LocalInput.Look * Chameleon.Core.MenuPreferences.Sensitivity, _target.LocalInput.Zoom);
         }
 
         public void Step(Vector2 look, float wheel)

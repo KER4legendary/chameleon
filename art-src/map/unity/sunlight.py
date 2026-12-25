@@ -3,7 +3,7 @@ import numpy as np
 from math import radians, sin, cos, tan
 from geometry import turn
 
-PITCH, YAW = 50, 30
+PITCH, YAW = 39, 32
 SLOPE = np.array([sin(radians(YAW)), cos(radians(YAW))]) / tan(radians(PITCH))
 DENSITY = 4  # texels per metre, only used in the offline bake
 CENTER = 96 * DENSITY

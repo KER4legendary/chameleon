@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="230" viewBox="0 0 416 92">
+<defs>
+ <linearGradient id="top" x2="0.03" y2="1"><stop stop-color="#fff475"/><stop offset="1" stop-color="#fbce29"/></linearGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#ffffa4"/><stop offset="1" stop-color="#f8aa1a"/></linearGradient>
+</defs>
+<rect x="4" y="6" width="408" height="85" rx="24" fill="#061a12" opacity=".56"/>
+<rect x="3" y="2" width="410" height="86" rx="23" fill="#0b291c"/>
+<rect x="7" y="6" width="402" height="78" rx="19" fill="#ba6e10"/>
+<rect x="7" y="5" width="402" height="73" rx="19" fill="url(#edge)"/>
+<rect x="10" y="8" width="396" height="67" rx="16" fill="url(#top)"/>
+<path d="M17 17Q21 11 31 11H129" fill="none" stroke="#fffecb" stroke-linecap="round" stroke-width="3" opacity=".8"/>
+<path d="M24 70H317Q342 69 355 24Q339 61 24 70" fill="#fff" opacity=".032"/>
+<path d="M351 73Q397 62 398 17Q360 28 351 73M377 73Q399 70 405 44Q385 48 377 73M315 73Q342 70 354 41Q324 46 315 73" fill="#b68400" opacity=".14"/>
+<g fill="#263514"><circle cx="44" cy="33" r="10"/><path d="M25 59V54Q25 43 44 43T63 54V59Q63 62 60 62H28Q25 62 25 59ZM57 27Q72 22 71 35Q69 44 58 42L55 41Q61 35 57 27ZM62 46Q79 46 79 56V60Q78 62 75 62H67V55Q67 51 62 46Z"/></g>
+<text fill="#243416" font-family="Open Sans" font-weight="800" font-size="26" letter-spacing="-.9" x="91" y="51">Играть с друзьями</text>
+<path d="M372 33L382 43 372 53" stroke="#47571c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

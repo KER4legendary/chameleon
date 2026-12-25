@@ -40,43 +40,8 @@ def door(m,y,h,w=1.6):
 
 
 def cabin():
-    m=Mesh()
-    for i in range(9):
-        z=.21+i*.4
-        for sign in (-1,1):
-            m.beam((sign*2.82,-2.54,z),(sign*2.82,2.52,z),.246,pick(PLANK),n=10)
-            m.beam((sign*1.16,-2.24,z),(sign*3.11,-2.24,z),.243,pick(PLANK))
-        m.beam((-3,2.26,z),(3,2.26,z),.24,pick(PLANK))
-    m.box((0,.61,1.8),(5.5,3.8,3.6),BEAM)
-    for s in (-1,1):
-        m.box((s*2.03,-2.498,1.91),(1.34,.12,1.43),EDGE)
-        for u in (-1,1):
-            for v in (-1,1):
-                m.box((s*2.03+u*.284,-2.57,1.91+v*.317),(.49,.089,.54),'ffb230',glow=226)
-        m.box((s*2.03,-2.63,1.19),(1.52,.38,.16),BEAM)
-    door(m,-1.34,2.49)
-    for i in range(3):
-        m.box((0,-2.11-i*.51,.25-.091*i),(2.39,.65,.19),pick(PLANK))
-    for j in range(5):
-        m.box((0,0,3.55+.326*j),(6.1-j*.99,5.21,.39),pick(PLANK))
-    # Curved gable. Each course of red shingles overlaps the one below it.
-    for sign in [-1,1]:
-        for j in range(7):
-            x0,x1=.5*j,.5*(j+1)
-            def roof(x): return 5.32-.21*x-.092*x*x
-            a,b=roof(x0),roof(x1)
-            rot=turn(0,sign*atan2(a-b,.5))
-            m.box((sign*(x0+.25),0,(a+b)*.5),(.75,5.97,.27),BEAM,.067,rot)
-            for k in range(8):
-                m.box((sign*(x0+.25),-.01+(k-3.5)*.732,(a+b)*.5+.18),
-                      (hypot(a-b,.5)+.057,.72,.19),pick(['b45834','ae4c30','a0472e','c26740']),.051,rot)
-    m.beam((0,-3.04,5.52),(0,3.04,5.52),.16,'7b3626')
-    for i in range(5):
-        m.box((-1.86,.94,4.87+i*.319),(.81,.8,.324),pick(['88736a','a18c7c','93796f']))
-    m.box((-1.86,.94,6.43),(1.06,1.04,.24),STEEL)
-    m.box((-1.86,.94,6.558),(.57,.53,.04),'372b29')
-    place('Camp','Log cabin',0,25,m,collider=[((0,.62,1.86),(5.95,3.77,3.88))]+
-          [((s*2.04,-1.85,1.85),(1.77,1.51,3.85)) for s in (-1,1)],r=3.46)
+    import lodge
+    lodge.shell()
     m=Mesh()
     m.box((0,0,.62),(1.15,1.13,1.24),'585557',.139)
     m.box((0,-.584,.61),(.99,.112,1.06),'858078')
@@ -85,6 +50,8 @@ def cabin():
     for i in range(3):
         a=tau*i/3
         m.beam((0,-.73,.61),(.23*cos(a),-.73,.61+.23*sin(a)),.04,'c5b7a4')
+    from expansion import dial
+    dial(m)
     place('Camp','Safe',3.5,24,m,angle=11,collider=box_collider(1.16,1.15,1.25),r=.85)
 
 
@@ -101,13 +68,27 @@ def camp():
             m.beam((sign*1.33,-1.04+i*.3,.1),(sign*1.33,-1.04+i*.3,3),.054,STEEL,n=6)
         for i in range(9):
             x=(i-4)*.293
+            if sign<0 and abs(x)<.65: continue
             m.beam((x,sign*1.19,.15),(x,sign*1.19,2.9),.056,STEEL,n=7)
             if sign==1: m.beam((x,-1.19,2.96),(x,1.19,2.96),.046,STEEL,n=6)
     for s in (-1,1):
         m.box((s*.66,-1.22,1.36),(.118,.135,2.58),'332f31')
     m.box((0,-1.22,2.67),(1.43,.14,.12),'332f31')
-    m.box((.65,-1.38,1.4),(.39,.2,.39),GOLD)
-    m.hoop((.65,-1.36,1.64),.134,.043,IRON,FRONT)
+    from unity_scene import asset
+    gate=Mesh()
+    for x in (.05,1.27):
+        gate.box((x,0,1.43),(.09,.13,2.4),IRON)
+    for z in (.29,1.03,1.39,2.57):
+        gate.box((.66,0,z),(1.3,.14,.12),IRON)
+    for j in range(5):
+        x=.18+.24*j
+        for a,b in [(.29,1.03),(1.39,2.57)]:
+            gate.beam((x,0,a),(x,0,b),.046,STEEL,n=7)
+    for z in (.5,2.28):
+        gate.beam((0,-.04,z-.12),(0,-.04,z+.12),.096,GOLD,n=8)
+    gate.box((1.22,-.13,1.49),(.31,.18,.31),GOLD)
+    gate.hoop((1.22,-.13,1.69),.122,.034,IRON,FRONT)
+    asset('CageDoor',gate)
     m.box((0,0,.08),(2.75,2.48,.2),BEAM)
     place('Camp','Iron cage',7,22,m,-16,collider=box_collider(2.78,2.53,3.15),r=1.86)
     m=Mesh()
@@ -251,8 +232,10 @@ def roadside():
         for y in [-.63,.63]:
             m.beam((x,y,-.68),(x,y,.42),.134,BEAM)
             m.hoop((x,y,.34),.141,.033,'d9a24e')
+    for sign in (-1,1):
+        m.box((sign*2.15,0,.08),(.44,1.68,.112),BEAM)
     a=atan2(creek(-11.9)-creek(-12.1),.2)+pi/2
-    place('Pond','Plank bridge',-12,-30,m,a*180/pi,collider=[((0,0,.13),(4.16,1.69,.2))],r=2,z=-.04)
+    place('Pond','Plank bridge',-12,-30,m,a*180/pi,collider=[((0,0,.13),(4.0,1.69,.2)),((0,0,.076),(4.74,1.69,.112))],r=2,z=-.04)
     m=Mesh()
     m.box((0,0,1),(.26,.26,2.1),BEAM)
     m.box((0,0,2.15),(.91,1.14,.84),RED,.19)

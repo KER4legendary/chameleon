@@ -7,16 +7,23 @@ namespace Chameleon.Players
     public sealed class ChameleonInput : IDisposable
     {
         private readonly InputActionMap _actions = new InputActionMap("Chameleon");
-        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath;
+        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath, _interact, _drop;
 
-        public Vector2 Move => _move.ReadValue<Vector2>();
-        public bool Sprint => _sprint.IsPressed();
-        public Vector2 Look => _look.ReadValue<Vector2>();
-        public float Zoom => _zoom.ReadValue<float>();
-        public bool MaskPressed => _mask.WasPressedThisFrame();
-        public bool CancelMaskPressed => _cancelMask.WasPressedThisFrame();
-        public bool HoldEyesHeld => _holdEyes.IsPressed();
-        public bool BreathHeld => _holdBreath.IsPressed();
+        public static bool Suspended { get; set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetFocus() => Suspended = false;
+
+        public Vector2 Move => Suspended ? Vector2.zero : _move.ReadValue<Vector2>();
+        public bool Sprint => !Suspended && _sprint.IsPressed();
+        public Vector2 Look => Suspended ? Vector2.zero : _look.ReadValue<Vector2>();
+        public float Zoom => Suspended ? 0f : _zoom.ReadValue<float>();
+        public bool MaskHeld => !Suspended && _mask.IsPressed();
+        public bool InteractHeld => !Suspended && _interact.IsPressed();
+        public bool DropPressed => !Suspended && _drop.WasPressedThisFrame();
+        public bool MaskPressed => !Suspended && _mask.WasPressedThisFrame();
+        public bool CancelMaskPressed => !Suspended && _cancelMask.WasPressedThisFrame();
+        public bool HoldEyesHeld => !Suspended && _holdEyes.IsPressed();
+        public bool BreathHeld => !Suspended && _holdBreath.IsPressed();
 
         public ChameleonInput()
         {
@@ -32,6 +39,8 @@ namespace Chameleon.Players
             _mask = _actions.AddAction("Mask", InputActionType.Button, "<Mouse>/leftButton");
             _cancelMask = _actions.AddAction("CancelMask", InputActionType.Button, "<Keyboard>/e");
             _holdEyes = _actions.AddAction("HoldEyes", InputActionType.Button, "<Mouse>/rightButton");
+            _interact = _actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");
+            _drop = _actions.AddAction("Drop", InputActionType.Button, "<Keyboard>/q");
             _holdBreath = _actions.AddAction("HoldBreath", InputActionType.Button, "<Keyboard>/space");
         }
 

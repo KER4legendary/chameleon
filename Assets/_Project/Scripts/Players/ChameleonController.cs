@@ -1,3 +1,5 @@
+using Chameleon.Poacher;
+using Chameleon.Core;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -9,7 +11,10 @@ namespace Chameleon.Players
     {
         [SerializeField] private ChameleonConfig _config;
         private CharacterController _motor;
+        private PoacherController _hunter;
+        private PlayerCapture _capture;
         private NetworkLocomotion _network;
+        internal CharacterStride Stride { get; private set; }
         private ILocomotionModifier[] _modifiers;
         private ChameleonInput _input;
         private Transform _movementFrame;
@@ -38,7 +43,10 @@ namespace Chameleon.Players
         private void Awake()
         {
             _motor = GetComponent<CharacterController>();
+            _hunter = GetComponent<PoacherController>();
+            _capture = GetComponent<PlayerCapture>();
             _network = GetComponent<NetworkLocomotion>();
+            Stride = GetComponent<CharacterStride>();
             _modifiers = GetComponents<ILocomotionModifier>();
         }
 
@@ -51,7 +59,7 @@ namespace Chameleon.Players
 
         private void UpdateInputOwnership()
         {
-            if (!isActiveAndEnabled || !IsClient || !IsOwner || _input != null)
+            if (!isActiveAndEnabled || !IsClient || !IsOwner || !NetworkObject.IsPlayerObject || _input != null)
                 return;
             if (!_config)
             {
@@ -69,6 +77,11 @@ namespace Chameleon.Players
             _input?.Dispose();
             _input = null;
             _movementFrame = null;
+            StopMotion();
+        }
+
+        internal void StopMotion()
+        {
             _horizontalVelocity = Vector3.zero;
             _verticalVelocity = 0f;
         }
@@ -81,15 +94,21 @@ namespace Chameleon.Players
 
         private void Update()
         {
-            if (!IsSpawned || !IsOwner || _input == null || Time.deltaTime <= 0f)
+            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
                 return;
 
             var dt = Time.deltaTime;
             var direction = CameraRelativeDirection(_input.Move, _movementFrame ? _movementFrame.eulerAngles.y : 0f);
-            var sprint = _input.Sprint && direction.sqrMagnitude > 0f;
+            var sprint = _input.Sprint && (!_hunter || !_hunter.Carrying) && direction.sqrMagnitude > 0f;
             var target = direction * ((sprint ? _config.RunSpeed : _config.WalkSpeed) * CurrentSpeedMultiplier);
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, target, _config.Acceleration * dt);
-            if (_horizontalVelocity.sqrMagnitude > _config.StopSpeedEpsilon * _config.StopSpeedEpsilon)
+            // With a tool raised the hunter can aim while stationary or backing away.
+            bool aiming = _hunter && !_hunter.Carrying && _movementFrame &&
+                (_input.MaskHeld || _input.HoldEyesHeld);
+            if (aiming)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                    Quaternion.Euler(0, _movementFrame.eulerAngles.y, 0), _config.TurnSpeed * dt);
+            else if (_horizontalVelocity.sqrMagnitude > _config.StopSpeedEpsilon * _config.StopSpeedEpsilon)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(_horizontalVelocity), _config.TurnSpeed * dt);
 

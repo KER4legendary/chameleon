@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Chameleon.Camp;
+using Chameleon.Core;
+using Chameleon.UI;
+using Chameleon.Camouflage;
+using Chameleon.Poacher;
 using Chameleon.Players;
 using Unity.Netcode;
 using UnityEditor;
@@ -27,6 +31,43 @@ namespace Chameleon.EditorTools
             ("Van", new Vector3(-38, 1.8f, -38), new Vector3(-31, 35, -36), 14f)
         };
 
+        // On a clean import, Unity may create an untitled scene instead of loading build scene 0.
+        [InitializeOnLoadMethod]
+        private static void FirstOpen()
+        {
+            const string key = "Chameleon.Camp.CheckedStartup";
+            if (Application.isBatchMode || SessionState.GetBool(key, false)) return;
+            SessionState.SetBool(key, true);
+            EditorApplication.delayCall += () =>
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.sceneCount != 1
+                    || PrefabStageUtility.GetCurrentPrefabStage() != null) return;
+                var scene = SceneManager.GetActiveScene();
+                if (!scene.isLoaded || scene.isDirty || !string.IsNullOrEmpty(scene.path)
+                    || scene.GetRootGameObjects().Any(o => o.name != "Main Camera" && o.name != "Directional Light"))
+                    return;
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath))
+                    EditorSceneManager.OpenScene(ScenePath);
+            };
+        }
+
+        [InitializeOnLoadMethod]
+        private static void RegisterQuit()
+        {
+            GameNetworkUI.ExitPlayMode -= ExitGame;
+            GameNetworkUI.ExitPlayMode += ExitGame;
+        }
+
+        private static void ExitGame() => EditorApplication.isPlaying = false;
+
+        [MenuItem("Chameleon/Camp/Open loading scene")]
+        private static void OpenIntro()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode ||
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/BreathGame.unity");
+        }
+
         [MenuItem("Chameleon/Camp/Open")]
         public static void Open()
         {
@@ -42,6 +83,18 @@ namespace Chameleon.EditorTools
 
         [MenuItem("Chameleon/Camp/Views/Campfire")]
         private static void Campfire() => Frame(1);
+
+        [MenuItem("Chameleon/Camp/Views/Cabin interior")]
+        private static void CabinInterior()
+        {
+            if (SceneManager.GetActiveScene().path != ScenePath)
+                throw new InvalidOperationException("Open Camp first.");
+            var view = SceneView.lastActiveSceneView ?? EditorWindow.GetWindow<SceneView>();
+            var desk = new Vector3(.06f, 1.55f, 26.86f);
+            var look = Quaternion.LookRotation(desk - new Vector3(.62f, 1.94f, 24.36f));
+            view.LookAt(desk, look, 1.02f, false, true);
+            view.Focus();
+        }
 
         [MenuItem("Chameleon/Camp/Views/Pond")]
         private static void Pond() => Frame(2);
@@ -136,18 +189,108 @@ namespace Chameleon.EditorTools
             if (meshes.Count == 0 || All<MeshCollider>().Any(c => !c.sharedMesh))
                 throw new InvalidOperationException("Missing Camp geometry or collision mesh.");
 
-            var starts = new SerializedObject(All<CampDirector>().Single()).FindProperty("_starts");
+            var director = new SerializedObject(All<CampDirector>().Single());
+            var starts = director.FindProperty("_starts");
             if (starts.arraySize != 6 || Enumerable.Range(0, starts.arraySize)
                     .Any(i => !starts.GetArrayElementAtIndex(i).objectReferenceValue))
                 throw new InvalidOperationException("Camp needs six assigned spawn transforms.");
             if (!All<NetworkManager>().Single().NetworkConfig.PlayerPrefab ||
                 !All<Camera>().Single().GetComponent<ChameleonOrbitCamera>())
                 throw new InvalidOperationException("Missing player prefab or orbit camera.");
+            var player = All<NetworkManager>().Single().NetworkConfig.PlayerPrefab;
+            var hunter = director.FindProperty("_poacherPrefab").objectReferenceValue as NetworkObject;
+            if (!hunter || !hunter.GetComponent<PoacherController>() || !hunter.GetComponent<NetSwing>())
+                throw new InvalidOperationException("Hunter prefab, swing or threat source missing.");
+            Week2Checks.Validate(scene, player, hunter.gameObject);
+            MatchChecks.Validate(scene);
+            var menu = new SerializedObject(All<GameNetworkUI>().Single()).FindProperty("_menuArt").objectReferenceValue as MenuArt;
+            MenuChecks.Validate(menu);
+            PerformanceChecks.Validate();
+            RoundChecks.Validate();
+            LobbyChecks.Validate();
+            var room = All<Chameleon.Core.LobbySync>().Single();
+            DisguiseChecks.Validate();
+            var swarm = All<FlyHunt>().Single();
+            var flies = new SerializedObject(swarm);
+            var spots = flies.FindProperty("_spots");
+            if (swarm.gameObject != room.gameObject || spots.arraySize != 50 ||
+                Enumerable.Range(0, spots.arraySize).Select(i => spots.GetArrayElementAtIndex(i).vector3Value)
+                    .Distinct().Count() != spots.arraySize ||
+                new[] { "_body", "_wing", "_tongue", "_paint" }.Any(k => !flies.FindProperty(k).objectReferenceValue))
+                throw new InvalidOperationException("Check fly perches, rendering and network object.");
+            var camouflage = player.GetComponent<CamouflageAim>().Config;
+            if (!camouflage || camouflage.CapacitySeconds <= 0 || camouflage.SecondsPerFly <= 0 ||
+                All<MaskTarget>().Any(t => !t.GetComponent<MeshFilter>() || !t.GetComponent<MeshRenderer>()))
+                throw new InvalidOperationException("Invalid disguise budget or missing shape.");
+            CabinChecks.Validate();
+            var door = All<CabinDoor>().Single();
+            var hinge = new SerializedObject(door).FindProperty("_hinge").objectReferenceValue as Transform;
+            if (door.gameObject != room.gameObject || !hinge || !hinge.GetComponent<MeshRenderer>()
+                || !hinge.TryGetComponent<BoxCollider>(out var leaf) || !leaf.enabled || leaf.isTrigger
+                || Mathf.Abs(leaf.center.x - leaf.size.x * .5f) > .001f || Mathf.Abs(leaf.center.z) > .001f)
+                throw new InvalidOperationException("Check the networked cabin door, pivot and collider.");
+            var lamps = new SerializedObject(All<CampLighting>().Single()).FindProperty("_lamps");
+            if (lamps.arraySize != 8 || Enumerable.Range(0, lamps.arraySize)
+                .Select(i => lamps.GetArrayElementAtIndex(i).objectReferenceValue as Light)
+                .Where(light => light && light.type == LightType.Point && light.range > 0).Distinct().Count() != 8)
+                throw new InvalidOperationException("Assign eight distinct point lights to CampLighting.");
+            var network = All<NetworkManager>().Single().NetworkConfig;
+            if (director.FindProperty("_room").objectReferenceValue != room ||
+                !room.GetComponent<NetworkObject>() || !room.GetComponent<Chameleon.Core.RoundDirector>() ||
+                !network.ConnectionApproval || network.ProtocolVersion != 10)
+                throw new InvalidOperationException("Lobby, protocol or approval callback configuration missing.");
+            ValidateVisual(player, director, "_chameleonVisual", 1);
+            ValidateVisual(hunter.gameObject, director, "_poacherVisual", 2);
+            var rig = player.GetComponent<ChameleonRig>();
+            var skin = player.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (!rig || !rig.IsValid() || !rig.Tongue || !skin.bones.Contains(rig.Tongue) || !skin.bones.Contains(rig.EyeL) || !skin.bones.Contains(rig.EyeR)
+                || rig.Tail.Any(t => !skin.bones.Contains(t)) || !skin.bones.Contains(rig.Torso)
+                || skin.sharedMaterials.Count(EyeTrackingSetup.IsAuthoredEyeMaterial) != 2)
+                throw new InvalidOperationException("Invalid chameleon bones or eye materials.");
+            var mask = new SerializedObject(player.GetComponent<CamouflageSkin>());
+            var keep = mask.FindProperty("_unmaskedMaterials");
+            var slots = mask.FindProperty("_renderers");
+            if (slots.arraySize != 1 || slots.GetArrayElementAtIndex(0).objectReferenceValue != skin ||
+                !skin.sharedMaterials.Where(EyeTrackingSetup.IsAuthoredEyeMaterial).All(m =>
+                    Enumerable.Range(0, keep.arraySize).Any(i => keep.GetArrayElementAtIndex(i).objectReferenceValue == m)))
+                throw new InvalidOperationException("Mask must cover the body and leave both eye materials intact.");
+            var net = new SerializedObject(hunter.GetComponent<NetSwing>()).FindProperty("_net").objectReferenceValue as Transform;
+            if (!net || net.name != "net_swing" || !net.parent || net.parent.name != "arm_R_hand"
+                || !hunter.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.bones.Contains(net)))
+                throw new InvalidOperationException("Net is not skinned to the right hand.");
             var ids = new HashSet<ulong>();
             MaskTargetIds.Validate(scene, ids);
-            if (ids.Count != 104)
-                throw new InvalidOperationException($"Expected 104 mask targets, found {ids.Count}.");
-            Debug.Log($"[Camp] {meshes.Count} meshes, {ids.Count} unique mask targets, 6 spawns.");
+            if (ids.Count != 108)
+                throw new InvalidOperationException($"Expected 108 mask targets, found {ids.Count}.");
+            Debug.Log($"[Camp] {meshes.Count} meshes, {ids.Count} unique mask targets, 6 spawns. Chameleon and poacher rigs OK.");
+        }
+
+        private static void ValidateVisual(GameObject actor, SerializedObject director, string key, int expected)
+        {
+            var visual = director.FindProperty(key).objectReferenceValue as Transform;
+            if (!visual || visual.parent != actor.transform || visual.GetComponentInChildren<NetworkObject>() ||
+                !actor.GetComponent<CharacterStride>() || !actor.GetComponent<ChameleonController>().Config)
+                throw new InvalidOperationException("Invalid model or movement profile on " + actor.name);
+            var skins = visual.GetComponentsInChildren<SkinnedMeshRenderer>();
+            if (skins.Length != expected) throw new InvalidOperationException("Missing skin on " + actor.name);
+            foreach (var renderer in skins)
+            {
+                var mesh = renderer.sharedMesh;
+                var bones = renderer.bones;
+                if (!mesh || !renderer.rootBone || bones.Length == 0 || !mesh.isReadable ||
+                    mesh.bindposes.Length != bones.Length || mesh.boneWeights.Length != mesh.vertexCount ||
+                    bones.Any(b => !b || !b.IsChildOf(visual)) || mesh.subMeshCount != renderer.sharedMaterials.Length ||
+                    renderer.sharedMaterials.Any(m => !m || !m.shader))
+                    throw new InvalidOperationException("Invalid skin weights or surfaces on " + renderer.name);
+                var bind = mesh.bindposes;
+                for (int i = 0; i < bones.Length; ++i)
+                {
+                    var matrix = renderer.transform.worldToLocalMatrix * bones[i].localToWorldMatrix * bind[i];
+                    for (int j = 0; j < 16; ++j)
+                        if (Mathf.Abs(matrix[j] - Matrix4x4.identity[j]) > .0001f)
+                            throw new InvalidOperationException("Mismatched rest pose on " + bones[i].name);
+                }
+            }
         }
     }
 }

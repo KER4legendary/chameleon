@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Chameleon
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Players.ChameleonConfig
   <WalkSpeed>k__BackingField: 2
-  <RunSpeed>k__BackingField: 4.5
+  <RunSpeed>k__BackingField: 4.6
+  <WaterMultiplier>k__BackingField: 0.5
   <Acceleration>k__BackingField: 12
   <TurnSpeed>k__BackingField: 540
   <Gravity>k__BackingField: 20
@@ -23,12 +24,26 @@ MonoBehaviour:
   <StrideLength>k__BackingField: 1.65
   <BodyRollDegrees>k__BackingField: 9
   <SquashStretchAmount>k__BackingField: 0.09
-  <PivotHeight>k__BackingField: 1.15
+  <PivotHeight>k__BackingField: 0.86
   <LookSensitivity>k__BackingField: 0.15
   <ZoomStep>k__BackingField: 0.6
-  <MinDistance>k__BackingField: 3
+  <MinDistance>k__BackingField: 1.4
   <MaxDistance>k__BackingField: 8
-  <StartDistance>k__BackingField: 5
+  <StartDistance>k__BackingField: 2.65
   <MinPitch>k__BackingField: -15
   <MaxPitch>k__BackingField: 75
-  <StartPitch>k__BackingField: 25
+  <StartPitch>k__BackingField: 17
+  <LegSwing>k__BackingField: 36
+  <KneeBend>k__BackingField: 42
+  <ArmSwing>k__BackingField: 29
+  <CameraReturn>k__BackingField: 9
+  <HipShift>k__BackingField: 0.013
+  <HideBend>k__BackingField: 55
+  <TurnLean>k__BackingField: 13
+  <ForwardLean>k__BackingField: 15
+  <BreathHz>k__BackingField: 0.4
+  <PoseResponse>k__BackingField: 14
+  <TransferSeconds>k__BackingField: 0.32
+  <PickupArc>k__BackingField: 1.12
+  <ReleaseArc>k__BackingField: 0.24
+  <TransferLimit>k__BackingField: 4

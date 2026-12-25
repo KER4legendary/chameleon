@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 512 384">
+<defs>
+ <linearGradient id="glow" x1=".18" y1=".04" x2=".8" y2=".94"><stop stop-color="#ffeb60"/><stop offset=".48" stop-color="#cbef47"/><stop offset="1" stop-color="#68ce4b"/></linearGradient>
+ <linearGradient id="letters"><stop stop-color="#ffed5c"/><stop offset="1" stop-color="#9be64a"/></linearGradient>
+</defs>
+<g fill="url(#glow)">
+<path fill-rule="evenodd" d="M252 18Q256 16 260 18L373 63Q381 66 381 75L379 130C378 206 336 257 262 288Q256 291 250 288C176 257 134 206 133 130L131 75Q131 66 139 63ZM256 45L155 85 157 133C159 193 191 235 256 264C321 235 353 193 355 133L357 85Z"/>
+<path d="M171 143C214 149 231 102 274 98C296 96 315 110 324 124Q327 132 318 129C257 101 236 173 177 155Q165 152 165 146Q165 143 171 143ZM182 178C226 181 246 141 286 141Q322 141 336 171Q338 179 330 176C274 148 248 209 191 191C179 188 172 177 182 178ZM208 209C241 215 263 181 292 183Q314 184 323 201Q326 210 318 207C279 191 251 239 211 219Q199 210 208 209Z"/>
+</g>
+<text fill="#f8f6e8" x="255" y="357" text-anchor="middle" font-family="Open Sans" font-size="63" font-weight="800" letter-spacing="-2.7">Breath<tspan fill="url(#letters)">Game</tspan></text>
+</svg>

@@ -13,11 +13,32 @@ namespace Chameleon.Camouflage
         private ChameleonCamouflage _morph;
         private SkinBlendBinding _binding;
         private Material _mask;
+        private PropShell _shell;
         public float AppliedBlend { get; private set; }
 
         private void Awake() => _morph = GetComponent<ChameleonCamouflage>();
         private void LateUpdate()
         {
+            if (_morph.IsSpawned && _morph.IsProp &&
+                MaskTargetRegistry.TryResolve(_morph.TargetId, out var item) && item.CanCopyShape)
+            {
+                if (_binding != null) Restore();
+                if (_shell == null) _shell = new PropShell(transform, _renderers);
+                _shell.Show(item, _morph.Config.MaxPropSize, _morph.Settle);
+                AppliedBlend = 1f;
+                return;
+            }
+            _shell?.Hide();
+            if (_morph.IsSpawned && _morph.Revealed)
+            {
+                if (_mask || _binding == null)
+                {
+                    Restore();
+                    var glow = _morph.Config.BlendTemplate;
+                    if (glow) _binding = new SkinBlendBinding(_renderers, glow, glow, _unmaskedMaterials, true);
+                }
+                return;
+            }
             if (!_morph.IsSpawned || _morph.State == CamoState.Normal ||
                 !MaskTargetRegistry.TryResolve(_morph.TargetId, out var target)) { Restore(); return; }
             var template = _morph.Config.BlendTemplate;
@@ -34,6 +55,7 @@ namespace Chameleon.Camouflage
 
         private void Restore()
         {
+            _shell?.Hide();
             _binding?.Dispose();
             _binding = null; _mask = null; AppliedBlend = 0f;
         }
@@ -56,7 +78,7 @@ namespace Chameleon.Camouflage
             public MaterialPropertyBlock[] OriginalBlocks, Working;
         }
 
-        public SkinBlendBinding(Renderer[] renderers, Material template, Material mask, Material[] unmasked = null)
+        public SkinBlendBinding(Renderer[] renderers, Material template, Material mask, Material[] unmasked = null, bool reveal = false)
         {
             if (!template || !mask) throw new ArgumentNullException("A blend template and mask material are required.");
             if (renderers == null) return;
@@ -80,6 +102,7 @@ namespace Chameleon.Camouflage
                     work.SetTexture(BaseMap, baseTex); work.SetTexture(MaskMap, maskTex);
                     work.SetVector(BaseST, baseST); work.SetVector(MaskST, maskST);
                     work.SetFloat(Blend, 0f);
+                    work.SetFloat("_Reveal", reveal ? 1f : 0f);
                     part.Working[i] = work; swapped[i] = template;
                 }
                 renderer.sharedMaterials = swapped;

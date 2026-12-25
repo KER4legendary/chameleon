@@ -59,7 +59,7 @@ def timber():
         tilted=Mesh()
         tilted.put(m,(0,0,.395),turn(0,-rise/3.2))
         place('Timber',f'cover_log_{i+1:02}',x,y,tilted,a,collider='mesh',mask=('Бревно','OakWood','a86638'),r=1.42)
-    for i,(x,y,a) in enumerate([(-3.92,23.6,0),(14,-28,-27)]):
+    for i,(x,y,a) in enumerate([(-4.4,31.7,0),(14,-28,-27)]):
         stack=Mesh()
         for row in range(3):
             for j in range(4-row):
@@ -81,7 +81,7 @@ def movable():
         m.hoop((0,0,z),r,.073,IRON)
     m.hoop((0,0,1.489),.466,.043,'e1a45c')
     asset('CooperBarrel',m)
-    for i,(x,y) in enumerate([(12,17),(-20,-18),(road(27)-2.36,27),(road(-15.5)-2.64,-15.5)]):
+    for i,(x,y) in enumerate([(11.1,16.45),(-20,-18),(road(27)-2.36,27),(road(-15.5)-2.64,-15.5)]):
         place('Supplies',f'cover_barrel_{i+1:02}',x,y,'CooperBarrel',collider=box_collider(1.05,1.06,1.52),
               mask=('Бочка','OakWood','a86638'),r=.64)
     for i,(x,y) in enumerate([(42,24),(5.5,-5)]):
@@ -172,7 +172,7 @@ def traps():
     asset('Snare',m)
     for i,(x,y) in enumerate([(-6,18),(3,10.5),(9,15),(25,-25),(5,-10),(29,-37),(-26,-12)]):
         place('Traps',f'trap_{i+1:02}',x,y,'Snare',r=.7)
-    for i,(x,y) in enumerate([(-30,35),(-35,-12.2),(-35,-34.8),(28,-32),(33,28),(0,22.94)]):
-        angle=atan2(x,20-y)*180/pi
+    for i,(x,y) in enumerate([(-30,35),(-35,-12.2),(-35,-34.8),(28,-32),(35,28),(0,23)]):
+        angle=-65 if i==0 else atan2(x,20-y)*180/pi
         place('Spawns',f'Chameleon_{i+1}' if i<5 else 'Poacher',x,y,angle=angle,r=1.22,
-              z=height(x,y)+(.44 if i==5 else .21))
+              z=height(x,y)+(.36 if i==5 else .21))

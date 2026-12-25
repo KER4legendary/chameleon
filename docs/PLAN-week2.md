@@ -1,5 +1,7 @@
 # Задача: Неделя 2 «Браконьер и карта» (репо KER4legendary/chameleon)
 
+> Исходное задание. Текущие роли, счётчики карты, префабы и состояние механик описаны в [CAMP.md](CAMP.md) и [README](../README.md).
+
 Unity 6000.7.1f1, NGO 3.3.1, UTP 6.7, URP 17.7, Input System.
 Правила: AGENTS.md. Контракты: docs/ARCHITECTURE.md (ICamouflage, CamoState,
 IThreatSource, ILocomotionModifier, LocalThreats). Ревью недели 0:

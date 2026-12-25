@@ -1,0 +1,41 @@
+using UnityEngine;
+
+namespace Chameleon.Core
+{
+    // Local to this installation. No network state or changes to shared character configs.
+    public static class MenuPreferences
+    {
+        private const string Prefix = "Chameleon.Menu.";
+        public static float Sensitivity { get; private set; } = 1f;
+        public static bool AnimateMap { get; private set; } = true;
+        public static bool Fullscreen { get; private set; }
+        public static int Volume => Mathf.RoundToInt(AudioListener.volume * 100f);
+
+        internal static void Load()
+        {
+            SetVolume(PlayerPrefs.GetInt(Prefix + "Volume", 100));
+            SetSensitivity(PlayerPrefs.GetInt(Prefix + "Look", 100));
+            AnimateMap = PlayerPrefs.GetInt(Prefix + "Map", 1) != 0;
+            SetFullscreen(PlayerPrefs.GetInt(Prefix + "Fullscreen", Screen.fullScreen ? 1 : 0) != 0);
+        }
+
+        internal static void SetVolume(int percent) => AudioListener.volume = Mathf.Clamp01(percent * .01f);
+        internal static void SetSensitivity(int percent) => Sensitivity = Mathf.Clamp(percent * .01f, .5f, 2f);
+        internal static void ToggleMap() => AnimateMap = !AnimateMap;
+
+        internal static void SetFullscreen(bool value)
+        {
+            Fullscreen = value;
+            if (!Application.isEditor && Screen.fullScreen != value) Screen.fullScreen = value;
+        }
+
+        internal static void Save()
+        {
+            PlayerPrefs.SetInt(Prefix + "Volume", Volume);
+            PlayerPrefs.SetInt(Prefix + "Look", Mathf.RoundToInt(Sensitivity * 100));
+            PlayerPrefs.SetInt(Prefix + "Map", AnimateMap ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "Fullscreen", Fullscreen ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+}

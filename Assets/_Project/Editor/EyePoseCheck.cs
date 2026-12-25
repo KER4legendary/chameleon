@@ -89,17 +89,23 @@ namespace Chameleon.EditorTools
                         _lastIdlePosition=obj.transform.position; _stableSince=worldTime; return;
                     }
                     if(worldTime-_stableSince<.4f)return;
-                    Check(eyes && eyes.Config && rig.EyeL.childCount==2 && rig.EyeR.childCount==2,"Fresh eye bindings/geometry missing.");
+                    var skin=obj.GetComponentInChildren<SkinnedMeshRenderer>();
+                    Check(eyes && eyes.Config && skin && rig.IsValid(),"Eye bindings/geometry missing.");
                     foreach(var eye in new[]{rig.EyeL,rig.EyeR})
-                        Check(eye.GetComponentsInChildren<MeshRenderer>().Length==2 && eye.GetComponentsInChildren<Collider>().Length==0,"Fallback visual/collider mismatch.");
+                        Check(Array.IndexOf(skin.bones,eye)>=0 && !eye.GetComponent<Collider>(),"Eye not skinned or has collider.");
                     var so=new SerializedObject(obj.GetComponent<CamouflageSkin>());
-                    var slots=so.FindProperty("_renderers");
-                    for(int i=0;i<slots.arraySize;i++)
-                        Check(!EyeTrackingSetup.IsEyeRenderer((Renderer)slots.GetArrayElementAtIndex(i).objectReferenceValue,rig),"Eye renderer should not morph.");
+                    var keep=so.FindProperty("_unmaskedMaterials");
+                    Check(keep.arraySize==2,"Both eye materials must be excluded from camouflage.");
+                    for(int i=0;i<keep.arraySize;i++)
+                    {
+                        var mat=keep.GetArrayElementAtIndex(i).objectReferenceValue as Material;
+                        Check(EyeTrackingSetup.IsAuthoredEyeMaterial(mat) && Array.IndexOf(skin.sharedMaterials,mat)>=0,
+                            "Incorrect protected eye material.");
+                    }
                     _restLeft=rig.EyeL.localRotation;_restRight=rig.EyeR.localRotation;_bodyRotation=rig.Torso.localRotation;
                     _bodyScale=rig.Torso.localScale;_rootPosition=obj.transform.position;
                     _target=new GameObject("runtime threat").AddComponent<ThreatSource>();
-                    _target.transform.position=(rig.EyeL.position+rig.EyeR.position)*.5f+obj.transform.forward*1.1f;
+                    _target.transform.position=(rig.EyeL.position+rig.EyeR.position)*.5f+obj.transform.forward*.2f;
                     Next(3);
                 }
                 else if(phase==3 && eyes.LeftAngles.x>8 && eyes.RightAngles.x< -8)
@@ -134,7 +140,7 @@ namespace Chameleon.EditorTools
                     Check(scaleDelta<.00001f,"Torso scale changed: "+scaleDelta);
                     Check(rootDelta.magnitude<.025f,"Root delta: "+rootDelta.ToString("F4"));
                     Check(camo.State==CamoState.Normal,"Unexpected camouflage change: "+camo.State);
-                    nm.Shutdown();Debug.Log("[Eyes] Boot host PASS: independent convergence, real RMB freezes moving-target gaze, release tracks to yaw 60 pitch 30, source disable restores rest. Player/torso unchanged; fallback eyes/pupils visible geometry, no colliders, excluded from morph.");Finish(0);
+                    nm.Shutdown();Debug.Log("[Eyes] Boot host PASS: independent convergence, real RMB freezes moving-target gaze, release tracks to yaw 60 pitch 30, source disable restores rest. Player/torso unchanged; skinned eyes/pupils, no colliders, excluded from morph.");Finish(0);
                 }
             }catch(Exception e){Debug.LogException(e);Finish(1);}
         }

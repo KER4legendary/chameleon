@@ -207,8 +207,23 @@ def node(group,name,pos=(0,0,0),model=None,angle=0,scale=1,collider=None,mask=No
         parts.append(script('Camouflage/MaskTarget',f'  _targetId: {300000+len(masks)}\n  _skinMaterial: {material(skin,hexcode)}\n  _displayName: {label}\n'))
     if group=='Spawns': spawns.append(go+1)
     if name=='CampDirector':
-        parts.append(script('Camp/CampDirector','  _manager: {fileID: 469952597}\n  _view: {fileID: 1707069600}\n  _starts:\n'+
-                            ''.join('  - '+local(x)+'\n' for x in spawns)))
+        poacher=P/'Prefabs/Poacher.prefab'
+        player=P/'Prefabs/Player.prefab'
+        parts.append(script('Camp/CampDirector', f"""  _manager: {{fileID: 469952597}}
+  _view: {{fileID: 1707069600}}
+  _room: {{fileID: 20051}}
+  _poacherPrefab: {ref(poacher,1892868082582810135,3)}
+  _chameleonVisual: {ref(player,90001,3)}
+  _poacherVisual: {ref(poacher,90001,3)}
+  _portraitPosition: {{x: -4.2, y: 0.96, z: 17.05}}
+  _portraitPitch: 7
+  _portraitFov: 49
+  _chameleonPosition: {{x: -4.00, y: 0.005, z: 19.03}}
+  _chameleonYaw: 144
+  _poacherPosition: {{x: -2.61, y: 0, z: 20.92}}
+  _poacherYaw: 214
+  _starts:
+"""+''.join('  - '+local(x)+'\n' for x in spawns)))
     nodes.append((group,name,pos,angle,scale,parts,go))
 
 
@@ -263,10 +278,19 @@ Transform:
 
 def finish():
     assert len(masks)==len(set(masks))==104 and len(spawns)==6
+    import gameplay
+    gameplay.routes()
+    import expansion
+    expansion.add_world()
+    import lighting,lodge
+    lodge.furnish()
+    assert len(masks)==len(set(masks))==108
+    lighting.install()
     node('Session','CampDirector')
+    nodes[-1][-2].append(script('UI/CaptureHud', '  _events: '+gameplay.config('CaptureEvents')+'\n'))
     main=BOOT.split('--- !u!1 &1545761934')[0]
     main+=('--- !u!1 &1707069596'+BOOT.split('--- !u!1 &1707069596')[1]).split('--- !u!1660057539')[0]
-    main=main.replace('Assembly-CSharp::Chameleon.Core.GameNetworkUI','Assembly-CSharp::Chameleon.Core.GameNetworkUI\n  _sessionTitle: Лагерь браконьера')
+    main=main.replace('Assembly-CSharp::Chameleon.Core.GameNetworkUI','Assembly-CSharp::Chameleon.Core.GameNetworkUI\n  _sessionTitle: Лагерь браконьера\n  _menuArt: '+ref(P/'Configs/MenuArt.asset',11400000))
     main=main.replace('m_Shadows:\n    m_Type: 0','m_Shadows:\n    m_Type: 2').replace('m_Strength: 1\n','m_Strength: 0.78\n')
     main=main.replace('x: 0.40821794, y: -0.23456973, z: 0.10938166','x: 0.40821794, y: 0.23456973, z: -0.10938166')
     main=main.replace('m_Color: {r: 1, g: 1, b: 1, a: 1}', 'm_Color: {r: 1, g: 0.94, b: 0.8, a: 1}')
@@ -274,14 +298,24 @@ def finish():
     main=main.replace('x: 0.38268343, y: 0, z: 0, w: 0.92387956','x: 0.34202014, y: 0, z: 0, w: 0.93969262')
     main=main.replace('orthographic: 0','orthographic: 1').replace('orthographic size: 5','orthographic size: 35.6')
     main=main.replace('near clip plane: 0.3','near clip plane: 0.08').replace('ConnectionApproval: 0','ConnectionApproval: 1')
+    main=re.sub(r'ProtocolVersion: [0-9]+','ProtocolVersion: 10',main)
+    main=main.replace('AutoSpawnPlayerPrefabClientSide: 1','AutoSpawnPlayerPrefabClientSide: 0')
     main=main.replace('m_Fog: 0','m_Fog: 1').replace('m_FogMode: 3','m_FogMode: 1').replace('m_LinearFogStart: 0','m_LinearFogStart: 104')
     main=main.replace('m_FogColor: {r: 0.5, g: 0.5, b: 0.5','m_FogColor: {r: 1, g: 0.86, b: 0.62')
+    main=lighting.sky(main)
     for key,go in groups.items():
         main+=entry(go,key,(0,0,0),0,1,[],children=[o[-1]+1 for o in nodes if o[0]==key])
     for key,name,pos,angle,scale,parts,go in nodes:
-        main+=entry(go,name,pos,angle,scale,parts,groups[key]+1)
+        if name=='Iron cage':
+            main+=gameplay.cage(go,pos,angle,parts,groups[key]+1)
+        else:
+            body=entry(go,name,pos,angle,scale,parts,groups[key]+1)
+            # Ignore Raycast layer keeps invisible traversal barriers out of camera and aim casts.
+            if key=='Crossings': body=body.replace('  m_Layer: 0','  m_Layer: 2')
+            main+=body
     main+='--- !u!1660057539'+BOOT.split('--- !u!1660057539')[1].replace('  - {fileID: 1545761938}\n','')
     main+=''.join('  - '+local(i+1)+'\n' for i in groups.values())
     scene=P/'Scenes/Camp.unity'
     scene.write_text('\n'.join(line.rstrip() for line in main.splitlines())+'\n',encoding='utf8')
+    expansion.scenes()
     print(scene,meta(scene),len(nodes),'objects',len(assets),'meshes',len(masks),'masks')
