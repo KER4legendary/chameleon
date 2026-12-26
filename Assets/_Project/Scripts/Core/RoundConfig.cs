@@ -6,8 +6,12 @@ namespace Chameleon.Core
     [CreateAssetMenu(menuName = "Chameleon/Round")]
     public sealed class RoundConfig : ScriptableObject
     {
+        [Header("Practice")]
+        public Vector3 PracticeLogPosition = new Vector3(-4, 0, 16.3f);
+        public Vector3 PracticeLogScale = new Vector3(.8f, .42f, .42f);
         [Header("Flies")]
         [Min(.1f)] public float FlyReach = 1.55f;
+        [Range(.05f, .5f)] public float FlyAimRadius = .26f;
         [Min(1f)] public float FlyRespawnSeconds = 14f;
         [Min(1f)] public float FlyHintDistance = 18f;
         [Min(1f)] public float FlyViewDistance = 34f;
@@ -53,6 +57,22 @@ namespace Chameleon.Core
         [Range(.03f, .3f)] public float PreviewInterval = .08f;
         [Min(.1f)] public float NoticeSeconds = 2.5f;
         [Min(1)] public float HearingRange = 28;
+        [Header("Footsteps")]
+        [Min(1)] public float WalkRange = 10, RunRange = 17, GateRunRange = 25;
+        [Min(1)] public float GateRadius = 5, GateWarning = 6;
+        [Range(0, 1)] public float WalkVolume = .34f, RunVolume = .57f, GateRunVolume = .75f;
+        [Range(0, 1)] public float HiddenDamping = .6f;
+        [Range(0, 1)] public float OwnStepScale = .68f;
+
+        public float StepVolume(float distance, bool running, bool courierAtGate, float hidden, bool own)
+        {
+            bool loud = running && courierAtGate;
+            float range = loud ? GateRunRange : running ? RunRange : WalkRange;
+            float gain = loud ? GateRunVolume : running ? RunVolume : WalkVolume;
+            float attenuation = own ? OwnStepScale : Mathf.Clamp01(1 - distance / range);
+            return gain * attenuation * (1 - HiddenDamping * Mathf.Clamp01(hidden));
+        }
+
         [Min(.1f)] public float StepLength = 1.15f;
         [Min(.1f)] public float TwitchInterval = 1.2f;
         [Min(1)] public float MusicRange = 15;

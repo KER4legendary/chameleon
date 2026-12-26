@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f97181ce11aa508baf63fb9c7611d621, type: 3}
   m_Name: Round
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundConfig
+  PracticeLogPosition: {x: -4, y: 0, z: 16.3}
+  PracticeLogScale: {x: 0.8, y: 0.42, z: 0.42}
   Duration: 780
   ScoutingSeconds: 12
   DepartureCount: 3
@@ -54,6 +56,16 @@ MonoBehaviour:
   BaitCooldown: 6
   NoticeSeconds: 2.5
   HearingRange: 28
+  WalkRange: 10
+  RunRange: 17
+  GateRunRange: 25
+  GateRadius: 5
+  GateWarning: 6
+  WalkVolume: 0.34
+  RunVolume: 0.57
+  GateRunVolume: 0.75
+  HiddenDamping: 0.6
+  OwnStepScale: 0.68
   StepLength: 1.15
   TwitchInterval: 1.2
   MusicRange: 15
@@ -64,6 +76,7 @@ MonoBehaviour:
   DoorClearance: 0.08
   CountdownSeconds: 3
   FlyReach: 1.55
+  FlyAimRadius: 0.26
   FlyRespawnSeconds: 14
   FlyHintDistance: 18
   FlyViewDistance: 34

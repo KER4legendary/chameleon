@@ -237,7 +237,7 @@ namespace Chameleon.EditorTools
             var network = All<NetworkManager>().Single().NetworkConfig;
             if (director.FindProperty("_room").objectReferenceValue != room ||
                 !room.GetComponent<NetworkObject>() || !room.GetComponent<Chameleon.Core.RoundDirector>() ||
-                !network.ConnectionApproval || network.ProtocolVersion != 10)
+                !network.ConnectionApproval || network.ProtocolVersion != 11)
                 throw new InvalidOperationException("Lobby, protocol or approval callback configuration missing.");
             ValidateVisual(player, director, "_chameleonVisual", 1);
             ValidateVisual(hunter.gameObject, director, "_poacherVisual", 2);
@@ -247,6 +247,7 @@ namespace Chameleon.EditorTools
                 || rig.Tail.Any(t => !skin.bones.Contains(t)) || !skin.bones.Contains(rig.Torso)
                 || skin.sharedMaterials.Count(EyeTrackingSetup.IsAuthoredEyeMaterial) != 2)
                 throw new InvalidOperationException("Invalid chameleon bones or eye materials.");
+            EyePoseCheck.CheckPlayer(player);
             var mask = new SerializedObject(player.GetComponent<CamouflageSkin>());
             var keep = mask.FindProperty("_unmaskedMaterials");
             var slots = mask.FindProperty("_renderers");

@@ -22,7 +22,7 @@ namespace Chameleon.Players
             _capture = GetComponent<PlayerCapture>();
         }
 
-        internal void Publish(float measuredSpeed, bool running)
+        internal void Publish(float measuredSpeed, bool running, bool airborne = false, float travel = 0f, bool jumping = false)
         {
             if (!IsSpawned || !IsOwner)
                 return;
@@ -32,7 +32,11 @@ namespace Chameleon.Players
                 Yaw = transform.eulerAngles.y,
                 ReleaseVersion = _capture ? _capture.ReleaseVersion : 0,
                 PlanarSpeed = measuredSpeed,
-                IsRunning = running
+                IsRunning = running,
+                Airborne = airborne,
+                Jumping = jumping,
+                // Cumulative distance survives merged network ticks. Never count interpolation or a teleport.
+                GroundTravel = (CurrentVersion ? _motion.Value.GroundTravel : 0f) + travel
             };
             if (!_motion.Value.Equals(next))
                 _motion.Value = next;

@@ -23,6 +23,8 @@ namespace Chameleon.Camouflage
         public Vector2 LeftAngles => _left?.Angles ?? Vector2.zero;
         public Vector2 RightAngles => _right?.Angles ?? Vector2.zero;
         public EyeTrackingConfig Config => _config;
+        internal Quaternion LeftNeutral => Quaternion.Inverse(Quaternion.LookRotation(_leftForward, _leftUp));
+        internal Quaternion RightNeutral => Quaternion.Inverse(Quaternion.LookRotation(_rightForward, _rightUp));
 
         private void Awake()
         {
@@ -37,8 +39,8 @@ namespace Chameleon.Camouflage
             _motion = GetComponent<ChameleonController>();
             _tongue = rig.Tongue;
             if (_tongue) _tongueRest = _tongue.localRotation;
-            _left = new EyeAimPose(rig.EyeL, _leftForward, _leftUp);
-            _right = new EyeAimPose(rig.EyeR, _rightForward, _rightUp);
+            _left = new EyeAimPose(rig.EyeL, _leftForward, _leftUp, true);
+            _right = new EyeAimPose(rig.EyeR, _rightForward, _rightUp, true);
         }
         private void OnEnable() { if (_morph) _morph.EyesHoldRequested += HoldThisFrame; }
         private void OnDisable()
@@ -59,7 +61,7 @@ namespace Chameleon.Camouflage
                     _left.Angles, _right.Angles);
             var posture = _morph.Pose;
             bool held = posture.Locked;
-            if (held && !_morph.IsOwner)
+            if (held)
             {
                 _left.FreezeAt(posture.Left, _config);
                 _right.FreezeAt(posture.Right, _config);
@@ -94,6 +96,7 @@ namespace Chameleon.Camouflage
 
         private void ResetTongue()
         {
+            _phase = 0;
             _angle = _velocity = Vector2.zero;
             _previous = Vector3.zero;
             if (_tongue) _tongue.localRotation = _tongueRest;

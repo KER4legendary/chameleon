@@ -47,13 +47,15 @@ namespace Chameleon.EditorTools
                 config.Codes.Distinct().Count() != 3 || config.Codes.Any(s => s.Length != 4 || !s.All(char.IsDigit)) ||
                 config.ArrestSeconds >= config.BaitSeconds || config.Boss.InputTimeout <= config.Boss.InputInterval)
                 throw new InvalidOperationException("Check boss, clue pairs, arrest or pilot timing.");
-            foreach (string key in new[] { "_safe", "_fridge", "_van", "_mail", "_zone", "_lure" })
+            foreach (string key in new[] { "_safe", "_gate", "_fridge", "_van", "_mail", "_zone", "_lure" })
                 Link<Transform>(root, key);
             Links(cell, "_extraSeats", 4);
             Links(cell, "_exits", 8);
             Links(root, "_food", 3);
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
             foreach (string key in new[] { "_step", "_twitch", "_music" }) Link<AudioClip>(audio, key);
+            Link<Chameleon.Camouflage.MaskTarget>(client, "_practiceLog");
+            Link<Chameleon.Camouflage.MaskTarget>(client, "_practiceBush");
             Link<FlightFeed>(client, "_flight");
             Link<Camera>(client, "_camera");
             if (Link<CaptureEvents>(cell, "_events") != Link<CaptureEvents>(root, "_events") ||

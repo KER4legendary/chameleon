@@ -104,6 +104,7 @@ def scripts():
   _config: {config('Round')}
   _safe: {tr('Safe')}
   _mail: {tr('Police mailbox')}
+  _gate: {tr('Patrol_05_Gate')}
   _fridge: {tr('Fridge')}
   _van: {tr('Overgrown van')}
   _zone: {tr('Police ring')}
@@ -117,6 +118,8 @@ def scripts():
   _flight: {config('FlightFeed')}
   _camera: {{fileID: 1707069598}}
   _flightScene: Minigame_SpaceWar
+  _practiceLog: {u.local(next(row[-1] for row in u.nodes if row[1]=='cover_log_01')+5)}
+  _practiceBush: {u.local(next(row[-1] for row in u.nodes if row[1]=='cover_bush_01')+5)}
 """
     def clip(name):
         return u.ref(u.P/'Audio'/(name+'.wav'),8300000,3)

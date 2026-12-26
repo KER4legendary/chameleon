@@ -12,6 +12,8 @@ namespace Chameleon.Players
         [field: SerializeField, Min(0f)] public float Acceleration { get; private set; } = 12f;
         [field: SerializeField, Min(0f)] public float TurnSpeed { get; private set; } = 540f;
         [field: SerializeField, Min(0f)] public float Gravity { get; private set; } = 20f;
+        [field: SerializeField, Min(.01f)] public float LandingThreshold { get; private set; } = .12f;
+        [field: SerializeField, Min(.01f)] public float JumpHeight { get; private set; } = .8f;
         [field: SerializeField, Min(0f)] public float GroundStickSpeed { get; private set; } = 2f;
         [field: SerializeField, Min(0f)] public float RemoteSmoothing { get; private set; } = 14f;
         [field: SerializeField, Min(0f)] public float StopSpeedEpsilon { get; private set; } = 0.02f;

@@ -99,6 +99,8 @@ namespace Chameleon.Players
             {
                 Hunter = _hunter,
                 Speed = _motor.Motion.PlanarSpeed,
+                GroundTravel = _motor.Motion.GroundTravel,
+                Airborne = _motor.Motion.Airborne,
                 Yaw = transform.eulerAngles.y,
                 Time = (float)(_motor.NetworkManager.ServerTime.Time % 3600d) + (_motor.NetworkObjectId % 23) * .27f,
                 Mask = mask ? mask.Blend : 0,

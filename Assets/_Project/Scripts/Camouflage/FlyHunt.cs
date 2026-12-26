@@ -37,13 +37,32 @@ namespace Chameleon.Camouflage
         {
             if (IsServer)
             {
+                _match.Actors.OnCaught += CancelStrike;
                 _meals.Clear();
                 for (int i = 0; i < _spots.Length; ++i) _meals.Add(default);
             }
             if (IsClient) _camera = Camera.main;
         }
 
-        public override void OnNetworkDespawn() => HideAll();
+        public override void OnNetworkDespawn()
+        {
+            _match.Actors.OnCaught -= CancelStrike;
+            HideAll();
+        }
+
+        // Even a release within the same strike must not restart the old animation.
+        private void CancelStrike(ulong id)
+        {
+            double now = _match.Now;
+            for (int i = 0; i < _meals.Count; ++i)
+            {
+                var meal = _meals[i];
+                if (meal.Eater != id || meal.ReadyAt <= now ||
+                    now >= meal.ReadyAt - Config.FlyRespawnSeconds + Config.FlyStrikeSeconds) continue;
+                meal.Eater = LobbyState.Nobody;
+                _meals[i] = meal;
+            }
+        }
         private void OnDisable() => HideAll();
 
         internal void ResetForLobby()
@@ -89,24 +108,66 @@ namespace Chameleon.Camouflage
             return found;
         }
 
-        private void Collect(int i, Vector3 position, double now)
+        // The orbit camera always looks through this pivot, including after wall correction.
+        // Measure the miss in metres so zoom cannot increase the reach or aim tolerance.
+        public static bool OnTarget(Vector3 offset, Vector3 forward, float radius)
         {
-            PlayerCapture nearest = null;
-            float best = Config.FlyReach * Config.FlyReach;
-            foreach (var player in _match.Actors.Players.Values)
+            if (!(Mathf.Abs(forward.sqrMagnitude - 1f) < .001f)) return false;
+            float depth = Vector3.Dot(offset, forward);
+            return depth >= 0 && (offset - forward * depth).sqrMagnitude <= radius * radius;
+        }
+
+        private Response Check(PlayerCapture actor, Vector3 fly, Vector3 forward)
+        {
+            if (actor.Mask.Charge.Target != 0) return Response.FlyMasked;
+            if (actor.Mask.Charge.Saved >= actor.Mask.Config.CapacitySeconds) return Response.FlyFull;
+            var center = actor.Center;
+            if ((fly - center).sqrMagnitude > Config.FlyReach * Config.FlyReach) return Response.FlyFar;
+            var pivot = actor.transform.position + Vector3.up * actor.Movement.Config.PivotHeight;
+            if (!OnTarget(fly - pivot, forward, Config.FlyAimRadius)) return Response.FlyAim;
+            if (!CaptureQuery.Visible(center, fly, actor.transform, actor.transform)) return Response.FlyBlocked;
+            return Response.FlyReady;
+        }
+
+        // Prefer a catchable insect over a closer one off the reticle or behind cover.
+        internal Response Preview(PlayerCapture actor, Vector3 forward, out int index, out Vector3 point)
+        {
+            point = default;
+            index = -1;
+            var result = Response.FlyFar;
+            var center = actor.Center;
+            float best = Config.FlyHintDistance * Config.FlyHintDistance;
+            double now = _match.Now;
+            for (int i = 0; i < _meals.Count; ++i)
             {
-                if (!player || !player.IsSpawned || !player.IsFree || !player.Mask || !player.Motor.enabled) continue;
-                float distance = (player.Center - position).sqrMagnitude;
-                if (distance > best) continue;
-                var charge = player.Mask.Charge;
-                if (charge.Target != 0 || charge.Saved >= player.Mask.Config.CapacitySeconds ||
-                    (charge.Gained > 0 && now - charge.LastMeal < Config.FlyStrikeSeconds)) continue;
-                if (!CaptureQuery.Visible(player.Center, position, player.transform, player.transform)) continue;
-                nearest = player;
+                if (_meals[i].ReadyAt > now) continue;
+                var fly = Position(i, now);
+                float distance = (fly - center).sqrMagnitude;
+                if (distance > Config.FlyHintDistance * Config.FlyHintDistance) continue;
+                var status = Check(actor, fly, forward);
+                bool upgrade = status == Response.FlyReady && result != Response.FlyReady;
+                if (result == Response.FlyReady && status != Response.FlyReady) continue;
+                if (!upgrade && distance >= best) continue;
+                index = i;
+                point = fly;
                 best = distance;
+                result = status;
             }
-            if (!nearest || !nearest.Mask.EatFly(now)) return;
-            _meals[i] = new FlyMeal { Eater = nearest.OwnerClientId, ReadyAt = now + Config.FlyRespawnSeconds };
+            return result;
+        }
+
+        internal void Strike(PlayerCapture actor, int index, Vector3 forward)
+        {
+            if (!IsServer || !IsSpawned || !actor.IsFree || !actor.Motor.enabled || !actor.Mask ||
+                index < 0 || index >= _meals.Count) return;
+            double now = _match.Now;
+            if (now < actor.NextStrike) return;
+            actor.NextStrike = now + Config.FlyStrikeSeconds;
+            var status = _meals[index].ReadyAt > now ? Response.FlyTaken : Check(actor, Position(index, now), forward);
+            if (status != Response.FlyReady) { _match.Notify(actor, status); return; }
+            // NGO dispatches these requests sequentially. Reserve this exact fly before the next RPC.
+            if (!actor.Mask.EatFly(now)) return;
+            _meals[index] = new FlyMeal { Eater = actor.OwnerClientId, ReadyAt = now + Config.FlyRespawnSeconds };
         }
 
         private void LateUpdate()
@@ -122,7 +183,6 @@ namespace Chameleon.Camouflage
             for (int i = 0; i < _meals.Count; ++i)
             {
                 Vector3 p = Position(i, now);
-                if (IsServer && _meals[i].ReadyAt <= now) Collect(i, p, now);
                 if (!IsClient) continue;
                 if (_camera && (_spots[i] - _camera.transform.position).sqrMagnitude > range * range)
                 {

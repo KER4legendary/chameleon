@@ -216,7 +216,14 @@ namespace Chameleon.Core
             if (!hunter && index >= last) return;
             var point = _points[index];
             var prefab = hunter ? _hunter : _chameleon;
-            var player = Instantiate(prefab, _practice ? _practicePosition : point.position, point.rotation);
+            var facing = point.rotation;
+            if (_practice)
+            {
+                var toward = _round.Config.PracticeLogPosition - _practicePosition;
+                toward.y = 0;
+                if (toward.sqrMagnitude > 0) facing = Quaternion.LookRotation(toward);
+            }
+            var player = Instantiate(prefab, _practice ? _practicePosition : point.position, facing);
             player.SpawnAsPlayerObject(owner, true);
             _avatars.Add(owner, player);
             _locations.Add(owner, index);

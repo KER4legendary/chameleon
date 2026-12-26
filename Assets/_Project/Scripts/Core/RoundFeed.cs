@@ -13,13 +13,13 @@ namespace Chameleon.Core
         public float MaskSeconds, MaskLimit, MealGain, FlyMeters;
         public Vector3 FlyScreen;
         public string Mask, FlySide;
-        public bool Disguised;
+        public bool Disguised, FlyReady;
         public bool Breath, Eyes;
         public bool Hunter, Show, ShowScore, Suspicious, HasPhoto, Rematch;
         public float Seconds, Arrest, Ready, MailWarning;
         public string Objective, Context, Note, Pin, Notice, Scores, Winner;
         public Texture2D Photo;
-        public Vector3 Marker, Suspect;
+        public Vector3 Marker, Suspect, ActionScreen;
         public float Distance;
     }
 

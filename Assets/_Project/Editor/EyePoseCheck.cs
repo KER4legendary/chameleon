@@ -30,6 +30,47 @@ namespace Chameleon.EditorTools
             Next(1);Watch();EditorApplication.EnterPlaymode();
         }
         private static void Check(bool yes,string s){if(!yes)throw new Exception(s);}
+        internal static void CheckPlayer(GameObject player)
+        {
+            var tracker = player.GetComponent<ChameleonEyeTracking>();
+            Check(tracker && tracker.Config, "Missing eye tracking");
+            var rig = player.GetComponent<ChameleonRig>();
+            var head = new SerializedObject(player.GetComponent<CharacterStride>()).FindProperty("_head").objectReferenceValue;
+            Check(rig.EyeL.parent == head && rig.EyeR.parent == head, "Eyes must follow the animated head");
+            var settings = new SerializedObject(tracker);
+            var parent = new GameObject("Eye pose check");
+            try
+            {
+                parent.transform.localScale = new Vector3(.9f, 1.15f, 1.02f);
+                foreach (var source in new[] { rig.EyeL, rig.EyeR })
+                {
+                    string side = source == rig.EyeL ? "_left" : "_right";
+                    var forward = settings.FindProperty(side + "Forward").vector3Value;
+                    var up = settings.FindProperty(side + "Up").vector3Value;
+                    var eye = new GameObject(side).transform;
+                    eye.SetParent(parent.transform, false);
+                    eye.SetLocalPositionAndRotation(source.localPosition, source.localRotation);
+                    var pose = new EyeAimPose(eye, forward, up, true);
+                    for (int i = 0; i < 100; ++i)
+                    {
+                        parent.transform.rotation = Quaternion.Euler(i, i * 7, -i);
+                        var target = parent.transform.TransformPoint(source.localPosition + Vector3.up * 2 + Vector3.forward);
+                        pose.Step(target, tracker.Config, 2, false);
+                        var limit = Quaternion.Euler(-tracker.Config.MaxPitchDegrees, 0, 0) * Vector3.forward;
+                        Check(Vector3.Angle(eye.localRotation * forward, limit) < .1f, "Pupil pitch in head space");
+                        var locked = new StealthPose().Change(true, false, pose.Angles, pose.Angles);
+                        pose.FreezeAt(locked.Left, tracker.Config);
+                        pose.Step(null, tracker.Config, 1, true);
+                        Check(Vector3.Angle(eye.localRotation * forward, limit) < .1f, "Replicated lock");
+                        pose.Restore();
+                        Check(eye.localPosition == source.localPosition &&
+                            Quaternion.Angle(eye.localRotation, source.localRotation) < .1f, "Eye pose drift");
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         private static void Geometry(EyeTrackingConfig cfg)
         {
             var head=new GameObject("rotated scaled test head");
@@ -118,7 +159,7 @@ namespace Chameleon.EditorTools
                 else if(phase==4 && motion.LocalInput.HoldEyesHeld)
                 {
                     _left=rig.EyeL.localRotation;_right=rig.EyeR.localRotation;
-                    _target.transform.position=rig.EyeR.position+new Vector3(3,3,-2);_when=worldTime;Next(5);
+                    _target.transform.position=rig.EyeR.position+obj.transform.TransformVector(new Vector3(3,3,1));_when=worldTime;Next(5);
                 }
                 else if(phase==5 && worldTime-_when>.32f)
                 {

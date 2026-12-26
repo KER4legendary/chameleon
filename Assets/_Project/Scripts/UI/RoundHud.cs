@@ -92,8 +92,13 @@ namespace Chameleon.UI
                 if (_view.Suspicious) Box(w/2-284, band+30, 568 * _view.Arrest, 4, Honey);
                 if (!string.IsNullOrEmpty(_view.Context))
                 {
-                    Box(w/2-200, band-39, 400, 34, Ink);
-                    Label(w/2-198, band-36, 396, _view.Context, Leaf, 16, true);
+                    var anchor = _view.ActionScreen;
+                    bool onScreen = anchor.z > 0 && anchor.x > 0 && anchor.x < 1 && anchor.y > 0 && anchor.y < 1;
+                    float x = onScreen ? Mathf.Clamp(w * anchor.x, 514, w - 514) : w / 2;
+                    float top = onScreen ? Mathf.Clamp(h * (1 - anchor.y) - 62, 110, band - 39) : band - 39;
+                    if (Mathf.Abs(top - h / 2) < 42) top = h / 2 - 64;
+                    Box(x-200, top, 400, 34, Ink);
+                    Label(x-198, top+3, 396, _view.Context, Leaf, 15, true);
                 }
                 if (_view.Notice != null || s.Loading > 0 || _view.Suspicious)
                 {
@@ -144,20 +149,22 @@ namespace Chameleon.UI
                 if (amount > 0) Box(x, y+32, (width-4)*amount, 7, accent);
             }
             Label(32, y+43, 265, _view.Mask, Paper, 14);
-            if (snack)
+            if (_view.FlyReady)
+                Label(32, y+68, 255, "ЛКМ   Поймать муху", Leaf, 14);
+            else if (snack)
                 Label(32, y+68, 248, seconds == _view.MaskLimit ? "Муха съедена   ·   Полный запас" :
                     $"Муха съедена   ·   +{_view.MealGain:0.#} с", Leaf, 14);
             else if (guide)
-                Label(32, y+68, 255, $"Муха {_view.FlySide}   ·   {_view.FlyMeters:0} м", Honey, 14);
+                Label(32, y+68, 255, $"Муха {_view.FlySide}   ·   {_view.FlyMeters:0.0} м", Honey, 14);
             var p = _view.FlyScreen;
             if (guide && p.z > 0 && p.x > .035f && p.x < .965f && p.y > .18f && p.y < .86f)
             {
-                // A gold chevron floats above the insect and leaves the reticle clear.
+                Color arrow = _view.FlyReady ? Leaf : Honey;
                 float x = p.x * w, top = (1-p.y)*h - 25;
                 for (int i = 0; i < 5; i++)
                 {
-                    Box(x-8+i, top+i, 4, 2, Honey);
-                    Box(x+4-i, top+i, 4, 2, Honey);
+                    Box(x-8+i, top+i, 4, 2, arrow);
+                    Box(x+4-i, top+i, 4, 2, arrow);
                 }
             }
             return y + height + 6;
@@ -181,7 +188,7 @@ namespace Chameleon.UI
                 Label(left, top-2, 160, $"ПОДОЗРЕНИЕ   {_view.Arrest:0%}", Honey, 12, true);
             }
             Vector3 p = _view.Marker;
-            if (p.z == 0 || _view.Distance < 4) return;
+            if (p.z == 0) return;
             float x = Mathf.Clamp(p.z < 0 ? (p.x > .5f ? 0 : w) : p.x*w, 32, w-32);
             float y = p.z < 0 ? h/2 : Mathf.Clamp((1-p.y)*h, 115, h-180);
             if (Mathf.Abs(x-w/2) < 20 && Mathf.Abs(y-h/2) < 20) y -= 42;

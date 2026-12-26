@@ -16,6 +16,10 @@ namespace Chameleon.Core
         [SerializeField] private FlightFeed _flight;
         [SerializeField] private Camera _camera;
         [SerializeField] private string _flightScene;
+        [SerializeField] private MaskTarget _practiceLog, _practiceBush;
+        private PracticeGuide _practice;
+        private bool _readAnswers, _baitReady;
+        private string _huntHint;
         internal string FlightScene => _flightScene;
         private RoundDirector _match;
         private RoundConfig _config;
@@ -25,7 +29,7 @@ namespace Chameleon.Core
         private bool _typing, _loading, _wantFlight, _presenting;
         private double _noticeUntil, _nextInput, _nextScores;
         private int _lastInput = -1;
-        private double _nextPreview;
+        private double _nextPreview, _nextStrike;
         private readonly RaycastHit[] _aimHits = new RaycastHit[24];
         private static readonly Key[] Digits = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
             Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
@@ -51,11 +55,15 @@ namespace Chameleon.Core
         private void Close()
         {
             _presenting = false;
+            _practice?.Close();
+            _practice = null;
+            _readAnswers = _baitReady = false;
+            _huntHint = null;
             _feed.Clear();
             _typing = false;
             _message = _pin = null;
             _lastInput = -1;
-            _noticeUntil = _nextInput = _nextScores = _nextPreview = 0;
+            _noticeUntil = _nextInput = _nextScores = _nextPreview = _nextStrike = 0;
             _view.Potential = _view.PhotoValue = 0;
             _view.Mask = _view.Scores = null;
             _view.Photo = null;
@@ -106,8 +114,12 @@ namespace Chameleon.Core
             if (prop) Destroy(prop.gameObject);
         }
 
+        private Response _lastNotice;
         private void Notice(ulong id, Response response, int amount)
         {
+            if (_match.Now < _noticeUntil && response == _lastNotice &&
+                response != Response.Submitted && response != Response.Confiscated) return;
+            _lastNotice = response;
             _noticeUntil = _match.Now + _match.Config.NoticeSeconds;
             switch (response)
             {
@@ -116,7 +128,18 @@ namespace Chameleon.Core
                     _view.PhotoValue = amount;
                     break;
                 case Response.Miss: _message = "Охотник далеко или вне кадра"; break;
-                case Response.Submitted: _message = $"В дело добавлено   +{amount}"; break;
+                case Response.Submitted: _message = $"Улика сдана   ·   +{amount} в дело"; break;
+                case Response.FlyFar: _message = "Муха слишком далеко"; break;
+                case Response.FlyTaken: _message = "Муху уже поймали"; break;
+                case Response.FlyAim: _message = "Наведи точку на муху"; break;
+                case Response.FlyBlocked: _message = "Языку мешает преграда"; break;
+                case Response.FlyFull: _message = "Запас полный"; break;
+                case Response.FlyMasked: _message = "F   Сначала сними маску"; break;
+                case Response.MaskAim: _message = "Наведи точку на предмет вблизи"; break;
+                case Response.MaskRun: _message = "Бег сорвал маску   ·   иди шагом"; break;
+                case Response.MaskJump: _message = "Прыжок сорвал маску • иди шагом"; break;
+                case Response.MaskEmpty: _message = "Запас иссяк   ·   поймай муху"; break;
+                case Response.BaitReady: _message = "Приманка готова   ·   R в круге"; break;
                 case Response.Open: _message = $"Сейф открыт   ·   улик +{amount}"; break;
                 case Response.WrongCode: _message = "Код не подошёл"; break;
                 case Response.Food: _message = "Еда с собой"; break;
@@ -163,11 +186,13 @@ namespace Chameleon.Core
             _view.Breath = _view.Eyes = false;
             _view.MaskLimit = _view.MealGain = _view.FlyMeters = 0;
             _view.FlySide = null;
+            _view.FlyReady = false;
+            _view.ActionScreen = Vector3.zero;
             _view.FlyScreen = Vector3.zero;
             _view.Marker = Vector3.zero;
             _view.Suspect = _view.Suspicious && actor && actors.Hunter
                 ? _camera.WorldToViewportPoint(actors.Hunter.Position + Vector3.up * .55f) : Vector3.zero;
-            _view.Notice = _match.Now < _noticeUntil ? _message : null;
+
             int index = _match.FileIndex(id);
             _view.Local = index < 0 ? default : _match.Scores[index];
             _view.Ready = Remaining(_view.Local.CameraReady);
@@ -184,9 +209,14 @@ namespace Chameleon.Core
             if (active && !ship && !_typing && !_view.ShowScore && _match.Door)
             {
                 string hint = _match.Door.Interact(id, kb.gKey.wasPressedThisFrame);
-                if (hint != null) _view.Context = hint;
+                if (hint != null)
+                {
+                    _view.Context = hint;
+                    _view.ActionScreen = Vector3.zero;
+                }
             }
             Objective(actor);
+            _view.Notice = _match.Now < _noticeUntil ? _message : null;
             if (_view.ShowScore && (_match.Now >= _nextScores || _match.Ended && _nextScores != double.MaxValue))
                 Scoreboard();
             _feed.Publish(_view);
@@ -212,7 +242,7 @@ namespace Chameleon.Core
             var input = player.Movement.LocalInput;
             Vector2 axes = active ? input.Move : Vector2.zero;
             int cmd = Mathf.RoundToInt(axes.x) + 1 + (1 - Mathf.RoundToInt(axes.y)) * 3 +
-                (active && input.BreathHeld ? 9 : 0);
+                (active && input.FireHeld ? 9 : 0);
             if (cmd == _lastInput && _match.Now < _nextInput) return;
             player.Send(RoundCommand.Pilot, cmd);
             _lastInput = cmd;
@@ -247,20 +277,26 @@ namespace Chameleon.Core
             if (_match.Reach(actor, _match.Safe, _config.ReadDistance))
                 _view.Note = _config.Questions[_view.Round.Pair];
             else if (_match.Reach(actor, _match.Fridge, _config.ReadDistance))
+            {
                 _view.Note = string.Join("\n", _config.Answers);
+                _readAnswers = true;
+            }
             if (nearSafe)
             {
+                ActionAt(_match.Safe);
                 float lockout = Remaining(_view.Local.SafeReady);
                 _view.Context = lockout > 0 ? $"Замок   ·   {lockout:0.0} с" : "R   Ввести код сейфа";
                 if (use && lockout <= 0) { _typing = true; _pin = ""; }
             }
             else if (_match.Reach(actor, _match.Mail, _config.Reach) && _view.Round.Phase == RoundPhase.CaseBuilding)
             {
+                ActionAt(_match.Mail);
                 _view.Context = _view.Local.Pocket > 0 ? "R   Отправить улики" : "Ящик полиции   ·   сдавать нечего";
                 if (use && _view.Local.Pocket > 0) actor.Send(RoundCommand.Submit);
             }
             else if (_match.Reach(actor, _match.Fridge, _config.Reach))
             {
+                ActionAt(_match.Fridge);
                 float wait = Remaining(_view.Local.FoodReady);
                 _view.Context = _view.Local.Food != 0 ? "Еда уже с собой" :
                     wait > 0 ? $"Следующая порция через {wait:0} с" : "R   Взять еду";
@@ -268,13 +304,15 @@ namespace Chameleon.Core
             }
             else if (_match.Actors.Cell && _match.Actors.Cell.Count > 0 && _view.Local.Key != 0 && _match.Reach(actor, transform, _config.Reach))
             {
+                ActionAt(transform);
                 _view.Context = "R   Освободить ключом";
                 if (use) actor.Send(RoundCommand.Key);
             }
             else if (_view.Round.Phase == RoundPhase.Finale && _match.Inside(p))
             {
                 float wait = _view.Round.BaitUntil > 0 ? Remaining(_view.Round.BaitUntil + _config.BaitCooldown) : 0;
-                _view.Context = wait > 0 ? $"Повторная приманка через {wait:0} с" : "R   Выставить приманку";
+                _view.Context = _match.Suspicious ? "Приманка активна" :
+                    wait > 0 ? $"Повторная приманка через {wait:0} с" : "R   Выставить приманку";
                 if (use && wait <= 0) actor.Send(RoundCommand.Bait);
             }
             if (_match.Actors.Cell && _match.Actors.Cell.Count > 0 && _view.Local.Food != 0 && _match.Reach(actor, transform, _config.FoodRange))
@@ -285,6 +323,9 @@ namespace Chameleon.Core
                 if (injured && kb.vKey.wasPressedThisFrame) actor.Send(RoundCommand.ThrowFood);
             }
         }
+
+        private void ActionAt(Transform target) =>
+            _view.ActionScreen = _camera.WorldToViewportPoint(target.position + Vector3.up);
 
         private void AimFeedback(PlayerCapture actor, Keyboard kb)
         {
@@ -302,24 +343,15 @@ namespace Chameleon.Core
                 var charge = mask.Charge;
                 if (charge.Gained > 0 && _match.Now - charge.LastMeal < _config.NoticeSeconds * .5)
                     _view.MealGain = charge.Gained;
-                if (_view.Disguised) _view.Mask = "E   Снять маскировку";
+                if (_view.Disguised) _view.Mask = "F   Снять маскировку";
                 else if (actor.BlocksMask) _view.Mask = "Маскировка недоступна";
-                else if (_view.MaskSeconds <= 0) _view.Mask = "Найди муху и подойди к ней";
+                else if (_view.MaskSeconds <= 0) _view.Mask = "ЛКМ   Поймай муху";
                 else if (_match.Now >= _nextPreview || _view.Mask == null)
                 {
                     var item = CamouflageAim.Pick(_camera, actor.transform, actor.Center, mask.Config);
-                    _view.Mask = item ? "ЛКМ   Стать предметом · " + item.DisplayName : "ЛКМ   Наведись на предмет";
+                    _view.Mask = item ? "F   Стать предметом · " + item.DisplayName : "F   Наведись на предмет";
                 }
-                if (!_view.Disguised && _view.MaskSeconds < _view.MaskLimit && _match.Flies &&
-                    _match.Flies.Nearest(actor.Center, out var fly))
-                {
-                    var direction = _camera.transform.InverseTransformDirection(fly - actor.Center);
-                    float angle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-                    _view.FlySide = Mathf.Abs(angle) > 135f ? "сзади" : angle < -25f ? "слева" :
-                        angle > 25f ? "справа" : "впереди";
-                    _view.FlyMeters = direction.magnitude;
-                    _view.FlyScreen = _camera.WorldToViewportPoint(fly);
-                }
+                if (_match.Flies && !_view.ShowScore) AimTongue(actor);
             }
             if (!shoot && _match.Now < _nextPreview) return;
             _nextPreview = _match.Now + _config.PreviewInterval;
@@ -337,6 +369,35 @@ namespace Chameleon.Core
             if (!Application.isBatchMode) StartCoroutine(Develop());
         }
 
+        private void AimTongue(PlayerCapture actor)
+        {
+            var input = actor.Movement.LocalInput;
+            bool click = input != null && input.TonguePressed && !input.MaskPressed && _match.Now >= _nextStrike;
+            var forward = _camera.transform.forward;
+            Response status;
+            int index = -1;
+            if (_view.Disguised) status = Response.FlyMasked;
+            else if (_view.MaskSeconds >= _view.MaskLimit) status = Response.FlyFull;
+            else
+            {
+                status = _match.Flies.Preview(actor, forward, out index, out var fly);
+                if (index >= 0)
+                {
+                    var direction = _camera.transform.InverseTransformDirection(fly - actor.Center);
+                    float angle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+                    _view.FlySide = status == Response.FlyBlocked ? "за преградой" :
+                        Mathf.Abs(angle) > 135f ? "сзади" : angle < -25f ? "слева" : angle > 25f ? "справа" : "впереди";
+                    _view.FlyMeters = direction.magnitude;
+                    _view.FlyScreen = _camera.WorldToViewportPoint(fly);
+                    _view.FlyReady = status == Response.FlyReady && _match.Now >= _nextStrike;
+                }
+            }
+            if (!click) return;
+            _nextStrike = _match.Now + _config.FlyStrikeSeconds;
+            if (status == Response.FlyReady) actor.Send(RoundCommand.Strike, index, forward);
+            else _match.LocalNotice(status);
+        }
+
         private IEnumerator Develop()
         {
             yield return new WaitForEndOfFrame();
@@ -351,44 +412,116 @@ namespace Chameleon.Core
 
         private void Objective(PlayerCapture player)
         {
-            RoundState s = _view.Round;
-            if (s.Phase == RoundPhase.Lobby) { _view.Objective = "Ожидаем хамелеонов"; return; }
-            if (s.Phase == RoundPhase.Scouting)
+            if (_match.Ended) return;
+            var s = _view.Round;
+            var hunter = _match.Actors.Hunter;
+            if (_view.Hunter)
             {
-                _view.Objective = $"Разведка    ·    {Remaining(s.Start + _config.ScoutingSeconds):0} с";
+                if (!hunter) { _view.Objective = "Ожидаем охотника"; return; }
+                if (hunter.Carrying)
+                {
+                    Mark(hunter.transform, transform, "Донеси пленника до клетки");
+                    return;
+                }
+                if (_match.Guarded || _view.MailWarning >= 0)
+                {
+                    _view.Objective = _match.Guarded ? "Отойди от ящика • сачок и осмотр заблокированы" :
+                        $"Отойди от ящика • блокировка через {_view.MailWarning:0} с";
+                    return;
+                }
+                if (s.Phase == RoundPhase.Finale)
+                {
+                    Mark(hunter.transform, _match.Zone, _match.Suspicious ? "Выйди из круга наряда" : "Обойди круг наряда");
+                    return;
+                }
+                if (_match.Now >= _nextPreview || _huntHint == null)
+                {
+                    _huntHint = hunter.SearchHint(_camera.transform.forward);
+                    _nextPreview = _match.Now + _config.PreviewInterval;
+                }
+                _view.Objective = _huntHint;
                 return;
             }
-            if (_match.Ended) return;
-            Transform target = null;
+            if (!player.IsFree)
+            {
+                _view.Objective = player.State == PlayerCaptureState.Caged ?
+                    "Отпусти Tab для боя • Пробел стреляет" : "Союзник может разрезать сетку сзади";
+                return;
+            }
+            if (!_match.Multiplayer)
+            {
+                _practice ??= new PracticeGuide(player, _practiceLog, _practiceBush, _config);
+                if (!_practice.Complete)
+                {
+                    var obstacle = _practice.Guide(out string hint);
+                    if (!_practice.Complete)
+                    {
+                        Mark(player.transform, obstacle, hint, true);
+                        return;
+                    }
+                }
+            }
             if (s.Phase == RoundPhase.Finale)
             {
-                _view.Objective = _view.Hunter ? "Не задерживайся в круге наряда" :
-                    _match.Suspicious ? "Задержите охотника в круге" : "Выставьте приманку в круге";
-                target = _match.Zone;
+                bool ready = s.BaitUntil <= 0 || _match.Now >= s.BaitUntil + _config.BaitCooldown;
+                if (ready && !_baitReady)
+                {
+                    if (_match.Now < _noticeUntil && _lastNotice == Response.Submitted)
+                        _message += " • Приманка готова";
+                    else _match.LocalNotice(Response.BaitReady);
+                }
+                _baitReady = ready;
+                Mark(player.transform, _match.Zone, _match.Suspicious ? "Удержите охотника в круге" :
+                    ready ? "Выставь приманку в круге" : "Дождись следующей приманки");
+                return;
             }
-            else if (_view.Hunter)
+            var file = _view.Local;
+            if (hunter && hunter.Carrying && (player.Cutting || RoundDirector.Near(player.transform.position,
+                hunter.transform, _config.ReadDistance)))
             {
-                _view.Objective = _match.Guarded ? "У ящика сачок заблокирован" : _view.MailWarning >= 0
-                    ? $"Отойди от ящика   ·   {_view.MailWarning:0} с" : "Защищай сейф и лови хамелеонов";
+                _view.Objective = "Зайди сзади к сетке и удерживай E";
+                return;
             }
-            else if (!player.IsFree) _view.Objective = "Жди помощи команды";
-            else if (_view.Local.Pocket > 0) { target = _match.Mail; _view.Objective = "Доставь улики в ящик"; }
-            else if (_match.Actors.Cell && _match.Actors.Cell.Count > 0 && (_view.Local.Food != 0 || _view.Local.Key != 0))
-            { target = transform; _view.Objective = "Помоги пленникам"; }
+            bool prisoners = _match.Actors.Cell && _match.Actors.Cell.Count > 0;
+            if (prisoners && (file.Key != 0 || file.Food != 0 && _match.Flight.NeedsFood(_config.Boss)))
+            {
+                Mark(player.transform, transform, file.Key != 0 ? "Освободи пленника у клетки" : "Донеси еду к клетке");
+                return;
+            }
+            if (s.Phase == RoundPhase.Scouting)
+            {
+                string clue = _readAnswers ? "найди сейф" : "найди записки у холодильника";
+                Mark(player.transform, _readAnswers ? _match.Safe : _match.Fridge,
+                    $"Разведка • {clue} ({Remaining(s.Start + _config.ScoutingSeconds):0} с)");
+                return;
+            }
+            if (file.Pocket > 0)
+            {
+                Mark(player.transform, _match.Mail, "Доставь улики в ящик");
+                if (_view.Context == null && _match.NearGate(player.transform.position, _config.GateWarning))
+                    _view.Context = _match.NearGate(player.transform.position) ?
+                        $"У ворот бег с уликой слышен до {_config.GateRunRange:0} м" : "Ворота • иди шагом или обойди сбоку";
+                return;
+            }
+            if (prisoners && file.Food == 0 && _match.Flight.NeedsFood(_config.Boss))
+                Mark(player.transform, _match.Fridge, "Возьми еду для пленников");
+            else if (_view.Potential > 0 || s.JournalTaken != 0 && s.Safe == 0 && !prisoners)
+                _view.Objective = _view.Potential > 0 ? "C   Сними охотника" : "Найди охотника и сделай снимок • C";
+            else if (_readAnswers)
+                Mark(player.transform, _match.Safe, s.Safe > 0 ? "Верни улики из сейфа" : "Открой сейф по записке");
             else
-            {
-                _view.Objective = s.Safe > 0 ? "Верни улики из сейфа" : "Сними охотника или найди код";
-                target = s.Safe > 0 ? _match.Safe : _match.Fridge;
-            }
-            if (target && player)
-            {
-                _view.Distance = Vector3.Distance(target.position, player.transform.position);
-                _view.Marker = _camera.WorldToViewportPoint(target.position + Vector3.up);
-                string marker = target == _match.Mail ? "Ящик" : target == _match.Safe ? "Сейф" :
-                    target == _match.Fridge ? "Холодильник" : target == transform ? "Клетка" : "Наряд";
-                if (_view.Distance > _config.ReadDistance)
-                    _view.Objective += $"    ·    {marker}  {_view.Distance:0} м";
-            }
+                Mark(player.transform, _match.Fridge, "Найди записки у холодильника или сними охотника");
+        }
+
+        private void Mark(Transform actor, Transform target, string goal, bool practice = false)
+        {
+            _view.Objective = goal;
+            if (!target) return;
+            _view.Distance = Vector3.Distance(target.position, actor.position);
+            if (!practice && _view.Distance < _config.ReadDistance) return;
+            _view.Marker = _camera.WorldToViewportPoint(target.position + Vector3.up);
+            if (!practice && _view.Distance > _config.ReadDistance)
+                _view.Objective += $"    ·    {_view.Distance:0} м";
         }
     }
 }

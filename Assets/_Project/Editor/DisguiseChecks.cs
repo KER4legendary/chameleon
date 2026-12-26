@@ -16,6 +16,10 @@ namespace Chameleon.EditorTools
         [MenuItem("Chameleon/Camp/Check disguises")]
         internal static void Validate()
         {
+            Check(FlyHunt.OnTarget(new Vector3(.25f, 0, 1), Vector3.forward, .26f), "aim tolerance");
+            Check(!FlyHunt.OnTarget(new Vector3(.28f, 0, 1), Vector3.forward, .26f), "aim miss");
+            Check(!FlyHunt.OnTarget(Vector3.back, Vector3.forward, .26f), "behind");
+            Check(!FlyHunt.OnTarget(Vector3.forward, Vector3.zero, .26f), "invalid direction");
             var charge = DisguiseCharge.Full(5);
             Check(!charge.Eat(9, 1, 5), "no waste when full");
             Check(!charge.Begin(0, 9) && charge.Begin(300001, 10), "target required");

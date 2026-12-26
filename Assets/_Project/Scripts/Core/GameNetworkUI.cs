@@ -13,7 +13,7 @@ using UnityEngine.InputSystem;
 
 namespace Chameleon.Core
 {
-    [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
+    [DefaultExecutionOrder(-100), RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
     public sealed class GameNetworkUI : MonoBehaviour
     {
         private static readonly Color Ink = new Color(.042f, .109f, .101f, .975f);
@@ -502,12 +502,12 @@ namespace Chameleon.Core
         {
             Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
             Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
-            if (Camp && !_hunter) Text(26, 154, 372, "Маскировка до 5 с    •    Подойди к мухе для +1 с", Leaf);
+            if (Camp && !_hunter) Text(26, 154, 372, "ЛКМ   Поймать муху (+1 с)    •    E   Разрезать сеть", Leaf);
             Text(26, 178, 372, "WASD   Ходьба       Shift   Бег       Мышь   Обзор", Cream);
-            Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Маскировка       E   Снять", Cream);
-            Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "ПКМ   Взгляд       Пробел   Дыхание", Cream);
+            Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "F   Надеть / снять маску    ПКМ   Взгляд", Cream);
+            Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "Пробел   Прыжок       Ctrl   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
-                "C  Фото    R  Улики    V  Еда    F  Спасение    G  Дверь", Cream);
+                "C  Фото    R  Улики    V  Еда    G  Дверь", Cream);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
             if (Room.CanRematch && Button(new Rect(26, 370, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
             if (Button(new Rect(26, 427, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();

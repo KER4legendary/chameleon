@@ -7,7 +7,7 @@ namespace Chameleon.Players
     public sealed class ChameleonInput : IDisposable
     {
         private readonly InputActionMap _actions = new InputActionMap("Chameleon");
-        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath, _interact, _drop;
+        private readonly InputAction _move, _sprint, _look, _zoom, _primary, _use, _holdEyes, _holdBreath, _cut, _jump, _drop;
 
         public static bool Suspended { get; set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -17,11 +17,14 @@ namespace Chameleon.Players
         public bool Sprint => !Suspended && _sprint.IsPressed();
         public Vector2 Look => Suspended ? Vector2.zero : _look.ReadValue<Vector2>();
         public float Zoom => Suspended ? 0f : _zoom.ReadValue<float>();
-        public bool MaskHeld => !Suspended && _mask.IsPressed();
-        public bool InteractHeld => !Suspended && _interact.IsPressed();
+        public bool NetHeld => !Suspended && _primary.IsPressed();
+        public bool TonguePressed => !Suspended && _primary.WasPressedThisFrame();
+        public bool JumpPressed => !Suspended && _jump.WasPressedThisFrame();
+        public bool FireHeld => !Suspended && _jump.IsPressed();
+        public bool CutHeld => !Suspended && _cut.IsPressed();
+        public bool InteractHeld => !Suspended && _use.IsPressed();
         public bool DropPressed => !Suspended && _drop.WasPressedThisFrame();
-        public bool MaskPressed => !Suspended && _mask.WasPressedThisFrame();
-        public bool CancelMaskPressed => !Suspended && _cancelMask.WasPressedThisFrame();
+        public bool MaskPressed => !Suspended && _use.WasPressedThisFrame();
         public bool HoldEyesHeld => !Suspended && _holdEyes.IsPressed();
         public bool BreathHeld => !Suspended && _holdBreath.IsPressed();
 
@@ -36,12 +39,14 @@ namespace Chameleon.Players
             _sprint.AddBinding("<Keyboard>/rightShift");
             _look = _actions.AddAction("Look", InputActionType.Value, "<Mouse>/delta");
             _zoom = _actions.AddAction("Zoom", InputActionType.Value, "<Mouse>/scroll/y");
-            _mask = _actions.AddAction("Mask", InputActionType.Button, "<Mouse>/leftButton");
-            _cancelMask = _actions.AddAction("CancelMask", InputActionType.Button, "<Keyboard>/e");
+            _primary = _actions.AddAction("TongueOrNet", InputActionType.Button, "<Mouse>/leftButton");
+            _cut = _actions.AddAction("Cut", InputActionType.Button, "<Keyboard>/e");
             _holdEyes = _actions.AddAction("HoldEyes", InputActionType.Button, "<Mouse>/rightButton");
-            _interact = _actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");
+            _use = _actions.AddAction("MaskOrPlace", InputActionType.Button, "<Keyboard>/f");
             _drop = _actions.AddAction("Drop", InputActionType.Button, "<Keyboard>/q");
-            _holdBreath = _actions.AddAction("HoldBreath", InputActionType.Button, "<Keyboard>/space");
+            _jump = _actions.AddAction("JumpOrFire", InputActionType.Button, "<Keyboard>/space");
+            _holdBreath = _actions.AddAction("HoldBreath", InputActionType.Button, "<Keyboard>/leftCtrl");
+            _holdBreath.AddBinding("<Keyboard>/rightCtrl");
         }
 
         public void Enable() => _actions.Enable();

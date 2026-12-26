@@ -16,7 +16,11 @@ namespace Chameleon.Camp
         private readonly Dictionary<ulong, Rhythm> _beats = new Dictionary<ulong, Rhythm>();
         private int _next;
         private float _previousShot;
-        private class Rhythm { public float Travel, Rustle; public int Contacts; }
+        private class Rhythm
+        {
+            public float Distance, Rustle;
+            public int Contacts;
+        }
 
         private void Awake()
         {
@@ -54,11 +58,16 @@ namespace Chameleon.Camp
             if (_ui) _ui.Stop();
             foreach (var source in _pool) if (source) source.Stop();
             _beats.Clear();
+            _previousShot = 0;
         }
 
-        private void Play(AudioClip clip, Vector3 at, float volume)
+        private void Play(AudioClip clip, Vector3 at, float volume, float flatRange = 0)
         {
             var source = _pool[_next++ % _pool.Length];
+            // Footstep gain already accounts for avatar distance, independent of orbit zoom.
+            source.minDistance = 1;
+            source.maxDistance = flatRange > 0 ? flatRange + 1 : _match.Config.HearingRange;
+            source.minDistance = flatRange > 0 ? flatRange : 2;
             source.transform.position = at;
             source.pitch = .95f + .1f * Mathf.Repeat(_next * .618f, 1);
             source.clip = clip;
@@ -77,19 +86,26 @@ namespace Chameleon.Camp
             else Play(clip, from, .9f);
         }
 
-        private void Foley(ulong id, ChameleonController player, float calm)
+        private void Foley(ulong id, ChameleonController player, float calm, ChameleonController listener)
         {
-            if (!_beats.TryGetValue(id, out var beat)) _beats[id] = beat = new Rhythm();
-            // The stride component supplies actual contact transitions. Keep distance for unrigged probes.
+            var motion = player.Motion;
             var gait = player.Stride ? player.Stride.Motion : default;
-            if (!player.Stride) beat.Travel += player.Motion.PlanarSpeed * Time.deltaTime;
-            bool step = player.Stride ? gait.Contacts > beat.Contacts : beat.Travel >= _match.Config.StepLength;
+            if (!_beats.TryGetValue(id, out var beat))
+                _beats[id] = beat = new Rhythm { Distance = motion.GroundTravel };
+            bool step = player.Stride ? gait.Contacts > beat.Contacts :
+                motion.GroundTravel - beat.Distance >= _match.Config.StepLength;
             beat.Contacts = gait.Contacts;
-            if (step)
+            if (step && !motion.Airborne)
             {
-                beat.Travel %= _match.Config.StepLength;
-                float volume = (player.Motion.IsRunning ? .57f : .28f) * (1 - .6f * gait.Hidden);
-                Play(_step, player.transform.position, volume);
+                beat.Distance = motion.GroundTravel;
+                int index = _match.FileIndex(id);
+                bool courier = index >= 0 && _match.Scores[index].Pocket > 0 &&
+                    _match.State.Phase == RoundPhase.CaseBuilding && _match.NearGate(player.transform.position);
+                float distance = Vector3.Distance(listener.transform.position, player.transform.position);
+                float volume = _match.Config.StepVolume(distance, motion.IsRunning, courier, gait.Hidden, player == listener);
+                if (volume > 0 && player == listener) _ui.PlayOneShot(_step, volume);
+                else if (volume > 0) Play(_step, player.transform.position, volume, distance + listener.Config.MaxDistance +
+                    listener.Config.PivotHeight);
             }
             beat.Rustle += Time.deltaTime * (1 - calm);
             if (beat.Rustle >= _match.Config.TwitchInterval)
@@ -115,12 +131,17 @@ namespace Chameleon.Camp
             if (shot > _previousShot) _ui.PlayOneShot(_cues[(int)CampCue.Launch], .14f);
             _previousShot = shot;
             var hunter = _match.Actors.Hunter;
-            Foley(ulong.MaxValue, hunter.Movement, 1);
+            var listener = hunter.Movement;
+            if (_match.Actors.Players.TryGetValue(_match.NetworkManager.LocalClientId, out var local) && local)
+                listener = local.Movement;
+            Foley(ulong.MaxValue, hunter.Movement, 1, listener);
             float risk = _match.Suspicious ? 1f : 0;
             foreach (var actor in _match.Actors.Players.Values)
             {
                 if (!actor || !actor.IsSpawned) continue;
-                if (actor.IsFree) Foley(actor.OwnerClientId, actor.Movement, actor.Calm);
+                if (actor.IsFree) Foley(actor.OwnerClientId, actor.Movement, actor.Calm, listener);
+                else if (_beats.TryGetValue(actor.OwnerClientId, out var beat) && actor.Movement.Stride)
+                    beat.Contacts = actor.Movement.Stride.Motion.Contacts;
                 if (!actor.IsOwner) continue;
                 risk = Mathf.Max(risk, actor.IsFree ? 1 - Vector3.Distance(hunter.Position, actor.Center) /
                     _match.Config.MusicRange : 1);

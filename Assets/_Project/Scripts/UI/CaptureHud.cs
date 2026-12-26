@@ -46,7 +46,7 @@ namespace Chameleon.UI
             };
             if (action != null) return $"{action}    ·    {_status.Remaining:0.0} с";
             if (_status.Role == PlayerRole.Chameleon)
-                return _status.InRange ? "Удерживай F, чтобы разрезать сетку" : null;
+                return _status.InRange ? "Удерживай E, чтобы разрезать сетку" : null;
             if (_status.DropBlocked) return "Здесь тесно    ·    Сделай шаг и нажми Q";
             if (_status.Carrying)
                 return (_status.Prisoners >= 5 ? "Клетка занята" : _status.InRange ? "Удерживай F для посадки" :

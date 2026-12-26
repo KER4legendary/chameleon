@@ -7,6 +7,10 @@ using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+#endif
 
 namespace Chameleon.Core
 {
@@ -66,6 +70,7 @@ namespace Chameleon.Core
             catch (Exception e)
             {
                 Result = -1;
+                (_steps as IDisposable)?.Dispose();
                 Debug.LogError("[MatchSmoke] FAIL at " + _stage + " — " + e);
             }
             if (!Application.isEditor) Application.Quit(Result == 1 ? 0 : 1);
@@ -173,7 +178,16 @@ namespace Chameleon.Core
             if (actor.IsOwner)
             {
                 var point = match.Flies.Position(fly, match.Now);
-                Place(actor, new Vector3(point.x, .15f, point.z));
+                Place(actor, new Vector3(point.x, .15f, point.z - .85f));
+                double wait = match.Now + match.Config.FlyStrikeSeconds * 2;
+                while (match.Now < wait) yield return null;
+                if (actor.Mask.Charge.Gained != 0) throw new InvalidOperationException("Automatic catch");
+                var pivot = actor.transform.position + Vector3.up * actor.Movement.Config.PivotHeight;
+                var forward = (match.Flies.Position(fly, match.Now) - pivot).normalized;
+                if (match.Flies.Preview(actor, forward, out int index, out _) != Response.FlyReady || index != fly)
+                    throw new InvalidOperationException("Fly not targetable");
+                actor.Send(RoundCommand.Strike, fly, forward);
+                actor.Send(RoundCommand.Strike, fly, forward);
             }
             while (Mathf.Abs(actor.Mask.Charge.Gained - 1f) > .001f) yield return null;
             if (practice)
@@ -181,12 +195,47 @@ namespace Chameleon.Core
                 Stage("deplete charge and restore rig");
                 Place(actor, barrel.transform.position + new Vector3(0, .1f, -1.5f));
                 yield return null;
+                while (!actor.Motor.isGrounded || actor.Movement.Motion.Airborne) yield return null;
                 actor.Mask.TryMorphTo(barrel);
                 while (!actor.Mask.IsProp || !body.forceRenderingOff) yield return null;
                 while (actor.Mask.SecondsLeft > 0 || body.forceRenderingOff || shell.gameObject.activeSelf)
                     yield return null;
                 if (!actor.GetComponent<ChameleonRig>().IsValid() || !body.enabled || actor.Mask.TargetId != 0)
                     throw new InvalidOperationException("Body or rig was not restored");
+#if UNITY_EDITOR
+                Stage("ground jump, second press in flight and landing");
+                var keyboard = InputSystem.AddDevice<Keyboard>();
+                int jumps = 0;
+                void CountJump(Vector3 _) => jumps++;
+                actor.Movement.Jumped += CountJump;
+                var background = InputSystem.settings.backgroundBehavior;
+                var focus = InputSystem.settings.editorInputBehaviorInPlayMode;
+                try
+                {
+                    InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                    InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                    actor.Mask.TryMorphTo(barrel);
+                    if (actor.Mask.IsProp) throw new InvalidOperationException("Empty mask reactivated");
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                    while (jumps == 0) yield return null;
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    yield return null;
+                    if (!actor.Movement.Motion.Airborne) throw new InvalidOperationException("Jump did not leave ground");
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                    yield return null;
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                    while (actor.Movement.Motion.Airborne) yield return null;
+                    if (jumps != 1 || !actor.Motor.isGrounded)
+                        throw new InvalidOperationException("Double jump or failed landing");
+                }
+                finally
+                {
+                    actor.Movement.Jumped -= CountJump;
+                    InputSystem.RemoveDevice(keyboard);
+                    InputSystem.settings.editorInputBehaviorInPlayMode = focus;
+                    InputSystem.settings.backgroundBehavior = background;
+                }
+#endif
                 Stage("practice shutdown");
                 manager.Shutdown();
                 while (manager.IsListening || manager.ShutdownInProgress || camera.Target) yield return null;

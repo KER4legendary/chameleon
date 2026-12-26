@@ -24,6 +24,11 @@ namespace Chameleon.EditorTools
             var boss = ScriptableObject.CreateInstance<BossConfig>();
             try
             {
+                Check(config.StepVolume(20, true, true, 0, false) > 0 &&
+                    config.StepVolume(20, true, false, 0, false) == 0 &&
+                    config.StepVolume(20, false, true, 0, false) == 0, "gate exposes sprinting courier");
+                Check(config.StepVolume(4, false, false, 1, false) < config.StepVolume(4, false, false, 0, false),
+                    "masked walking quieter");
                 Evidence(config);
                 Finish(config);
                 Flight(boss);

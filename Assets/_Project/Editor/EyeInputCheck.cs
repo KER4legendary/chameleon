@@ -91,7 +91,7 @@ namespace Chameleon.EditorTools
                 }
                 else if (phase==3 && _count>=4)
                 {
-                    Check(input.HoldEyesHeld&&!input.MaskPressed&&!input.CancelMaskPressed,"RMB conflicted with mask inputs");
+                    Check(input.HoldEyesHeld&&!input.MaskPressed&&!input.TonguePressed,"RMB conflicted with mask inputs");
                     InputSystem.QueueStateEvent(_mouse,new MouseState());Next(4);
                 }
                 else if (phase==4 && !input.HoldEyesHeld)

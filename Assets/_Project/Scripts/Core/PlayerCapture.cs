@@ -21,6 +21,7 @@ namespace Chameleon.Core
         private Transform _mouth;
         private Vector3 _tongueScale;
         private int _strikes;
+        internal double NextStrike { get; set; }
         private NetworkLocomotion _movement;
         private ChameleonCamouflage _mask;
         private PoacherController _hunter;
@@ -75,6 +76,7 @@ namespace Chameleon.Core
 
         public override void OnNetworkSpawn()
         {
+            NextStrike = 0;
             if (IsServer) _role.Value = _hunter ? PlayerRole.Poacher : PlayerRole.Chameleon;
             if (_hunter) return;
             _events.Players[OwnerClientId] = this;
@@ -229,7 +231,7 @@ namespace Chameleon.Core
             if (!IsSpawned || _hunter || RoundOver) return;
             if (IsServer && _held) UpdateCut();
             if (!IsOwner || _player.LocalInput == null) return;
-            bool held = IsFree && _player.LocalInput.InteractHeld;
+            bool held = IsFree && _player.LocalInput.CutHeld;
             if (_sent != held)
             {
                 _sent = held;

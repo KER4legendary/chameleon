@@ -13,7 +13,6 @@ namespace Chameleon.Camouflage
         private ICamouflage _camouflage;
         public CamouflageConfig Config => _config;
         public event Action<MaskTarget> PrimaryPressed;
-        public event Action CancelPressed;
 
         private void Awake()
         {
@@ -28,7 +27,6 @@ namespace Chameleon.Camouflage
             if (!_motor.enabled || !_player.IsSpawned || !_player.IsClient || !_player.IsOwner || input == null) return;
             if (input.HoldEyesHeld) _camouflage?.HoldEyes();
             if (!_config) return;
-            if (input.CancelMaskPressed) { CancelPressed?.Invoke(); return; }
             if (input.MaskPressed) PrimaryPressed?.Invoke(Pick(Camera.main, transform, _motor.bounds.center, _config));
         }
 

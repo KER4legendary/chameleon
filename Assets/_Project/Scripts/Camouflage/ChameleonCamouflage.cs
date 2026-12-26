@@ -69,13 +69,11 @@ namespace Chameleon.Camouflage
         {
             if (IsServer) _charge.Value = DisguiseCharge.Full(Config.CapacitySeconds);
             _aim.PrimaryPressed += OnPrimary;
-            _aim.CancelPressed += CancelMask;
             ResetMeasurement();
         }
         public override void OnNetworkDespawn()
         {
             _aim.PrimaryPressed -= OnPrimary;
-            _aim.CancelPressed -= CancelMask;
             _canMeasure = false;
         }
         public override void OnGainedOwnership() => ResetMeasurement();
@@ -84,7 +82,13 @@ namespace Chameleon.Camouflage
         private bool ControlsMask => IsSpawned && IsOwner && IsClient;
         private void OnPrimary(MaskTarget candidate)
         {
-            if (State == CamoState.Normal) TryMorphTo(candidate); else CancelMask();
+            if (State != CamoState.Normal) { CancelMask(); return; }
+            if (InCamp && !Blocked && (SecondsLeft <= 0 || !candidate))
+            {
+                _capture.Match.LocalNotice(SecondsLeft <= 0 ? Response.MaskEmpty : Response.MaskAim);
+                return;
+            }
+            TryMorphTo(candidate);
         }
 
         public void TryMorphTo(MaskTarget target)
@@ -189,9 +193,15 @@ namespace Chameleon.Camouflage
                 var motion = _capture.Movement.Motion;
                 // Use the published speed instead of network interpolation. Allow one short
                 // settling interval for a walking player to slow down after transforming.
-                if (Blocked || SecondsLeft <= 0 || !MaskTargetRegistry.TryResolve(_charge.Value.Target, out _) ||
+                if (Blocked || !MaskTargetRegistry.TryResolve(_charge.Value.Target, out _)) StopProp();
+                else if (SecondsLeft <= 0 || motion.Jumping ||
                     Config.BreaksDisguise(motion.IsRunning, motion.PlanarSpeed, Settle))
+                {
+                    var reason = SecondsLeft <= 0 ? Response.MaskEmpty :
+                        motion.Jumping ? Response.MaskJump : Response.MaskRun;
                     StopProp();
+                    _capture.Match.Notify(_capture, reason);
+                }
                 return;
             }
             if (!ControlsMask) return;

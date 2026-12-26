@@ -20,6 +20,9 @@ namespace Chameleon.Core
         [SerializeField] private CaptureEvents _events;
         [SerializeField] private Transform _safe, _mail, _fridge, _van, _zone, _lure;
         [SerializeField] private Transform[] _food;
+        [SerializeField] private Transform _gate;
+        internal bool NearGate(Vector3 position, float margin = 0) =>
+            _gate && Near(position, _gate, _config.GateRadius + margin);
         private readonly NetworkVariable<RoundState> _state = new NetworkVariable<RoundState>();
         private readonly NetworkVariable<FlightState> _flight = new NetworkVariable<FlightState>();
         private NetworkList<Contribution> _files;
@@ -299,6 +302,11 @@ namespace Chameleon.Core
                 return;
             }
             if (!actor.IsFree) return;
+            if (action == RoundCommand.Strike)
+            {
+                if (Flies) Flies.Strike(actor, value, aim);
+                return;
+            }
             int index = Register(id);
             var file = _files[index];
             var state = State;
@@ -406,6 +414,13 @@ namespace Chameleon.Core
             _game.Dispose();
             _fighting = _won = false;
             Array.Clear(_inputAt, 0, _inputAt.Length);
+        }
+
+        internal void LocalNotice(Response response) => Feedback?.Invoke(NetworkManager.LocalClientId, response, 0);
+
+        internal void Notify(PlayerCapture actor, Response response)
+        {
+            if (IsServer && IsSpawned) FeedbackRpc(actor.OwnerClientId, response, 0);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

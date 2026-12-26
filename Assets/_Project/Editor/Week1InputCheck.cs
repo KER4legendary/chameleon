@@ -63,17 +63,23 @@ namespace Chameleon.EditorTools
             {
                 using var input = new ChameleonInput();
                 input.Enable();
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.D, Key.LeftShift, Key.E));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.D, Key.LeftShift, Key.E, Key.Space));
                 InputSystem.QueueStateEvent(mouse, new MouseState { delta = new Vector2(6f, -3f), scroll = new Vector2(0f, 1f) }.WithButton(MouseButton.Left));
                 InputSystem.Update();
                 if (Vector2.Distance(input.Move, Vector2.one.normalized) > 0.01f || !input.Sprint ||
-                    input.Look.x <= 0f || input.Look.y >= 0f || input.Zoom <= 0f || !input.MaskPressed || !input.CancelMaskPressed)
+                    input.Look.x <= 0f || input.Look.y >= 0f || input.Zoom <= 0f || input.MaskPressed || !input.CutHeld ||
+                    !input.JumpPressed || !input.FireHeld || input.BreathHeld || !input.TonguePressed || !input.NetHeld)
                     throw new InvalidOperationException($"Action check failed: {input.Move}, {input.Sprint}, {input.Look}, {input.Zoom}");
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F, Key.LeftCtrl));
+                InputSystem.Update();
+                if (!input.MaskPressed || !input.InteractHeld || !input.BreathHeld || input.NetHeld || input.CutHeld || input.FireHeld)
+                    throw new InvalidOperationException("Mask, placement and breathing bindings");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 InputSystem.Update();
                 if (input.Move != Vector2.zero || input.Sprint)
                     throw new InvalidOperationException("Actions did not return to neutral.");
-                Debug.Log("[Week 1] New Input System: WASD, shift, look, wheel, mask LMB, cancel E, and release PASS.");
+                Debug.Log("[Week 1] New Input System: WASD, shift, look, wheel, tongue/net LMB, mask/place F, jump/fire Space, breath Ctrl, cut E, and release PASS.");
             }
             finally
             {

@@ -32,14 +32,14 @@ namespace Chameleon.Poacher
         {
             public const byte Net = 1, Inspect = 2, Place = 4, Drop = 8;
             public byte Bits;
-            public bool MaskHeld => (Bits & Net) != 0;
+            public bool NetHeld => (Bits & Net) != 0;
             public bool HoldEyesHeld => (Bits & Inspect) != 0;
             public bool InteractHeld => (Bits & Place) != 0;
             public bool DropPressed => (Bits & Drop) != 0;
             public static ToolInput Read(ChameleonInput local)
             {
                 if (local == null) return default;
-                return new ToolInput { Bits = (byte)((local.MaskHeld ? Net : 0) |
+                return new ToolInput { Bits = (byte)((local.NetHeld ? Net : 0) |
                     (local.HoldEyesHeld ? Inspect : 0) | (local.InteractHeld ? Place : 0) |
                     (local.DropPressed ? Drop : 0)) };
             }
@@ -174,11 +174,33 @@ namespace Chameleon.Poacher
             });
         }
 
+        // Offer the same inspection hint for real props and copies. Never mark hidden players.
+        internal string SearchHint(Vector3 forward)
+        {
+            if (_action == CaptureAction.Inspect) return "Не отводи взгляд до конца осмотра";
+            if (_action == CaptureAction.Swing) return "Удерживай ЛКМ и веди цель";
+            // Raising either tool turns the body towards the orbit camera's yaw.
+            forward.y = 0;
+            forward = forward.normalized;
+            foreach (var actor in _events.Players.Values)
+            {
+                if (!actor || !actor.IsSpawned || !actor.CanBeCaught || actor.Mask.IsProp) continue;
+                var delta = actor.transform.position - transform.position;
+                if (delta.sqrMagnitude <= _config.Reach * _config.Reach &&
+                    CaptureQuery.InCone(forward, delta, _config.ConeDegrees) &&
+                    CaptureQuery.Visible(Origin, actor.Center, transform, actor.transform))
+                    return Now >= _swingReady.Value ? "ЛКМ   Удерживай для поимки" : "Веди цель до готовности сачка";
+            }
+            if (Now >= _inspectReady.Value && CaptureQuery.Inspect(transform, Origin, _config, _events, out _, forward))
+                return "ПКМ   Удерживай для осмотра предмета";
+            return "Слушай шаги • проверь сейф и дорогу к ящику";
+        }
+
         private void Hunt(ToolInput input)
         {
             if (_action == CaptureAction.Swing)
             {
-                if (!input.MaskHeld)
+                if (!input.NetHeld)
                 {
                     _swing.Cancel();
                     ResetAction();
@@ -211,7 +233,7 @@ namespace Chameleon.Poacher
                 }
                 return;
             }
-            if (input.MaskHeld && Now >= _swingReady.Value)
+            if (input.NetHeld && Now >= _swingReady.Value)
                 StartAction(CaptureAction.Swing);
             else if (input.HoldEyesHeld && Now >= _inspectReady.Value)
             {

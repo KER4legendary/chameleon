@@ -86,11 +86,11 @@ namespace Chameleon.Poacher
         }
 
         internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config,
-            CaptureEvents actors, out PlayerCapture disguised)
+            CaptureEvents actors, out PlayerCapture disguised, Vector3? previewDirection = null)
         {
             disguised = null;
             MaskTarget best = null;
-            var focus = new InspectionFocus(actor.forward, config.ConeDegrees, config.InspectReach);
+            var focus = new InspectionFocus(previewDirection ?? actor.forward, config.ConeDegrees, config.InspectReach);
             foreach (var col in Physics.OverlapSphere(origin, config.InspectReach, Layers, Ignore))
             {
                 if (!MaskTargetRegistry.TryGet(col, out var item)) continue;

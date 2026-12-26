@@ -15,7 +15,8 @@ namespace Chameleon.Players
     public struct MotionInput
     {
         public float Speed, Yaw, Mask, Time;
-        public bool Hunter, Carry, HeldBreath;
+        public bool Hunter, Carry, HeldBreath, Airborne;
+        public float? GroundTravel;
         public PlayerCaptureState Capture;
         public CaptureAction Action;
         public SwingPose Swing;
@@ -31,7 +32,8 @@ namespace Chameleon.Players
         public int Contacts { get; private set; }
 
         private float _yaw, _speed, _drive, _breath, _caught, _caged, _carry, _place, _inspect, _cut;
-        private bool _ready;
+        private bool _ready, _trackingTravel;
+        private float _travel, _airTime, _jump;
 
         private static float Blend(float a, bool enabled, float t) => Mathf.Lerp(a, enabled ? 1f : 0f, t);
 
@@ -46,6 +48,7 @@ namespace Chameleon.Players
             Turn = Mathf.Lerp(Turn, Mathf.Clamp(rate / Mathf.Max(cfg.TurnSpeed, 1), -1, 1), ease);
             float accel = _ready && dt > 0 ? (speed - _speed) / dt : 0;
             _drive = Mathf.Lerp(_drive, Mathf.Clamp(accel / Mathf.Max(1, cfg.Acceleration), -1, 1), ease);
+            if (!_trackingTravel && input.GroundTravel.HasValue) _travel = input.GroundTravel.Value;
             _ready = true;
             _yaw = input.Yaw;
             _speed = speed;
@@ -60,10 +63,26 @@ namespace Chameleon.Players
             _cut = Blend(_cut, input.Action == CaptureAction.Cut, ease);
 
             // Each foot lands at the forward extreme. Sound uses these same crossings.
-            float advance = dt * speed / Mathf.Max(cfg.StrideLength, .01f);
+            bool free = input.Capture == PlayerCaptureState.Free;
+            bool inAir = free && input.Airborne;
+            _jump = Blend(_jump, inAir, ease);
+            bool landing = free && !inAir && _airTime >= cfg.LandingThreshold;
+            _airTime = inAir ? _airTime + dt : 0;
+            float metres = input.GroundTravel.HasValue ? Mathf.Max(0, input.GroundTravel.Value - _travel) : dt * speed;
+            _travel = input.GroundTravel ?? 0;
+            _trackingTravel = free;
+            float advance = free && !inAir ? metres / Mathf.Max(cfg.StrideLength, .01f) : 0;
             float start = Mathf.Repeat(Phase + .25f, .5f);
-            Contacts += Mathf.FloorToInt((start + advance) * 2f);
-            Phase = Mathf.Repeat(Phase + advance, 1f);
+            if (landing)
+            {
+                Contacts++;
+                Phase = 0;
+            }
+            else
+            {
+                Contacts += Mathf.FloorToInt((start + advance) * 2f);
+                Phase = Mathf.Repeat(Phase + advance, 1f);
+            }
             Travel = ratio;
             float cycle = Phase * 2 * Mathf.PI;
             float sweep = Mathf.Sin(cycle);
@@ -72,10 +91,10 @@ namespace Chameleon.Players
             float wave = Mathf.Sin(input.Time * 13f);
             float effort = Mathf.Sin(input.Time * 19f);
             float quiet = 1f - .74f * Hidden;
-            float shift = Weight * quiet;
+            float shift = Weight * quiet * (1f - _jump);
             float hip = cfg.LegSwing * sweep * shift;
             float arm = cfg.ArmSwing * Mathf.Sin(cycle - .21f) * shift;
-            float low = cfg.HideBend * Hidden + 52 * _caged + 40 * _caught + 20 * _place + 10 * _inspect;
+            float low = cfg.KneeBend * _jump + cfg.HideBend * Hidden + 52 * _caged + 40 * _caught + 20 * _place + 10 * _inspect;
             float kneeL = low + cfg.KneeBend * Mathf.Max(0, swing) * shift + _caught * (16 + 16 * wave);
             float kneeR = low + cfg.KneeBend * Mathf.Max(0, -swing) * shift + _caught * (16 - 16 * wave);
             float action = input.Swing.Draw + input.Swing.Hit;

@@ -1,4 +1,5 @@
 using Chameleon.Core;
+using Chameleon.Camouflage;
 using Chameleon.Players;
 using Unity.Netcode;
 using UnityEngine;
@@ -31,7 +32,7 @@ namespace Chameleon.Camp
             private readonly bool _hunter;
             private CharacterPerformance _performance;
 
-            public PortraitPose(Transform model, ChameleonConfig config, bool hunter)
+            public PortraitPose(Transform model, ChameleonConfig config, bool hunter, ChameleonEyeTracking eyes = null)
             {
                 _config = config;
                 _hunter = hunter;
@@ -47,8 +48,8 @@ namespace Chameleon.Camp
                 _eyeR = _head.Find("eye_R");
                 _tongue = _head.Find("tongue");
                 _tail = hip.Find("tail_01");
-                _leftRest = _eyeL.localRotation;
-                _rightRest = _eyeR.localRotation;
+                _leftRest = eyes.LeftNeutral;
+                _rightRest = eyes.RightNeutral;
                 _tongueRest = _tongue.localRotation;
                 _tailRest = _tail.localRotation;
             }
@@ -63,8 +64,8 @@ namespace Chameleon.Camp
                     Quaternion.Euler(0, (_hunter ? 8 : -10) * glance, 3 * glance);
                 _arm.localRotation = _armRest * Quaternion.Euler(pose.ArmR);
                 if (_hunter) return;
-                _eyeL.localRotation = _leftRest * Quaternion.Euler(6 * Mathf.Sin(time * 2), 14 * glance, 0);
-                _eyeR.localRotation = _rightRest * Quaternion.Euler(5 * Mathf.Cos(time * 2), -8 * glance, 0);
+                _eyeL.localRotation = Quaternion.Euler(6 * Mathf.Sin(time * 2), 14 * glance, 0) * _leftRest;
+                _eyeR.localRotation = Quaternion.Euler(5 * Mathf.Cos(time * 2), -8 * glance, 0) * _rightRest;
                 _tongue.localRotation = _tongueRest * Quaternion.Euler(6 * Mathf.Sin(time * 3), 0, 0);
                 _tail.localRotation = _tailRest * Quaternion.Euler(0, 7 * Mathf.Sin(time * 2), 0);
             }
@@ -92,7 +93,9 @@ namespace Chameleon.Camp
             _portrait.transform.SetParent(transform, false);
             var lizard = Instantiate(_chameleonVisual, _chameleonPosition, Quaternion.Euler(0, _chameleonYaw, 0), _portrait.transform);
             var hunter = Instantiate(_poacherVisual, _poacherPosition, Quaternion.Euler(0, _poacherYaw, 0), _portrait.transform);
-            _lizardPose = new PortraitPose(lizard, _manager.NetworkConfig.PlayerPrefab.GetComponent<ChameleonController>().Config, false);
+            var player = _manager.NetworkConfig.PlayerPrefab;
+            _lizardPose = new PortraitPose(lizard, player.GetComponent<ChameleonController>().Config, false,
+                player.GetComponent<ChameleonEyeTracking>());
             _poacherPose = new PortraitPose(hunter, _poacherPrefab.GetComponent<ChameleonController>().Config, true);
         }
 

@@ -20,6 +20,8 @@ namespace Chameleon.Players
         private Transform _movementFrame;
         private Vector3 _horizontalVelocity;
         private float _verticalVelocity;
+        private bool _jumping;
+        internal event System.Action<Vector3> Jumped;
 
         public ChameleonConfig Config => _config;
         public LocomotionSnapshot Motion => _network.Motion;
@@ -82,6 +84,7 @@ namespace Chameleon.Players
 
         internal void StopMotion()
         {
+            _jumping = false;
             _horizontalVelocity = Vector3.zero;
             _verticalVelocity = 0f;
         }
@@ -94,7 +97,7 @@ namespace Chameleon.Players
 
         private void Update()
         {
-            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
+            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && (!_capture.IsFree || _capture.RoundOver)) || _input == null || Time.deltaTime <= 0f)
                 return;
 
             var dt = Time.deltaTime;
@@ -104,7 +107,7 @@ namespace Chameleon.Players
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, target, _config.Acceleration * dt);
             // With a tool raised the hunter can aim while stationary or backing away.
             bool aiming = _hunter && !_hunter.Carrying && _movementFrame &&
-                (_input.MaskHeld || _input.HoldEyesHeld);
+                (_input.NetHeld || _input.HoldEyesHeld);
             if (aiming)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.Euler(0, _movementFrame.eulerAngles.y, 0), _config.TurnSpeed * dt);
@@ -112,18 +115,28 @@ namespace Chameleon.Players
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(_horizontalVelocity), _config.TurnSpeed * dt);
 
-            if (_motor.isGrounded && _verticalVelocity <= 0f)
-                _verticalVelocity = -_config.GroundStickSpeed;
-            else
-                _verticalVelocity -= _config.Gravity * dt;
+            bool grounded = _motor.isGrounded && _verticalVelocity <= 0f;
+            bool jump = grounded && !_hunter && _input.JumpPressed;
+            if (jump) _verticalVelocity = Mathf.Sqrt(2f * _config.Gravity * _config.JumpHeight);
+            else if (grounded) _verticalVelocity = -_config.GroundStickSpeed;
 
+            float vertical = _verticalVelocity * dt;
+            if (!grounded || jump)
+            {
+                vertical -= .5f * _config.Gravity * dt * dt;
+                _verticalVelocity -= _config.Gravity * dt;
+            }
             var before = transform.position;
-            _motor.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);
+            var flags = _motor.Move(_horizontalVelocity * dt + Vector3.up * vertical);
+            if ((flags & CollisionFlags.Above) != 0 && _verticalVelocity > 0) _verticalVelocity = 0;
+            bool airborne = !_motor.isGrounded || _verticalVelocity > 0f;
+            _jumping = airborne && (jump || _jumping);
+            if (jump && airborne) Jumped?.Invoke(before);
             var delta = transform.position - before;
             var speed = new Vector2(delta.x, delta.z).magnitude / dt;
             if (speed < _config.StopSpeedEpsilon)
                 speed = 0f;
-            _network.Publish(speed, sprint && speed > 0f);
+            _network.Publish(speed, sprint && speed > 0f, airborne, grounded && !airborne ? speed * dt : 0f, _jumping);
         }
     }
 }

@@ -5,9 +5,10 @@ namespace Chameleon.Core
 {
     public enum RoundPhase : byte { Lobby, Scouting, CaseBuilding, Finale, Results }
     public enum RoundResult : byte { None, Arrest, Departure, Loaded }
-    public enum RoundCommand : byte { Photograph, Submit, Safe, TakeFood, ThrowFood, Key, Bait, Knock, Pilot }
+    public enum RoundCommand : byte { Photograph, Submit, Safe, TakeFood, ThrowFood, Key, Bait, Knock, Pilot, Strike }
     public enum CampCue : byte { Shutter, Deposit, Key, Food, Siren, Knock, Safe, Launch, Explosion, CabinHinge }
-    public enum Response : byte { Miss, Photo, Submitted, Open, WrongCode, Nothing, Food, Healed, Freed, Bait, Locked, Confiscated }
+    public enum Response : byte { Miss, Photo, Submitted, Open, WrongCode, Nothing, Food, Healed, Freed, Bait, Locked, Confiscated,
+        FlyReady, FlyTaken, FlyFar, FlyBlocked, FlyAim, FlyFull, FlyMasked, MaskRun, MaskJump, MaskEmpty, MaskAim, BaitReady }
 
     public struct RoundState : INetworkSerializeByMemcpy, IEquatable<RoundState>
     {

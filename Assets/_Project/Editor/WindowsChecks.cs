@@ -61,7 +61,10 @@ namespace Chameleon.EditorTools
             SessionState.EraseFloat(Deadline);
             EditorApplication.update -= Tick;
             if (expired) Debug.LogError("BreathGame practice timed out");
-            EditorApplication.Exit(!expired && MatchSmoke.Result == 1 ? 0 : 1);
+            if (expired || MatchSmoke.Result != 1) { EditorApplication.Exit(1); return; }
+            try { Week1InputCheck.VerifyActions(); }
+            catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); return; }
+            EditorApplication.Exit(0);
         }
 
         private static void Build(bool check)

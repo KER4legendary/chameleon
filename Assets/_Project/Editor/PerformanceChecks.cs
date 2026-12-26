@@ -50,6 +50,19 @@ namespace Chameleon.EditorTools
                     for (int i = 0; i < fps; i++) motion.Step(cfg, input, dt);
                     Check(motion.Contacts == count, "no footsteps during carry " + fps);
                 }
+                var travel = new CharacterPerformance();
+                var sample = new MotionInput { Speed = cfg.RunSpeed, GroundTravel = 40 };
+                for (int i = 0; i < 120; ++i) travel.Step(cfg, sample, 1f/60);
+                Check(travel.Contacts == 0, "wall or repeated snapshot");
+                sample.GroundTravel += cfg.StrideLength;
+                travel.Step(cfg, sample, .03f);
+                Check(travel.Contacts == 2, "one stride");
+                sample.Airborne = true;
+                for (int i = 0; i < 30; ++i) travel.Step(cfg, sample, 1f/60);
+                Check(travel.Contacts == 2, "silent in air");
+                sample.Airborne = false;
+                for (int i = 0; i < 30; ++i) travel.Step(cfg, sample, 1f/60);
+                Check(travel.Contacts == 3, "one landing");
                 var draw = SwingPose.Sample(net.Windup * net.DrawFraction, net);
                 var contact = SwingPose.Sample(net.Windup, net);
                 var finish = SwingPose.Sample(net.Windup + net.Recovery, net);
