@@ -40,6 +40,7 @@ namespace Chameleon.Core
         public string[] Answers = { "Поздравить жену 20.12", "Первый трофей 04.09", "Фургон № 7316" };
         public string[] Codes = { "2012", "0409", "7316" };
         [Header("Rescue")]
+        [Min(1)] public float KeyRange = 3.3f;
         [Min(1)] public float FoodHeal = 2, FoodRange = 6, FoodCooldown = 12;
         [Min(1)] public float KeyCooldown = 35;
         [Min(.1f)] public float ThrowSeconds = .65f;

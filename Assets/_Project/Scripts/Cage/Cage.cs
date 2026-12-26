@@ -1,46 +1,21 @@
-using System;
+using Chameleon.Players;
 using Chameleon.Core;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace Chameleon.Cage
 {
-    // One atomic roster. A leaving player does not change anyone else's seat or pilot index.
-    public struct Prisoners : INetworkSerializeByMemcpy, IEquatable<Prisoners>
-    {
-        public const int Capacity = 5;
-        private ulong _a, _b, _c, _d, _e;
-        // Zero-filled network storage means empty. Client 0 (the host) is encoded as 1.
-        public ulong At(int i) => unchecked((i == 0 ? _a : i == 1 ? _b : i == 2 ? _c : i == 3 ? _d : _e) - 1UL);
-        public int Index(ulong id)
-        {
-            for (int i = 0; i < Capacity; ++i) if (At(i) == id) return i;
-            return -1;
-        }
-        public void Set(int i, ulong id)
-        {
-            id = unchecked(id + 1UL);
-            switch (i)
-            {
-                case 0: _a = id; break;
-                case 1: _b = id; break;
-                case 2: _c = id; break;
-                case 3: _d = id; break;
-                case 4: _e = id; break;
-            }
-        }
-        public bool Equals(Prisoners p) => _a == p._a && _b == p._b && _c == p._c && _d == p._d && _e == p._e;
-    }
-
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject))]
     public sealed class Cage : NetworkBehaviour
     {
         [SerializeField] private CageConfig _config;
         [SerializeField] private CaptureEvents _events;
         [SerializeField] private Transform _door, _seat;
-        [SerializeField] private Transform[] _extraSeats, _exits;
+        [SerializeField] private Transform[] _extraSeats;
+        [SerializeField] private Vector3[] _returns, _traps;
+        private int[] _order;
         private readonly NetworkVariable<Prisoners> _roster = new NetworkVariable<Prisoners>();
-        private Quaternion _closed;
+        private Vector3 _closed;
         private float _open;
         private int _lastCount;
         private double _openUntil;
@@ -50,7 +25,7 @@ namespace Chameleon.Cage
         public Transform Anchor(ulong id)
         {
             int index = Slot(id);
-            if (_events.Round && _events.Round.Departing) return _events.Round.Passenger(index);
+            if (index >= 0 && index < Prisoners.Humans && _events.Round && _events.Round.Departing) return _events.Round.Passenger(index);
             return index <= 0 ? Seat : _extraSeats[index - 1];
         }
         public int Count
@@ -73,7 +48,11 @@ namespace Chameleon.Cage
         public bool CanPlace(Vector3 position) => IsSpawned && _roster.Value.Index(LobbyState.Nobody) >= 0 &&
             Vector3.Distance(position, transform.position) <= _config.Radius;
 
-        private void Awake() => _closed = _door.localRotation;
+        private void Awake()
+        {
+            _closed = _door.localPosition;
+            _order = new int[_returns.Length];
+        }
         public override void OnNetworkSpawn()
         {
             if (IsServer)
@@ -103,7 +82,7 @@ namespace Chameleon.Cage
         {
             if (!IsSpawned || !IsServer || id == LobbyState.Nobody) return;
             var seats = _roster.Value;
-            seats.Set(seats.Index(id), LobbyState.Nobody);
+            seats.Remove(id);
             _roster.Value = seats;
         }
 
@@ -112,7 +91,7 @@ namespace Chameleon.Cage
             if (!IsServer || !CanPlace(position) || !victim ||
                 Slot(victim.OwnerClientId) >= 0 || victim.State != PlayerCaptureState.Caught) return false;
             var seats = _roster.Value;
-            seats.Set(seats.Index(LobbyState.Nobody), victim.OwnerClientId);
+            if (!seats.Admit(victim.OwnerClientId, false)) return false;
             _roster.Value = seats;
             if (victim.ServerCage()) return true;
             Vacate(victim.OwnerClientId);
@@ -122,19 +101,41 @@ namespace Chameleon.Cage
         internal bool Rescue(ulong id)
         {
             if (!IsServer || Slot(id) < 0 || !_events.Players.TryGetValue(id, out var player) || !player) return false;
-            var motor = player.Motor;
+            if (!TryReturn(player.Motor, out var feet) ||
+                !player.ServerRescue(feet, Random.Range(0f, 360f))) return false;
+            Vacate(id);
+            return true;
+        }
+
+        internal bool TryReturn(CharacterController motor, out Vector3 feet)
+        {
+            feet = default;
+            if (!IsSpawned || !IsServer || !_events.Hunter) return false;
             Physics.SyncTransforms();
-            for (int n = 0; n < _exits.Length; ++n)
-            {
-                var point = _exits[(Slot(id) + n) % _exits.Length];
-                Vector3 p = point.position;
-                if (Physics.CheckCapsule(p + Vector3.up * motor.radius, p + Vector3.up * (motor.height - motor.radius),
-                    motor.radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
-                if (!player.ServerRescue(p, point.eulerAngles.y)) return false;
-                Vacate(id);
-                return true;
-            }
-            return false;
+            Vector3 candidate = default;
+            int index = ReturnSites.Pick(_order, i => Safe(_returns[i], motor, out candidate));
+            feet = candidate;
+            return index >= 0;
+        }
+
+        private bool Safe(Vector3 site, CharacterController motor, out Vector3 feet)
+        {
+            feet = default;
+            if (!Physics.Raycast(site + Vector3.up, Vector3.down, out var hit, 2f, ~0,
+                QueryTriggerInteraction.Ignore) || !(hit.collider is MeshCollider) ||
+                !hit.collider.name.StartsWith("Soil_", System.StringComparison.Ordinal) ||
+                Vector3.Angle(hit.normal, Vector3.up) > motor.slopeLimit || WaterZone.Submerged(hit.point)) return false;
+            if (Vector3.Distance(hit.point, transform.position) < _config.CageClearance ||
+                Vector3.Distance(hit.point, _events.Hunter.transform.position) < _config.HunterClearance) return false;
+            foreach (var trap in _traps)
+                if (Vector3.Distance(hit.point, trap) < _config.TrapClearance) return false;
+            foreach (var actor in _events.Players.Values)
+                if (actor && Vector3.Distance(hit.point, actor.transform.position) < _config.ActorClearance) return false;
+
+            float r = motor.radius + motor.skinWidth;
+            feet = hit.point + Vector3.up * (motor.skinWidth * 2 + r * (1f / hit.normal.y - 1f));
+            return !Physics.CheckCapsule(feet + Vector3.up * r, feet + Vector3.up * (motor.height - motor.radius),
+                r, ~0, QueryTriggerInteraction.Collide);
         }
 
         private void Update()
@@ -157,7 +158,7 @@ namespace Chameleon.Cage
         private void SetOpen(float amount)
         {
             _open = amount;
-            _door.localRotation = _closed * Quaternion.Euler(0, Mathf.SmoothStep(0, _config.OpenDegrees, amount), 0);
+            _door.localPosition = _closed + Vector3.up * Mathf.SmoothStep(0, _config.Lift, amount);
         }
     }
 }

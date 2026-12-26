@@ -46,4 +46,4 @@ MonoBehaviour:
   <TransferSeconds>k__BackingField: 0.32
   <PickupArc>k__BackingField: 1.12
   <ReleaseArc>k__BackingField: 0.24
-  <TransferLimit>k__BackingField: 4
+  <TransferLimit>k__BackingField: 6

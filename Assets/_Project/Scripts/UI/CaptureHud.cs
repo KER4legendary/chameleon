@@ -49,7 +49,7 @@ namespace Chameleon.UI
                 return _status.InRange ? "Удерживай F, чтобы разрезать сетку" : null;
             if (_status.DropBlocked) return "Здесь тесно    ·    Сделай шаг и нажми Q";
             if (_status.Carrying)
-                return (_status.Prisoners >= 5 ? "Клетка занята" : _status.InRange ? "Удерживай F для посадки" :
+                return (_status.Prisoners >= Chameleon.Cage.Prisoners.Capacity ? "Клетка занята" : _status.InRange ? "Удерживай F для посадки" :
                     $"До клетки  {_status.CageDistance:0.0} м") + "    ·    Q отпустить";
             string net = _status.SwingCooldown > 0 ? $"Сачок  {_status.SwingCooldown:0.0} с" : "ЛКМ  Замах";
             string inspect = _status.InspectCooldown > 0 ? $"Осмотр  {_status.InspectCooldown:0.0} с" : "ПКМ  Осмотр";
@@ -84,7 +84,7 @@ namespace Chameleon.UI
             {
                 var cell = new Rect(x - 138, 16, 276, 32);
                 Fill(cell, Ink);
-                GUI.Label(cell, _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из 5" : $"В клетке   ·   {_status.OccupantName}", _small);
+                GUI.Label(cell, _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из {Chameleon.Cage.Prisoners.Capacity}" : $"В клетке   ·   {_status.OccupantName}", _small);
             }
             string text = Hint();
             if (text != null)

@@ -59,8 +59,9 @@ namespace Chameleon.EditorTools
             for (int j = 0; j < i; ++j)
                 if (Vector3.Distance(markers[i].position, markers[j].position) <= 2 * config.ReadDistance)
                     throw new InvalidOperationException($"Overlapping reading areas at {markers[i].name} and {markers[j].name}.");
-            Links(cell, "_extraSeats", 4);
-            Links(cell, "_exits", 8);
+            Links(cell, "_extraSeats", Chameleon.Cage.Prisoners.Capacity - 1);
+            if (Field(cell, "_returns").arraySize < 32 || Field(cell, "_traps").arraySize != 7)
+                throw new InvalidOperationException("Missing release sites or traps.");
             Links(root, "_food", 3);
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
             foreach (string key in new[] { "_step", "_twitch", "_music" }) Link<AudioClip>(audio, key);

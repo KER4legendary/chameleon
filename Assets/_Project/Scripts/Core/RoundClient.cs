@@ -294,7 +294,7 @@ namespace Chameleon.Core
                     wait > 0 ? $"Следующая порция через {wait:0} с" : "R   Взять еду";
                 if (use && wait <= 0) actor.Send(RoundCommand.TakeFood);
             }
-            else if (_match.Actors.Cell && _match.Actors.Cell.Count > 0 && _view.Local.Key != 0 && _match.Reach(actor, transform, _config.Reach))
+            else if (_match.Actors.Cell && _match.Actors.Cell.Count > 0 && _view.Local.Key != 0 && _match.Reach(actor, transform, _config.KeyRange))
             {
                 _view.Context = "R   Освободить ключом";
                 if (use) actor.Send(RoundCommand.Key);

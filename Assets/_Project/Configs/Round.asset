@@ -45,6 +45,7 @@ MonoBehaviour:
   - "2012"
   - "0409"
   - "7316"
+  KeyRange: 3.3
   FoodHeal: 2
   FoodRange: 6
   FoodCooldown: 12

@@ -1,5 +1,6 @@
 using System;
 using Chameleon.Core;
+using Chameleon.Cage;
 using Chameleon.Evidence;
 using Chameleon.Minigames.SpaceWar;
 using UnityEditor;
@@ -25,6 +26,7 @@ namespace Chameleon.EditorTools
             try
             {
                 Placement(config);
+                Cell();
                 Evidence(config);
                 Finish(config);
                 Flight(boss);
@@ -64,6 +66,29 @@ namespace Chameleon.EditorTools
                 Check(!state.Equals(changed), "clue spot replication");
             }
             finally { UnityEngine.Random.state = saved; }
+        }
+
+        private static void Cell()
+        {
+            var seats = new Prisoners();
+            for (int i = 0; i < Prisoners.Bots; ++i)
+                Check(seats.Admit((ulong)i + 100, true) && seats.At(Prisoners.Humans + i) == (ulong)i + 100, "bot seats");
+            Check(!seats.Admit(200, true), "player seats reserved");
+            for (int i = 0; i < Prisoners.Humans; ++i)
+                Check(seats.Admit((ulong)i, false) && seats.Index((ulong)i) == i, "player seats");
+            Check(!seats.Admit(10, false) && !seats.Admit(0, false), "capacity and duplicates");
+            seats.Remove(0);
+            Check(seats.Admit(12, false) && seats.Index(12) == 0 && seats.Index(4) == 4, "replace host, stable slots");
+            var order = new int[10];
+            Check(ReturnSites.Pick(order, i => false) == -1, "no unsafe fallback");
+            int visited = 0;
+            for (int i = 0; i < 64; ++i)
+            {
+                int site = ReturnSites.Pick(order, n => n == 4 || n == 7);
+                Check(site == 4 || site == 7, "only valid returns");
+                visited |= 1 << site;
+            }
+            Check(visited == ((1 << 4) | (1 << 7)), "random returns");
         }
 
         private static void Evidence(RoundConfig c)

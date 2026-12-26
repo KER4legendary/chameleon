@@ -59,22 +59,25 @@ def cabin():
 def camp():
     cabin()
     m=Mesh()
-    for sign in [-1,1]:
-        for x in [-1.34,1.34]:
-            m.box((x,sign*1.19,1.53),(.17,.18,3.12),IRON)
-        for z in [.13,2.94]:
-            m.box((0,sign*1.19,z),(2.82,.18,.19),IRON)
-            m.box((sign*1.34,0,z),(.18,2.49,.19),IRON)
-        for i in range(8):
-            m.beam((sign*1.33,-1.04+i*.3,.1),(sign*1.33,-1.04+i*.3,3),.054,STEEL,n=6)
-        for i in range(9):
-            x=(i-4)*.293
-            if sign<0 and abs(x)<.65: continue
-            m.beam((x,sign*1.19,.15),(x,sign*1.19,2.9),.056,STEEL,n=7)
-            if sign==1: m.beam((x,-1.19,2.96),(x,1.19,2.96),.046,STEEL,n=6)
+    # Two decks, three rows per deck. The front gate slides vertically within the frame.
+    for sign in (-1,1):
+        for x in (-1.71,1.71):
+            m.box((x,sign*1.65,1.58),(.17,.18,3.22),IRON)
+        for z in (.13,1.51,3.06):
+            m.box((0,sign*1.65,z),(3.57,.18,.19),IRON)
+            m.box((sign*1.71,0,z),(.18,3.34,.19),IRON)
+        for i in range(-5,6):
+            x=i*.292
+            m.beam((sign*1.71,x,.1),(sign*1.71,x,3.1),.054,STEEL,n=6)
+            if sign>0 or abs(x)>.7:
+                m.beam((x,sign*1.65,.15),(x,sign*1.65,3.08),.056,STEEL,n=7)
+            if sign>0:
+                m.beam((x,-1.65,3.08),(x,1.65,3.08),.046,STEEL,n=6)
     for s in (-1,1):
-        m.box((s*.66,-1.22,1.36),(.118,.135,2.58),'332f31')
-    m.box((0,-1.22,2.67),(1.43,.14,.12),'332f31')
+        m.box((s*.69,-1.73,1.61),(.118,.135,3.13),'332f31')
+        m.box((s*.69,-1.81,2.95),(.16,.08,.23),GOLD)
+    m.box((0,-1.73,2.67),(1.5,.14,.12),'332f31')
+    m.box((0,0,1.5),(3.36,3.27,.12),BEAM)
     from unity_scene import asset
     gate=Mesh()
     for x in (.05,1.27):
@@ -90,8 +93,8 @@ def camp():
     gate.box((1.22,-.13,1.49),(.31,.18,.31),GOLD)
     gate.hoop((1.22,-.13,1.69),.122,.034,IRON,FRONT)
     asset('CageDoor',gate)
-    m.box((0,0,.08),(2.75,2.48,.2),BEAM)
-    place('Camp','Iron cage',7,22,m,-16,collider=box_collider(2.78,2.53,3.15),r=1.86)
+    m.box((0,0,.08),(3.49,3.31,.2),BEAM)
+    place('Camp','Iron cage',7.5,22,m,-10,collider=box_collider(3.6,3.54,3.2),r=2.45)
     m=Mesh()
     for j in range(4):
         m.box((0,(j-1.5)*.34,1.19),(2.85,.338,.16),pick(PLANK))

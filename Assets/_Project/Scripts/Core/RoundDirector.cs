@@ -394,7 +394,7 @@ namespace Chameleon.Core
                     response = Response.Healed;
                     break;
                 case RoundCommand.Key:
-                    if (file.Key == 0 || !Reach(actor, _cell.transform, _config.Reach) ||
+                    if (file.Key == 0 || !Reach(actor, _cell.transform, _config.KeyRange) ||
                         !_cell.Rescue(_cell.OccupantClientId)) return;
                     file.Key = 0;
                     response = Response.Freed;
@@ -433,6 +433,8 @@ namespace Chameleon.Core
             _game.SetCrew(mask);
             if (_won)
             {
+                if (Now < _nextFrame) return;
+                _nextFrame = Now + _config.Boss.InputInterval;
                 for (int i = 0; i < SpaceFrame.Slots; ++i)
                     if (_cell.At(i) != LobbyState.Nobody) _cell.Rescue(_cell.At(i));
                 if (_cell.Count == 0) CueRpc(CampCue.Key, transform.position, 0);

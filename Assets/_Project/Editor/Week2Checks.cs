@@ -37,7 +37,7 @@ namespace Chameleon.EditorTools
             if (!config || !config.Swing || !config.Cage || config.Cage != Reference(cell, "_config") ||
                 config.Swing != Reference(hunter.GetComponent<NetSwing>(), "_config") ||
                 config != hunter.GetComponent<ChameleonController>().Config ||
-                (Vector3.Distance(cell.transform.position, new Vector3(7, 0, 22)) > .1f) ||
+                (Vector3.Distance(cell.transform.position, new Vector3(7.5f, 0, 22)) > .1f) ||
                 !cell.GetComponent<NetworkObject>() || !cell.Seat || !Reference(cell, "_door") ||
                 !hunterLogic.CarryAnchor || !hunter.GetComponent<ChameleonWobble>() ||
                 Reference(hunterLogic, "_events") != channel || Reference(All<CaptureHud>(scene).Single(), "_events") != channel)
@@ -180,7 +180,7 @@ namespace Chameleon.EditorTools
                 var camp = Sample(new Vector3(0, 0, 20));
                 foreach (Transform spawn in roots.Single(t => t.name == "Spawns"))
                     CheckPath(Sample(spawn.position), camp, spawn.name);
-                CheckPath(Sample(new Vector3(7, 0, 20.25f)), camp, "Cage");
+                CheckPath(Sample(new Vector3(7, 0, 19.35f)), camp, "Cage");
                 foreach (Transform spot in roots.Single(t => t.name == "Evidence spots"))
                     CheckPath(Sample(spot.position - spot.forward * 1.5f, .5f), camp, spot.name);
                 // Sample both sides close to the rail. A path across the passes alone can miss trapped players.
