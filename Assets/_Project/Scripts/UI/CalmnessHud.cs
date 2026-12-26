@@ -12,7 +12,7 @@ namespace Chameleon.UI
         private GUIStyle _style;
         private int _percent = -1;
         private string _label;
-        public bool ShouldDraw => isActiveAndEnabled && _meter && _meter.IsSpawned && _meter.IsClient && _meter.IsOwner;
+        public bool ShouldDraw => isActiveAndEnabled && _meter && _meter.IsSpawned && _meter.IsClient && _meter.IsOwner && _meter.NetworkObject.IsPlayerObject;
         public int Percent => Mathf.RoundToInt(Mathf.Clamp01(_meter.Calmness) * 100f);
 
         private void Awake() => _meter = GetComponent<ChameleonCalmness>();

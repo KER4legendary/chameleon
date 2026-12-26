@@ -71,6 +71,9 @@ namespace Chameleon.EditorTools
         private static void Cell()
         {
             var seats = new Prisoners();
+            Check(Prisoners.Humans == SpaceFrame.Slots, "input slots");
+            Check(seats.Admit(1UL << 63, true) && seats.Index(1UL << 63) == Prisoners.Humans && seats.Index(0) == -1, "bot and host are distinct");
+            seats.Remove(1UL << 63);
             for (int i = 0; i < Prisoners.Bots; ++i)
                 Check(seats.Admit((ulong)i + 100, true) && seats.At(Prisoners.Humans + i) == (ulong)i + 100, "bot seats");
             Check(!seats.Admit(200, true), "player seats reserved");

@@ -39,7 +39,7 @@ namespace Chameleon.Core
         internal Chameleon.Camp.CabinDoor Door => _door;
         internal void DoorSound(Vector3 origin) => CueRpc(CampCue.CabinHinge, origin, 0);
         internal bool Multiplayer => _room && !_room.Practice;
-        internal string NameOf(ulong id) => _room ? _room.State.NameOf(id) : $"Игрок {id + 1}";
+        internal string NameOf(ulong id) => (id >> 63) != 0 ? "Дикий хамелеон" : _room ? _room.State.NameOf(id) : $"Игрок {id + 1}";
         public RoundState State => _state.Value;
         public bool Ended => State.Phase == RoundPhase.Results;
         public bool Departing => Ended && State.Result != RoundResult.Arrest;
@@ -181,6 +181,12 @@ namespace Chameleon.Core
             if (!IsServer || !_events.Players.TryGetValue(id, out var actor) ||
                 actor.State != PlayerCaptureState.Caught ||
                 !RoundRules.ScoreCapture(ref state, Now, _config, _caught, id)) return;
+            if (actor.IsBot)
+            {
+                _state.Value = state;
+                if (Ended) FinishRound();
+                return;
+            }
             int index = Register(id);
             var file = _files[index];
             int seized = file.Pocket;
@@ -219,19 +225,20 @@ namespace Chameleon.Core
             var state = State;
             if (state.Phase == RoundPhase.Lobby)
             {
-                if (_events.Players.Count == 0) return;
+                if (_events.Players.Count == 0 && !(_room && _room.Practice)) return;
                 _previousPair = RoundRules.PickIndex(_config.Codes.Length, _previousPair);
                 _previousSafeSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousSafeSpot);
                 _previousClueSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousClueSpot, _previousSafeSpot);
                 state = RoundRules.Begin(Now, _previousPair, _config, _previousSafeSpot, _previousClueSpot);
             }
             foreach (var actor in _events.Players.Values)
-                if (actor && actor.IsSpawned) Register(actor.OwnerClientId);
+                if (actor && !actor.IsBot && actor.IsSpawned) Register(actor.OwnerClientId);
             Vector3 position = hunter.transform.position;
             RoundRules.Step(ref state, _config, Now, Inside(position),
                 Near(position, _mail, _config.MailboxRadius));
             if (!state.Equals(State)) _state.Value = state;
             if (Ended) { FinishRound(); return; }
+            if (_room) _room.Populate(_cell, Now);
             if (state.Phase == RoundPhase.CaseBuilding) AdvanceRecorders(hunter);
             AdvanceGame();
         }
@@ -310,7 +317,7 @@ namespace Chameleon.Core
 
         internal void Execute(PlayerCapture actor, RoundCommand action, int value, Vector3 aim)
         {
-            if (!IsServer || !IsSpawned || Ended || !actor || !actor.IsSpawned || actor.Role != PlayerRole.Chameleon ||
+            if (!IsServer || !IsSpawned || Ended || !actor || actor.IsBot || !actor.IsSpawned || actor.Role != PlayerRole.Chameleon ||
                 State.Phase == RoundPhase.Lobby || !_events.Players.TryGetValue(actor.OwnerClientId, out var current) ||
                 current != actor) return;
             ulong id = actor.OwnerClientId;

@@ -89,12 +89,12 @@ namespace Chameleon.Cage
         internal bool TryPlace(PlayerCapture victim, Vector3 position)
         {
             if (!IsServer || !CanPlace(position) || !victim ||
-                Slot(victim.OwnerClientId) >= 0 || victim.State != PlayerCaptureState.Caught) return false;
+                Slot(victim.ActorId) >= 0 || victim.State != PlayerCaptureState.Caught) return false;
             var seats = _roster.Value;
-            if (!seats.Admit(victim.OwnerClientId, false)) return false;
+            if (!seats.Admit(victim.ActorId, victim.IsBot)) return false;
             _roster.Value = seats;
             if (victim.ServerCage()) return true;
-            Vacate(victim.OwnerClientId);
+            Vacate(victim.ActorId);
             return false;
         }
 

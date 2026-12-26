@@ -9,7 +9,7 @@ namespace Chameleon.Core
     {
         public RoundState Round;
         public Contribution Local;
-        public int Goal, HunterGoal, Players, PhotoValue, Potential;
+        public int Goal, HunterGoal, Bots, Players, PhotoValue, Potential;
         public float MaskSeconds, MaskLimit, MealGain, FlyMeters;
         public Vector3 FlyScreen;
         public string Mask, FlySide;

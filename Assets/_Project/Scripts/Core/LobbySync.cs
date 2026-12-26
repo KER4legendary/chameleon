@@ -21,7 +21,10 @@ namespace Chameleon.Core
         private Transform[] _points;
         private NetworkObject _hunter, _chameleon;
         private Vector3 _practicePosition;
-        private bool _practice, _hostConnected;
+        private bool _practice, _practiceHunter, _hostConnected;
+        private readonly List<NetworkObject> _bots = new List<NetworkObject>();
+        private CharacterController _botMotor;
+        private double _nextBot;
         public LobbyState State => _state.Value;
         public bool Practice => _practice;
 
@@ -35,6 +38,7 @@ namespace Chameleon.Core
             _points = points;
             _hunter = hunter;
             _chameleon = manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkObject>();
+            _botMotor = _chameleon.GetComponent<CharacterController>();
             _practicePosition = practicePosition;
             _channel.Requested += Send;
             _manager.ConnectionApprovalCallback = Approve;
@@ -53,17 +57,20 @@ namespace Chameleon.Core
             _manager.OnServerStopped -= Stopped;
         }
 
-        internal void Prepare(bool multiplayer)
+        internal void Prepare(bool multiplayer, bool practiceHunter)
         {
             Clear();
             _practice = !multiplayer;
+            _practiceHunter = _practice && practiceHunter;
         }
 
         private void Stopped(bool wasHost) => Clear();
 
         private void Clear()
         {
-            _practice = _hostConnected = false;
+            _practice = _practiceHunter = _hostConnected = false;
+            _bots.Clear();
+            _nextBot = 0;
             _reserved.Clear();
             _locations.Clear();
             _used.Clear();
@@ -129,7 +136,8 @@ namespace Chameleon.Core
                 name = Encoding.UTF8.GetString(_manager.NetworkConfig.ConnectionData ?? new byte[0]);
             if (_practice)
             {
-                Spawn(id, false);
+                Spawn(id, _practiceHunter);
+                if (_practiceHunter) return;
                 var marker = _points[_points.Length - 1];
                 var post = new Vector3(marker.position.x - 1.64f, .01f, marker.position.z - 1.42f);
                 Instantiate(_hunter, post, marker.rotation).Spawn(true);
@@ -216,15 +224,31 @@ namespace Chameleon.Core
             if (!hunter && index >= last) return;
             var point = _points[index];
             var prefab = hunter ? _hunter : _chameleon;
-            var player = Instantiate(prefab, _practice ? _practicePosition : point.position, point.rotation);
+            var player = Instantiate(prefab, _practice && !hunter ? _practicePosition : point.position, point.rotation);
             player.SpawnAsPlayerObject(owner, true);
             _avatars.Add(owner, player);
             _locations.Add(owner, index);
             _used.Add(index);
         }
 
+        internal void Populate(Chameleon.Cage.Cage cell, double now)
+        {
+            if (!IsServer || _manager.ShutdownInProgress || now < _nextBot) return;
+            int limit = Mathf.Clamp(_round.Config.BotCount, 1, Chameleon.Cage.Prisoners.Bots);
+            if (_bots.Count >= limit) return;
+            _nextBot = now + _round.Config.BotSpawnGap;
+            if (!cell.TryReturn(_botMotor, out var feet)) return;
+            var bot = Instantiate(_chameleon, feet, Quaternion.Euler(0, UnityEngine.Random.Range(0f, 360f), 0));
+            bot.Spawn(true);
+            _bots.Add(bot);
+        }
+
         private void ClearMatch()
         {
+            foreach (var bot in _bots)
+                if (bot && bot.IsSpawned) bot.Despawn(true);
+            _bots.Clear();
+            _nextBot = 0;
             foreach (var actor in _avatars.Values)
                 if (actor && actor.IsSpawned) actor.Despawn(true);
             _avatars.Clear();

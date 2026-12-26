@@ -112,6 +112,19 @@ namespace Chameleon.Camouflage
         private void SetPropRpc(ulong id, RpcParams rpc = default)
         {
             if (!IsServer || !IsSpawned || rpc.Receive.SenderClientId != OwnerClientId || !InCamp) return;
+            SetProp(id);
+        }
+
+        internal void HideBot(MaskTarget target)
+        {
+            if (!IsServer || !IsSpawned || !InCamp || !_capture.IsBot || Blocked || IsProp) return;
+            // Wild avatars recharge on their own cooldown, leaving flies for players.
+            _charge.Value = DisguiseCharge.Full(Config.CapacitySeconds);
+            SetProp(target.TargetId);
+        }
+
+        private void SetProp(ulong id)
+        {
             if (id == 0) { StopProp(); return; }
             var match = _capture.Match;
             var charge = _charge.Value;

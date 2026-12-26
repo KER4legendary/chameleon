@@ -23,6 +23,14 @@ namespace Chameleon.Core
         [Min(0)] public float ScoutingSeconds = 12;
         [Min(1)] public float DriveSeconds = 6;
         [Min(1)] public float DriveDistance = 35;
+        [Header("Wild chameleons")]
+        [Range(1, Chameleon.Cage.Prisoners.Bots)] public int BotCount = 12;
+        [Range(8, 20)] public int BotTickRate = 12;
+        [Min(.05f)] public float BotSpawnGap = .25f, BotThink = .42f;
+        [Min(.1f)] public float BotWalk = 1.65f, BotRun = 3.15f, BotLookAhead = 1.25f;
+        [Min(1)] public float BotBoundary = 39, BotAlert = 9, BotTurn = 32;
+        [Range(0,1)] public float BotHideChance = .35f;
+        [Min(1)] public float BotMaskSearch = 1.5f, BotHideCooldown = 20, BotCageSeconds = 35;
         [Header("Case")]
         [Min(1)] public int Goal = 400;
         [Min(1)] public int Journal = 80;

@@ -128,20 +128,23 @@ namespace Chameleon.EditorTools
 
             ulong carried = LobbyState.Nobody;
             int caged = 0;
-            foreach (var actor in players.Where(p => p != selected))
+            var bots = UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None).Where(p => p.IsSpawned && p.IsBot).ToArray();
+            if (bots.Length > Chameleon.Cage.Prisoners.Bots || bots.Any(b => b.NetworkObject.IsPlayerObject))
+                throw new InvalidOperationException("Wild avatar limit or ownership.");
+            foreach (var actor in players.Where(p => p != selected).Concat(bots))
             {
                 if (actor.Role != PlayerRole.Chameleon || actor.GetComponent<CharacterController>().enabled != actor.IsFree)
-                    throw new InvalidOperationException($"Role or motor mismatch for {actor.OwnerClientId}.");
+                    throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
                 var mask = actor.GetComponent<ChameleonCamouflage>();
                 if (!mask || (actor.BlocksMask && (mask.State != CamoState.Normal || mask.TargetId != 0)))
-                    throw new InvalidOperationException($"Mask mismatch for {actor.OwnerClientId}.");
+                    throw new InvalidOperationException($"Mask mismatch for {actor.ActorId}.");
                 if (actor.IsFree) continue;
                 bool inCell = actor.State == PlayerCaptureState.Caged;
-                var anchor = inCell ? cell.Anchor(actor.OwnerClientId) : hunter.CarryAnchor;
-                if ((inCell ? cell.Slot(actor.OwnerClientId) < 0 : carried != LobbyState.Nobody) || Vector3.Distance(actor.transform.position, anchor.position) > .05f)
-                    throw new InvalidOperationException($"Bad anchor or duplicate occupant for {actor.OwnerClientId}.");
+                var anchor = inCell ? cell.Anchor(actor.ActorId) : hunter.CarryAnchor;
+                if ((inCell ? cell.Slot(actor.ActorId) < 0 : carried != LobbyState.Nobody) || Vector3.Distance(actor.transform.position, anchor.position) > .05f)
+                    throw new InvalidOperationException($"Bad anchor or duplicate occupant for {actor.ActorId}.");
                 if (inCell) ++caged;
-                else carried = actor.OwnerClientId;
+                else carried = actor.ActorId;
             }
 
             var camera = UnityEngine.Object.FindObjectsByType<ChameleonOrbitCamera>(FindObjectsSortMode.None).Single();

@@ -31,14 +31,14 @@ namespace Chameleon.Camouflage
         }
         public override void OnNetworkSpawn()
         {
-            _hasLocalState = IsClient && IsOwner && _config;
+            _hasLocalState = IsClient && IsOwner && NetworkObject.IsPlayerObject && _config;
             if (!_hasLocalState) return;
             _precise = Mathf.Clamp01(_config.StartCalmness);
             Publish();
         }
         public override void OnGainedOwnership()
         {
-            if (_hasLocalState || !IsSpawned || !IsClient || !_config) return;
+            if (_hasLocalState || !IsSpawned || !IsClient || !NetworkObject.IsPlayerObject || !_config) return;
             _precise = Decode(_encoded.Value);
             _hasLocalState = true;
         }

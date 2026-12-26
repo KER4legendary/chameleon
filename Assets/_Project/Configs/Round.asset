@@ -17,6 +17,20 @@ MonoBehaviour:
   ScoutingSeconds: 12
   DriveSeconds: 6
   DriveDistance: 35
+  BotCount: 12
+  BotTickRate: 12
+  BotSpawnGap: 0.25
+  BotThink: 0.42
+  BotWalk: 1.65
+  BotRun: 3.15
+  BotLookAhead: 1.25
+  BotBoundary: 39
+  BotAlert: 9
+  BotTurn: 32
+  BotHideChance: 0.35
+  BotMaskSearch: 1.5
+  BotHideCooldown: 20
+  BotCageSeconds: 35
   Goal: 400
   Journal: 80
   Photo: 10

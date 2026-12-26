@@ -61,7 +61,7 @@ namespace Chameleon.UI
                 Label(159, y+5, 142, $"ОХОТА   {s.HunterScore}/{_view.HunterGoal}", Honey, 14);
                 Box(32, y+39, 254, 4, new Color(.2f,.32f,.3f));
                 Box(32, y+39, 254 * Mathf.Clamp01((float)s.Total/_view.Goal), 4, Leaf);
-                Label(32, y+49, 254, _view.Hunter ? $"Сейф   {s.Safe}     /     Игроков   {_view.Players}" :
+                Label(32, y+49, 254, _view.Hunter ? $"Сейф {s.Safe}    Игроки {_view.Players}    Боты {_view.Bots}" :
                     $"С собой   {local.Pocket}     /     Сдано   {local.Delivered}", Paper);
                 if (!_view.Hunter)
                 {

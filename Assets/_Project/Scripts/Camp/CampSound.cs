@@ -120,8 +120,8 @@ namespace Chameleon.Camp
             foreach (var actor in _match.Actors.Players.Values)
             {
                 if (!actor || !actor.IsSpawned) continue;
-                if (actor.IsFree) Foley(actor.OwnerClientId, actor.Movement, actor.Calm);
-                if (!actor.IsOwner) continue;
+                if (actor.IsFree) Foley(actor.ActorId, actor.Movement, actor.Calm);
+                if (actor.IsBot || !actor.IsOwner) continue;
                 risk = Mathf.Max(risk, actor.IsFree ? 1 - Vector3.Distance(hunter.Position, actor.Center) /
                     _match.Config.MusicRange : 1);
             }

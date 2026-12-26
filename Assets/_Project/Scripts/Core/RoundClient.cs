@@ -159,7 +159,9 @@ namespace Chameleon.Core
             _view.HunterGoal = _config.HunterGoal;
             _view.Rematch = _match.Ended && _match.IsServer && _match.Multiplayer;
             if (_view.ShowScore && state.Total >= _view.Goal) _view.Winner = _match.NameOf(state.WinnerId);
-            _view.Players = actors.Players.Count;
+            _view.Players = _view.Bots = 0;
+            foreach (var avatar in actors.Players.Values)
+                if (avatar.IsBot) ++_view.Bots; else ++_view.Players;
             _view.Recorder = null;
             _view.Mic = default;
             _view.Suspicious = _match.Suspicious;

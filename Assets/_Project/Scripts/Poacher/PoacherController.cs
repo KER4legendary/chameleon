@@ -188,7 +188,7 @@ namespace Chameleon.Poacher
                     _swingReady.Value = Now + _config.Swing.Cooldown;
                     ResetAction();
                     var victim = CaptureQuery.Catch(transform, Origin, _config, _events);
-                    if (victim && victim.ServerCatch()) _carriedClientId.Value = victim.OwnerClientId;
+                    if (victim && victim.ServerCatch()) _carriedClientId.Value = victim.ActorId;
                 }
                 return;
             }

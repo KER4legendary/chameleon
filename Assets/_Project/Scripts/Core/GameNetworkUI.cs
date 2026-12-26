@@ -41,7 +41,7 @@ namespace Chameleon.Core
         private float _copiedUntil;
         private Task<IPAddress[]> _lookup;
 
-        public event Action<bool> HostStarting;
+        public event Action<bool, bool> HostStarting;
         public LobbyChannel Room { get; } = new LobbyChannel();
         public bool ShowMap => _front != null && _front.Page != MenuPage.Friends &&
             !_manager.IsListening && !_connecting;
@@ -110,7 +110,7 @@ namespace Chameleon.Core
             {
                 _joined = true;
                 _connecting = false;
-                _hunter = Camp && !_practice && Room.Snapshot.Hunter == _manager.LocalClientId;
+                if (!_practice) _hunter = Camp && Room.Snapshot.Hunter == _manager.LocalClientId;
                 SetMenu(false);
             }
             if (_joined && Keyboard.current?.escapeKey.wasPressedThisFrame == true) SetMenu(!_menu);
@@ -158,7 +158,7 @@ namespace Chameleon.Core
             GUI.FocusControl(null);
         }
 
-        private void StartHost(bool multiplayer)
+        private void StartHost(bool multiplayer, bool practiceHunter = false)
         {
             _practice = Camp && !multiplayer;
             if (_practice) _activePort = DirectAddress.DefaultPort;
@@ -171,7 +171,8 @@ namespace Chameleon.Core
             _address = 0;
             _addresses = DirectAddress.Local();
             _transport.SetConnectionData("127.0.0.1", _activePort, _practice ? "127.0.0.1" : "0.0.0.0");
-            HostStarting?.Invoke(multiplayer);
+            _hunter = _practice && practiceHunter;
+            HostStarting?.Invoke(multiplayer, _hunter);
             if (!_manager.StartHost()) { ResetSession(); _status = "Порт недоступен. Попробуйте другой."; }
             else _online = true;
         }
@@ -315,7 +316,8 @@ namespace Chameleon.Core
             Text(26, 368, 372, "Вставьте IP:порт или укажите порт в поле выше.", Muted);
             if (Camp)
             {
-                if (Button(new Rect(26, 407, 372, 40), "Тренировка за хамелеона")) StartHost(false);
+                if (Button(new Rect(26, 407, 184, 40), "Соло · Хамелеон")) StartHost(false);
+                if (Button(new Rect(214, 407, 184, 40), "Соло · Охотник")) StartHost(false, true);
                 if (_front != null && Button(new Rect(26, 455, 372, 37), "Назад в меню"))
                 {
                     GUI.FocusControl(null);
@@ -507,7 +509,7 @@ namespace Chameleon.Core
             Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Маскировка       E   Снять", Cream);
             Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "ПКМ   Взгляд       Пробел   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
-                "C  Фото    R  Улики    V  Еда    F  Спасение    G  Дверь", Cream);
+                "C Фото   T Запись   R Улики   V Еда   F Помощь   G Дверь", Cream);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
             if (Room.CanRematch && Button(new Rect(26, 370, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
             if (Button(new Rect(26, 427, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();
