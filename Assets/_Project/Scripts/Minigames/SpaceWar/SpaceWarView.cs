@@ -129,8 +129,7 @@ namespace Chameleon.Minigames.SpaceWar
                 Text(110,313,470,f.Retry>0 ? $"Новый вылет через {f.Retry:0.0} с" : "Ждите еду или победу команды",Solar,21);
             }
             GUI.EndGroup();
-            int secs=Mathf.CeilToInt(_feed.Remaining);
-            Text(714,0,366,$"ФУРГОН    {secs/60:00}:{secs%60:00}",Solar,20);
+            Text(714,0,366,_feed.Score,Solar,17);
             Draw(716,68,364,690,Grid);
             Text(716,96,364,$"Вылет {f.Attempt}",Mint,26);
             Text(716,142,364,$"Босс    {Mathf.CeilToInt(f.Health)} / {f.MaxHealth:0}",Color.white,19);

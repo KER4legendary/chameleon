@@ -54,12 +54,11 @@ namespace Chameleon.UI
             {
                 float y = Mathf.Max(63, 54/scale);
                 var local = _view.Local;
-                int seconds = Mathf.CeilToInt(_view.Seconds);
-                bool urgent = s.Loading > 0 || seconds < 60;
+                bool urgent = s.Phase == RoundPhase.Finale;
                 Box(16, y, 286, _view.Hunter ? 86 : 137, Ink);
                 Box(16, y, 4, 33, urgent ? Honey : Leaf);
-                Label(32, y+5, 194, $"ДЕЛО   {s.Total} / {_view.Goal}", Leaf, 16);
-                Label(232, y+5, 68, $"{seconds/60:00}:{seconds%60:00}", urgent ? Honey : Paper, 17);
+                Label(32, y+5, 126, $"ДЕЛО   {s.Total}/{_view.Goal}", Leaf, 14);
+                Label(159, y+5, 142, $"ОХОТА   {s.HunterScore}/{_view.HunterGoal}", Honey, 14);
                 Box(32, y+39, 254, 4, new Color(.2f,.32f,.3f));
                 Box(32, y+39, 254 * Mathf.Clamp01((float)s.Total/_view.Goal), 4, Leaf);
                 Label(32, y+49, 254, _view.Hunter ? $"Сейф   {s.Safe}     /     Игроков   {_view.Players}" :
@@ -70,7 +69,7 @@ namespace Chameleon.UI
                         _view.Ready > 0 ? $"Камера  {_view.Ready:0.0} с" : "C   Снимок";
                     Label(32, y+75, 265, camera +
                         (local.Key != 0 ? "    •   Ключ" : "") + (local.Food != 0 ? "    •   Еда" : ""), Honey, 14);
-                    Label(32, y+101, 265, "Tab   Вклад команды", Mist, 13);
+                    Label(32, y+101, 265, _view.Recorder ?? "Tab   Вклад команды", Mist, 13);
                     float belowMask = y + 143;
                     if (_view.MaskLimit > 0) belowMask = DrawDisguise(belowMask, w, h);
                     if (_view.Eyes || _view.Breath)
@@ -95,9 +94,9 @@ namespace Chameleon.UI
                     Box(w/2-200, band-39, 400, 34, Ink);
                     Label(w/2-198, band-36, 396, _view.Context, Leaf, 16, true);
                 }
-                if (_view.Notice != null || s.Loading > 0 || _view.Suspicious)
+                if (_view.Notice != null || _view.Suspicious)
                 {
-                    string alert = _view.Notice ?? (s.Loading > 0 ? "ФУРГОН ГОТОВИТСЯ К ОТЪЕЗДУ" : "ПРИМАНКА   /   ПОДОЗРЕНИЕ");
+                    string alert = _view.Notice ?? "ПРИМАНКА   /   ПОДОЗРЕНИЕ";
                     Box(w/2-210, 63, 420, 36, Ink);
                     Label(w/2-210, 67, 420, alert, Honey, 15, true);
                 }
@@ -172,6 +171,14 @@ namespace Chameleon.UI
 
         private void DrawMarker(float w, float h)
         {
+            if (_view.Mic.z != 0)
+            {
+                var m = _view.Mic;
+                float mx = Mathf.Clamp(m.z < 0 ? (m.x > .5f ? 0 : w) : m.x*w, 50, w-50);
+                float my = Mathf.Clamp(m.z < 0 ? h/2 : (1-m.y)*h, 115, h-180);
+                Box(mx-45, my, 90, 24, Ink);
+                Label(mx-45, my-2, 90, "Диктофон", Honey, 13, true);
+            }
             Vector3 suspect = _view.Suspect;
             if (suspect.z > 0 && suspect.x > 0 && suspect.x < 1 && suspect.y > 0 && suspect.y < 1)
             {
@@ -194,12 +201,12 @@ namespace Chameleon.UI
             RoundState s = _view.Round;
             bool end = s.Phase == RoundPhase.Results;
             string title = !end ? "Вклад команды" : s.Result == RoundResult.Arrest ?
-                "Браконьер арестован" : "Фургон уехал";
+                "Браконьер арестован" : "Охотник победил";
             float x = w/2-230, y = h/2-207;
             Box(0, 0, w, h, new Color(.02f,.06f,.06f,end ? .56f : .22f));
             Box(x, y, 460, 414, Ink);
             Label(x, y+24, 460, title, Paper, 27, true, 46);
-            Label(x, y+78, 460, $"ВЕС ДЕЛА    {s.Total}  /  {_view.Goal}", Leaf, 15, true);
+            Label(x, y+78, 460, $"ДЕЛО  {s.Total}/{_view.Goal}       ОХОТА  {s.HunterScore}/{_view.HunterGoal}", Leaf, 15, true);
             Label(x, y+111, 460, _view.Scores, Mist, 17, true, 168);
             Label(x, y+284, 460, s.Total >= _view.Goal ? $"Золотая муха   ·   {_view.Winner}" :
                 "Решающая улика пока не сдана", Honey, 18, true);

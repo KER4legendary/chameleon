@@ -237,7 +237,7 @@ namespace Chameleon.EditorTools
             var network = All<NetworkManager>().Single().NetworkConfig;
             if (director.FindProperty("_room").objectReferenceValue != room ||
                 !room.GetComponent<NetworkObject>() || !room.GetComponent<Chameleon.Core.RoundDirector>() ||
-                !network.ConnectionApproval || network.ProtocolVersion != 11)
+                !network.ConnectionApproval || network.ProtocolVersion != 12)
                 throw new InvalidOperationException("Lobby, protocol or approval callback configuration missing.");
             ValidateVisual(player, director, "_chameleonVisual", 1);
             ValidateVisual(hunter.gameObject, director, "_poacherVisual", 2);

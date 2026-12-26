@@ -70,13 +70,24 @@ namespace Chameleon.EditorTools
         {
             var state = RoundRules.Begin(0, 1, c);
             var file = new Contribution { Owner = 17 };
-            Check(CaseLedger.Photograph(ref file, float.NaN, 0, c) == 0, "invalid distance");
-            Check(CaseLedger.Photograph(ref file, c.CameraRange + 1, 0, c) == 0, "photo range");
-            int near = CaseLedger.Photograph(ref file, 1, 0, c);
-            Check(near > c.Photo, "risk bonus");
-            Check(CaseLedger.Photograph(ref file, 1, .1, c) == 0, "camera cooldown");
+            Check(CaseLedger.PhotoValue(float.NaN, false, c) == 0, "invalid distance");
+            Check(CaseLedger.PhotoValue(c.CameraRange + 1, true, c) == 0, "photo range");
+            int normal = CaseLedger.PhotoValue(1, false, c);
+            int carry = CaseLedger.PhotoValue(c.CameraRange, true, c);
+            Check(normal == 10 && carry == 25 && c.Goal == 400, "tariff");
+            Check(CaseLedger.Photograph(ref file, 1, carry, 0, c), "shot during carry");
+            Check(!CaseLedger.Photograph(ref file, 2, normal, .1, c), "cooldown");
+            Check(!CaseLedger.Photograph(ref file, 1, normal, 6, c) && file.Pocket == 25, "no replay or repricing");
+            Check(CaseLedger.Photograph(ref file, 2, normal, 6, c), "new shot");
+            file.Recorder = RecorderState.Listening;
+            file.MicStart = -1;
+            CaseLedger.Listen(ref file, true, 6, c);
+            CaseLedger.Listen(ref file, false, 8, c);
+            Check(!CaseLedger.Listen(ref file, true, 11, c) && CaseLedger.Listen(ref file, true, 15, c), "continuous recording");
+            Check(CaseLedger.Pack(ref file, 16, c) == c.Recording && CaseLedger.Pack(ref file, 17, c) == 0, "one recording");
+            int near = 35 + c.Recording;
             Check(!CaseLedger.Submit(ref file, ref state, c.Goal), "cannot submit before scouting ends");
-            RoundRules.Step(ref state, c, 20, 0, false, false);
+            RoundRules.Step(ref state, c, 20, false, false);
             Check(state.Phase == RoundPhase.CaseBuilding, "scouting ends");
             CaseLedger.Confiscate(ref file, ref state);
             Check(file.Pocket == 0 && state.Safe == near, "confiscation");
@@ -100,27 +111,33 @@ namespace Chameleon.EditorTools
         {
             var state = RoundRules.Begin(0, 0, c);
             Check(!RoundRules.Lure(ref state, 5, c), "no early bait");
-            RoundRules.Step(ref state, c, 10, c.DepartureCount, false, true);
-            Check(state.Loading > 0 && RoundRules.Guarded(state, 10+c.MailboxGrace, c), "loading and mailbox");
-            RoundRules.Step(ref state, c, 20, c.DepartureCount-1, false, false);
-            Check(state.Loading == 0 && !RoundRules.Guarded(state, 20, c), "rescue cancels loading");
+            RoundRules.Step(ref state, c, 10, false, true);
+            Check(RoundRules.Guarded(state, 10+c.MailboxGrace, c), "mailbox");
+            RoundRules.Step(ref state, c, 20, false, false);
+            Check(!RoundRules.Guarded(state, 20, c), "leaving mailbox");
             state.Phase = RoundPhase.Finale;
             Check(RoundRules.Lure(ref state, 24, c) && !RoundRules.Lure(ref state, 25, c), "one bait");
-            RoundRules.Step(ref state, c, 26, 0, true, false);
-            RoundRules.Step(ref state, c, 28, 0, false, false);
+            RoundRules.Step(ref state, c, 26, true, false);
+            RoundRules.Step(ref state, c, 28, false, false);
             Check(state.HoldStart < 0 && state.Result == RoundResult.None, "exit resets arrest");
-            RoundRules.Step(ref state, c, 30, 0, true, false);
-            RoundRules.Step(ref state, c, 30+c.ArrestSeconds, 0, true, false);
+            RoundRules.Step(ref state, c, 30, true, false);
+            RoundRules.Step(ref state, c, 30+c.ArrestSeconds, true, false);
             Check(state.Result == RoundResult.Arrest && state.Phase == RoundPhase.Results, "arrest");
-            RoundRules.Step(ref state, c, 2*c.Duration, 0, false, false);
-            Check(state.Result == RoundResult.Arrest, "terminal outcome");
+            var captives = new System.Collections.Generic.HashSet<ulong>();
+            Check(!RoundRules.ScoreCapture(ref state, 90, c, captives, 0), "arrest terminal");
             state = RoundRules.Begin(0, 0, c);
-            RoundRules.Step(ref state, c, 40, c.DepartureCount, false, false);
-            RoundRules.Step(ref state, c, 40+c.LoadingSeconds, c.DepartureCount, false, false);
-            Check(state.Result == RoundResult.Loaded, "three prisoners leave");
-            state = RoundRules.Begin(0, 0, c);
-            RoundRules.Step(ref state, c, c.Duration, 0, false, false);
-            Check(state.Result == RoundResult.Departure, "round timeout");
+            RoundRules.Step(ref state, c, 9999, false, false);
+            Check(state.Result == RoundResult.None, "no timeout");
+            for (int i = 1; i <= 25; ++i)
+            {
+                Check(RoundRules.ScoreCapture(ref state, 10000+i, c, captives, 0) && state.HunterScore == 10*i, "capture");
+                Check(!RoundRules.ScoreCapture(ref state, 10000+i, c, captives, 0) && state.HunterScore == 10*i, "duplicate catch");
+                captives.Remove(0);
+                Check((state.Phase == RoundPhase.Results) == (i == 25), "hunter threshold");
+            }
+            Check(state.Result == RoundResult.HunterGoal && !RoundRules.ScoreCapture(ref state, 11000, c, captives, 0), "hunter terminal");
+            state = RoundRules.Begin(11001, 0, c);
+            Check(state.HunterScore == 0 && state.Total == 0 && state.Result == RoundResult.None, "new round");
         }
 
         private static void Flight(BossConfig c)

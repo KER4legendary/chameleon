@@ -9,14 +9,14 @@ namespace Chameleon.Minigames.SpaceWar
         public SpaceFrame Frame { get; private set; }
         public int Seat { get; private set; }
         public bool Visible { get; private set; }
-        public float Remaining { get; private set; }
+        public string Score { get; private set; }
 
-        public void Display(BossConfig config, SpaceFrame frame, int seat, float remaining, bool visible)
+        public void Display(BossConfig config, SpaceFrame frame, int seat, string score, bool visible)
         {
             Config = config;
             Frame = frame;
             Seat = seat;
-            Remaining = remaining;
+            Score = score;
             Visible = visible;
         }
 

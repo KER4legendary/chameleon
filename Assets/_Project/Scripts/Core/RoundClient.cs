@@ -2,6 +2,7 @@ using System.Collections;
 using System.Text;
 using Chameleon.Minigames.SpaceWar;
 using Chameleon.Players;
+using Chameleon.Evidence;
 using Chameleon.Camouflage;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -23,7 +24,7 @@ namespace Chameleon.Core
         private string _pin, _message;
         private bool _typing, _loading, _wantFlight, _presenting, _readClue;
         private double _noticeUntil, _nextInput, _nextScores;
-        private int _lastInput = -1;
+        private int _lastInput = -1, _shot;
         private double _nextPreview;
         private readonly RaycastHit[] _aimHits = new RaycastHit[24];
         private static readonly Key[] Digits = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
@@ -53,6 +54,7 @@ namespace Chameleon.Core
             _feed.Clear();
             _typing = _readClue = false;
             _message = _pin = null;
+            _shot = 0;
             _lastInput = -1;
             _noticeUntil = _nextInput = _nextScores = _nextPreview = 0;
             _view.Potential = _view.PhotoValue = 0;
@@ -114,6 +116,9 @@ namespace Chameleon.Core
                     _message = $"В кадре охотник   +{amount}";
                     _view.PhotoValue = amount;
                     break;
+                case Response.Listening: _message = "Диктофон установлен рядом с тобой"; break;
+                case Response.Recorded: _message = "«Вези добычу в лагерь!»   ·   Запись готова"; break;
+                case Response.Packed: _message = amount > 0 ? $"Запись получена   +{amount}" : "Диктофон убран"; break;
                 case Response.Miss: _message = "Охотник далеко или вне кадра"; break;
                 case Response.Submitted: _message = $"В дело добавлено   +{amount}"; break;
                 case Response.Open: _message = $"Сейф открыт   ·   улик +{amount}"; break;
@@ -151,10 +156,12 @@ namespace Chameleon.Core
             _view.Show = !ChameleonInput.Suspended && !ship;
             _view.ShowScore = _match.Ended || (active && kb.tabKey.isPressed && !caged);
             _view.Goal = _config.Goal;
+            _view.HunterGoal = _config.HunterGoal;
             _view.Rematch = _match.Ended && _match.IsServer && _match.Multiplayer;
             if (_view.ShowScore && state.Total >= _view.Goal) _view.Winner = _match.NameOf(state.WinnerId);
             _view.Players = actors.Players.Count;
-            _view.Seconds = Remaining(state.Loading > 0 ? System.Math.Min(state.Deadline, state.Loading) : state.Deadline);
+            _view.Recorder = null;
+            _view.Mic = default;
             _view.Suspicious = _match.Suspicious;
             _view.Arrest = state.HoldStart < 0 ? 0 : Mathf.Clamp01((float)(_match.Now - state.HoldStart) / _config.ArrestSeconds);
             _view.MailWarning = state.MailboxSince < 0 ? -1 : Remaining(state.MailboxSince + _config.MailboxGrace);
@@ -172,7 +179,7 @@ namespace Chameleon.Core
             _view.Ready = Remaining(_view.Local.CameraReady);
             _view.Photo = _lastPhoto;
             _view.HasPhoto = _lastPhoto && (_view.ShowScore || _match.Now < _noticeUntil) && actor && actor.IsFree;
-            _flight.Display(_config.Boss, _match.Flight, slot, _view.Seconds, ship);
+            _flight.Display(_config.Boss, _match.Flight, slot, $"Дело {state.Total}/{_config.Goal}    Охота {state.HunterScore}/{_config.HunterGoal}", ship);
             if (caged && actor)
             {
                 ControlShip(actor, slot, ship);
@@ -243,6 +250,25 @@ namespace Chameleon.Core
                 return;
             }
             AimFeedback(actor, kb);
+            if (_view.Round.Phase == RoundPhase.CaseBuilding)
+            {
+                var file = _view.Local;
+                if (file.Recorder == RecorderState.Packed)
+                {
+                    float wait = Remaining(file.MicReady);
+                    _view.Recorder = wait > 0 ? $"Диктофон   {wait:0} с" : "T   Поставить диктофон";
+                }
+                else
+                {
+                    _view.Mic = _camera.WorldToViewportPoint(file.MicPosition);
+                    float d = Vector3.Distance(actor.Center, file.MicPosition);
+                    string status = file.Recorder == RecorderState.Ready ? "Забрать" :
+                        file.MicStart < 0 ? $"Ждём охотника ≤ {_config.MicRange} м" :
+                        $"Запись   {Remaining(file.MicStart + _config.MicSeconds):0.0} с";
+                    _view.Recorder = $"{status}  ·  {d:0} м" + (d <= _config.Reach ? "   T" : "");
+                }
+                if (kb.tKey.wasPressedThisFrame) actor.Send(RoundCommand.Recorder);
+            }
             if (_match.Reach(actor, _match.Safe, _config.ReadDistance))
                 _view.Note = _config.Questions[_view.Round.Pair];
             else if (_match.Reach(actor, _match.Clue, _config.ReadDistance))
@@ -335,7 +361,7 @@ namespace Chameleon.Core
             _view.Potential = _match.Preview(actor, aim, out _);
             if (!shoot) return;
             _view.PhotoValue = 0;
-            actor.Send(RoundCommand.Photograph, 0, aim);
+            actor.Send(RoundCommand.Photograph, ++_shot, aim);
             if (!Application.isBatchMode) StartCoroutine(Develop());
         }
 
@@ -365,13 +391,13 @@ namespace Chameleon.Core
             if (s.Phase == RoundPhase.Finale)
             {
                 _view.Objective = _view.Hunter ? "Не задерживайся в круге наряда" :
-                    _match.Suspicious ? "Задержите охотника в круге" : "Выставьте приманку в круге";
+                    _match.Suspicious ? "Удержите охотника в круге 5 с" : "Выставьте приманку в круге";
                 target = _match.Zone;
             }
             else if (_view.Hunter)
             {
                 _view.Objective = _match.Guarded ? "У ящика сачок заблокирован" : _view.MailWarning >= 0
-                    ? $"Отойди от ящика   ·   {_view.MailWarning:0} с" : "Защищай сейф и лови хамелеонов";
+                    ? $"Отойди от ящика   ·   {_view.MailWarning:0} с" : "Лови хамелеонов   ·   +10 за поимку";
                 if (_view.MailWarning < 0) target = _match.Safe;
             }
             else if (!player.IsFree) _view.Objective = "Жди помощи команды";
