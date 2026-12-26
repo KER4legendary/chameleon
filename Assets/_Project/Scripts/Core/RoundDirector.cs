@@ -18,7 +18,8 @@ namespace Chameleon.Core
     {
         [SerializeField] private RoundConfig _config;
         [SerializeField] private CaptureEvents _events;
-        [SerializeField] private Transform _safe, _mail, _fridge, _van, _zone, _lure;
+        [SerializeField] private Transform _safe, _clue, _mail, _fridge, _van, _zone, _lure;
+        [SerializeField] private Transform[] _evidenceSpots;
         [SerializeField] private Transform[] _food;
         private readonly NetworkVariable<RoundState> _state = new NetworkVariable<RoundState>();
         private readonly NetworkVariable<FlightState> _flight = new NetworkVariable<FlightState>();
@@ -27,7 +28,7 @@ namespace Chameleon.Core
         private readonly double[] _inputAt = new double[SpaceFrame.Slots];
         private bool _fighting, _won, _resultsVisible;
         private double _nextFrame, _nextKnock;
-        private static int _previousPair = -1;
+        private static int _previousPair = -1, _previousSafeSpot = -1, _previousClueSpot = -1;
         private Vector3 _parked;
         private readonly Transform[] _passengers = new Transform[SpaceFrame.Slots];
         private Chameleon.Cage.Cage _cell;
@@ -48,6 +49,7 @@ namespace Chameleon.Core
         internal CaptureEvents Actors => _events;
         internal Transform Mail => _mail;
         internal Transform Safe => _safe;
+        internal Transform Clue => _clue;
         internal Transform Fridge => _fridge;
         internal Transform Zone => _zone;
         internal Transform[] Food => _food;
@@ -75,6 +77,7 @@ namespace Chameleon.Core
             }
             _zone.localScale = new Vector3(_config.ZoneRadius / 8f, 1, _config.ZoneRadius / 8f);
             foreach (var snack in _food) snack.gameObject.SetActive(false);
+            PlaceEvidence(default, default);
             RenderObjects(default, 0);
         }
 
@@ -90,11 +93,15 @@ namespace Chameleon.Core
                 _events.OnCaught += OnCatch;
                 NetworkManager.OnClientDisconnectCallback += OnLeft;
             }
+            _state.OnValueChanged += PlaceEvidence;
+            PlaceEvidence(default, State);
             RenderObjects(State, Now);
         }
 
         public override void OnNetworkDespawn()
         {
+            _state.OnValueChanged -= PlaceEvidence;
+            PlaceEvidence(State, default);
             _events.OnCaught -= OnCatch;
             if (NetworkManager) NetworkManager.OnClientDisconnectCallback -= OnLeft;
             if (_events.Round == this) _events.Round = null;
@@ -115,6 +122,22 @@ namespace Chameleon.Core
             _state.Value = default;
             _nextKnock = 0;
             _events.Close();
+        }
+
+        private void PlaceEvidence(RoundState before, RoundState after)
+        {
+            bool active = after.Phase != RoundPhase.Lobby;
+            if (active)
+            {
+                if (before.Phase != RoundPhase.Lobby && before.SafeSpot == after.SafeSpot &&
+                    before.ClueSpot == after.ClueSpot) return;
+                var safe = _evidenceSpots[after.SafeSpot];
+                var clue = _evidenceSpots[after.ClueSpot];
+                _safe.SetPositionAndRotation(safe.position, safe.rotation);
+                _clue.SetPositionAndRotation(clue.position, clue.rotation);
+            }
+            _safe.gameObject.SetActive(active);
+            _clue.gameObject.SetActive(active);
         }
 
         private void RenderObjects(RoundState s, double now)
@@ -186,11 +209,10 @@ namespace Chameleon.Core
             if (state.Phase == RoundPhase.Lobby)
             {
                 if (_events.Players.Count == 0) return;
-                int count = _config.Codes.Length;
-                int pair = UnityEngine.Random.Range(0, count);
-                if (pair == _previousPair && count > 1) pair = (pair + UnityEngine.Random.Range(1, count)) % count;
-                _previousPair = pair;
-                state = RoundRules.Begin(Now, pair, _config);
+                _previousPair = RoundRules.PickIndex(_config.Codes.Length, _previousPair);
+                _previousSafeSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousSafeSpot);
+                _previousClueSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousClueSpot, _previousSafeSpot);
+                state = RoundRules.Begin(Now, _previousPair, _config, _previousSafeSpot, _previousClueSpot);
             }
             foreach (var actor in _events.Players.Values)
                 if (actor && actor.IsSpawned) Register(actor.OwnerClientId);

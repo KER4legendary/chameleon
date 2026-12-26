@@ -14,10 +14,11 @@ namespace Chameleon.Core
         public RoundPhase Phase;
         public RoundResult Result;
         public byte JournalTaken;
-        public int Pair, Safe, Total;
+        public int Pair, SafeSpot, ClueSpot, Safe, Total;
         public ulong WinnerId;
         public double Start, Deadline, Loading, KeyReady, BaitUntil, HoldStart, Finish, MailboxSince;
         public bool Equals(RoundState s) => Phase == s.Phase && Result == s.Result && Pair == s.Pair &&
+            SafeSpot == s.SafeSpot && ClueSpot == s.ClueSpot &&
             Safe == s.Safe && Total == s.Total && JournalTaken == s.JournalTaken && WinnerId == s.WinnerId &&
             Start == s.Start && Deadline == s.Deadline && Loading == s.Loading && KeyReady == s.KeyReady &&
             BaitUntil == s.BaitUntil && HoldStart == s.HoldStart && Finish == s.Finish && MailboxSince == s.MailboxSince;
@@ -25,10 +26,24 @@ namespace Chameleon.Core
 
     public static class RoundRules
     {
-        public static RoundState Begin(double now, int pair, RoundConfig cfg) => new RoundState
+        // Uniform choice among eligible indices, without retries or a temporary list.
+        public static int PickIndex(int count, int previous, int occupied = -1)
+        {
+            int selected = -1, available = 0;
+            for (int i = 0; i < count; ++i)
+            {
+                if (i == previous || i == occupied) continue;
+                ++available;
+                if (UnityEngine.Random.Range(0, available) == 0) selected = i;
+            }
+            if (selected < 0) throw new InvalidOperationException("No available round choice.");
+            return selected;
+        }
+
+        public static RoundState Begin(double now, int pair, RoundConfig cfg, int safeSpot = 0, int clueSpot = 1) => new RoundState
         {
             Phase = RoundPhase.Scouting, Start = now, Deadline = now + cfg.Duration,
-            Pair = pair, HoldStart = -1, MailboxSince = -1
+            Pair = pair, SafeSpot = safeSpot, ClueSpot = clueSpot, HoldStart = -1, MailboxSince = -1
         };
 
         public static bool Lure(ref RoundState state, double now, RoundConfig cfg)

@@ -21,7 +21,7 @@ namespace Chameleon.Core
         private readonly RoundView _view = new RoundView();
         private Texture2D _lastPhoto;
         private string _pin, _message;
-        private bool _typing, _loading, _wantFlight, _presenting;
+        private bool _typing, _loading, _wantFlight, _presenting, _readClue;
         private double _noticeUntil, _nextInput, _nextScores;
         private int _lastInput = -1;
         private double _nextPreview;
@@ -51,7 +51,7 @@ namespace Chameleon.Core
         {
             _presenting = false;
             _feed.Clear();
-            _typing = false;
+            _typing = _readClue = false;
             _message = _pin = null;
             _lastInput = -1;
             _noticeUntil = _nextInput = _nextScores = _nextPreview = 0;
@@ -245,8 +245,11 @@ namespace Chameleon.Core
             AimFeedback(actor, kb);
             if (_match.Reach(actor, _match.Safe, _config.ReadDistance))
                 _view.Note = _config.Questions[_view.Round.Pair];
-            else if (_match.Reach(actor, _match.Fridge, _config.ReadDistance))
+            else if (_match.Reach(actor, _match.Clue, _config.ReadDistance))
+            {
                 _view.Note = string.Join("\n", _config.Answers);
+                if (!_view.ShowScore) _readClue = true;
+            }
             if (nearSafe)
             {
                 float lockout = Remaining(_view.Local.SafeReady);
@@ -369,25 +372,36 @@ namespace Chameleon.Core
             {
                 _view.Objective = _match.Guarded ? "У ящика сачок заблокирован" : _view.MailWarning >= 0
                     ? $"Отойди от ящика   ·   {_view.MailWarning:0} с" : "Защищай сейф и лови хамелеонов";
+                if (_view.MailWarning < 0) target = _match.Safe;
             }
             else if (!player.IsFree) _view.Objective = "Жди помощи команды";
             else if (_view.Local.Pocket > 0) { target = _match.Mail; _view.Objective = "Доставь улики в ящик"; }
             else if (_match.Actors.Cell && _match.Actors.Cell.Count > 0 && (_view.Local.Food != 0 || _view.Local.Key != 0))
             { target = transform; _view.Objective = "Помоги пленникам"; }
+            else if (s.JournalTaken != 0 && s.Safe == 0)
+            {
+                if (_match.Actors.Cell && _match.Actors.Cell.Count > 0) target = _match.Fridge;
+                _view.Objective = target ? "Найди еду для пленников" : "Сними охотника";
+            }
+            else if (!_readClue)
+            {
+                _view.Objective = "Сними охотника или найди подсказки";
+                target = _match.Clue;
+            }
             else
             {
-                _view.Objective = s.Safe > 0 ? "Верни улики из сейфа" : "Сними охотника или найди код";
-                target = s.Safe > 0 ? _match.Safe : _match.Fridge;
+                _view.Objective = s.Safe > 0 ? "Верни улики из сейфа" : "Подбери код по записке";
+                target = _match.Safe;
             }
-            if (target && player)
-            {
-                _view.Distance = Vector3.Distance(target.position, player.transform.position);
-                _view.Marker = _camera.WorldToViewportPoint(target.position + Vector3.up);
-                string marker = target == _match.Mail ? "Ящик" : target == _match.Safe ? "Сейф" :
-                    target == _match.Fridge ? "Холодильник" : target == transform ? "Клетка" : "Наряд";
-                if (_view.Distance > _config.ReadDistance)
-                    _view.Objective += $"    ·    {marker}  {_view.Distance:0} м";
-            }
+            if (!target || (!player && !_match.Actors.Hunter)) return;
+            var origin = player ? player.transform : _match.Actors.Hunter.transform;
+            _view.Distance = Vector3.Distance(target.position, origin.position);
+            _view.Marker = _camera.WorldToViewportPoint(target.position + Vector3.up);
+            string marker = target == _match.Mail ? "Ящик" : target == _match.Safe ? "Сейф" :
+                target == _match.Clue ? "Записка" : target == _match.Fridge ? "Холодильник" :
+                target == transform ? "Клетка" : "Наряд";
+            if (_view.Distance > _config.ReadDistance)
+                _view.Objective += $"    ·    {marker}  {_view.Distance:0} м";
         }
     }
 }

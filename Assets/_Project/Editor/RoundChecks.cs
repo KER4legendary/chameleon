@@ -24,6 +24,7 @@ namespace Chameleon.EditorTools
             var boss = ScriptableObject.CreateInstance<BossConfig>();
             try
             {
+                Placement(config);
                 Evidence(config);
                 Finish(config);
                 Flight(boss);
@@ -34,6 +35,35 @@ namespace Chameleon.EditorTools
                 UnityEngine.Object.DestroyImmediate(config);
                 UnityEngine.Object.DestroyImmediate(boss);
             }
+        }
+
+        private static void Placement(RoundConfig c)
+        {
+            var saved = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(17);
+                int safe = -1, clue = -1;
+                for (int i = 0; i < 32; ++i)
+                {
+                    int nextSafe = RoundRules.PickIndex(3, safe);
+                    int nextClue = RoundRules.PickIndex(3, clue, nextSafe);
+                    Check(nextSafe >= 0 && nextSafe < 3 && nextSafe != safe &&
+                        nextClue >= 0 && nextClue < 3 && nextClue != clue && nextSafe != nextClue,
+                        "separate spots without repeats");
+                    safe = nextSafe;
+                    clue = nextClue;
+                }
+                var state = RoundRules.Begin(0, 1, c, safe, clue);
+                Check(state.SafeSpot == safe && state.ClueSpot == clue, "round positions");
+                var changed = state;
+                changed.SafeSpot = clue;
+                Check(!state.Equals(changed), "safe spot replication");
+                changed = state;
+                changed.ClueSpot = safe;
+                Check(!state.Equals(changed), "clue spot replication");
+            }
+            finally { UnityEngine.Random.state = saved; }
         }
 
         private static void Evidence(RoundConfig c)

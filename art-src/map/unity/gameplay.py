@@ -1,28 +1,26 @@
 """Week 2 interaction markers, crossing limits and authored cage hierarchy."""
-from math import atan2, degrees, hypot, ceil
+from math import atan2, degrees, hypot
 import re
 import unity_scene as scene
-from land import height, gully, creek, road
+from land import height, gully, creek, road, crossing_sections, RAVINE_RAILS
 
 
 def config(name):
     return scene.ref(scene.P / 'Configs' / (name + '.asset'), 11400000)
 
 
-def barriers(label, curve, spans):
-    for index, (start, end) in enumerate(spans):
-        count = ceil((end - start) / 1.5)
-        for step in range(count):
-            x, z = curve(start + step * (end - start) / count)
-            u, v = curve(start + (step + 1) * (end - start) / count)
+def barriers(label, sections):
+    for index, points in enumerate(sections):
+        for step, ((x, z), (u, v)) in enumerate(zip(points, points[1:])):
             length = hypot(u - x, v - z)
             scene.node('Crossings', f'{label}_{index+1}_{step+1:02}', ((x + u)/2, (z + v)/2, 0),
                        angle=degrees(atan2(v - z, u - x)), collider=[((0, 0, 0), (length + .08, .24, 9))])
 
 
 def routes():
-    barriers('Ravine', lambda z: (gully(z), z), [(-5, 5.65), (8.35, 29.65), (32.35, 45)])
-    barriers('Stream', lambda x: (x, creek(x)), [(-23, -20.1), (-17.9, -12.56), (-11.44, 9.9), (12.1, 26)])
+    barriers('Ravine', RAVINE_RAILS)
+    barriers('Stream', crossing_sections(lambda x: (x, creek(x)),
+             [(-23, -20.1), (-17.9, -12.56), (-11.44, 9.9), (12.1, 26)]))
     water = next(row[-2] for row in scene.nodes if row[1] == 'KingfisherBrook')
     water.append(scene.script('Players/WaterZone', '  _pond: '+scene.vec((-30,-20,-.32))+
                               '\n  _radius: 8.6\n  _halfWidth: 1.8\n  _line:\n'+

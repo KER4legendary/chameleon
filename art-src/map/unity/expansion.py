@@ -7,6 +7,17 @@ from village import box_collider, FRONT, BEAM, IRON, GOLD
 import unity_scene as u
 
 
+# Clear, level spots shared by the safe and the clue board. Both face local -Z in Unity.
+EVIDENCE_SPOTS = [
+    ('Cabin', 4.85, 25.2, 70),
+    ('West tent', -19, 12, 24),
+    ('Old oak', -35.5, 5, 58),
+    ('Green tent', 9.7, 4.5, 80),
+    ('Ridge', 22, 15, -45),
+    ('South tent', 13.8, -24, 35),
+]
+
+
 def note(m,x,y,h):
     m.box((x,y,h),(.41,.026,.29),'ffedbf',.012)
     for i in range(3):
@@ -53,7 +64,6 @@ def add_world():
         f.box((-.416,-.658,z+.07),(.086,.112,.29),'f8d098')
     for s in (-1,1):
         f.box((s*.39,0,.015),(.14,.81,.19),IRON)
-    note(f,.11,-.646,1.05)
     f.box((0,-.642,1.83),(.25,.041,.065),IRON)
     place('Evidence','Fridge',-3.98,23.76,f,angle=-12,collider=box_collider(1.2,1.24,2.1))
     for i,(x,z,yaw,base,trim) in enumerate([(-19,16,24,'a44232','edaf63'),(6,6,-29,'387a6d','edd69b'),
@@ -90,6 +100,20 @@ def add_world():
         place('Snacks',name,0,0,m,z=-16,shadows=False)
 
 
+def evidence():
+    for label,x,z,yaw in EVIDENCE_SPOTS:
+        place('Evidence spots','Spot '+label,x,z,angle=yaw)
+    board=Mesh()
+    board.box((0,0,.68),(.18,.18,1.56),BEAM,.025)
+    board.box((0,-.1,1.08),(1.04,.14,.77),'ad6635',.045)
+    board.box((0,-.1,1.49),(1.16,.27,.12),BEAM,.03)
+    paper=Mesh()
+    note(paper,0,0,0)
+    board.put(paper,(0,-.2,1.08),scale=2.1)
+    _,x,z,yaw=EVIDENCE_SPOTS[1]
+    place('Evidence','Clue board',x,z,board,angle=yaw,collider=box_collider(1.05,.45,1.54),bake_shadow=False)
+
+
 def config(key):
     return u.ref(u.P/'Configs'/(key+'.asset'),11400000)
 
@@ -100,10 +124,13 @@ def tr(name):
 
 def scripts():
     import insects
+    spots=''.join('  - '+tr('Spot '+label)+'\n' for label,*_ in EVIDENCE_SPOTS)
     fields=f"""  _events: {config('CaptureEvents')}
   _config: {config('Round')}
   _safe: {tr('Safe')}
-  _mail: {tr('Police mailbox')}
+  _clue: {tr('Clue board')}
+  _evidenceSpots:
+{spots}  _mail: {tr('Police mailbox')}
   _fridge: {tr('Fridge')}
   _van: {tr('Overgrown van')}
   _zone: {tr('Police ring')}

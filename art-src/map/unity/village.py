@@ -50,9 +50,10 @@ def cabin():
     for i in range(3):
         a=tau*i/3
         m.beam((0,-.73,.61),(.23*cos(a),-.73,.61+.23*sin(a)),.04,'c5b7a4')
-    from expansion import dial
+    from expansion import dial, EVIDENCE_SPOTS
     dial(m)
-    place('Camp','Safe',3.5,24,m,angle=11,collider=box_collider(1.16,1.15,1.25),r=.85)
+    _,x,z,yaw=EVIDENCE_SPOTS[0]
+    place('Camp','Safe',x,z,m,angle=yaw,collider=box_collider(1.16,1.15,1.25),bake_shadow=False)
 
 
 def camp():

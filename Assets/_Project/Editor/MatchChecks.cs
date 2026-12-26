@@ -47,8 +47,18 @@ namespace Chameleon.EditorTools
                 config.Codes.Distinct().Count() != 3 || config.Codes.Any(s => s.Length != 4 || !s.All(char.IsDigit)) ||
                 config.ArrestSeconds >= config.BaitSeconds || config.Boss.InputTimeout <= config.Boss.InputInterval)
                 throw new InvalidOperationException("Check boss, clue pairs, arrest or pilot timing.");
-            foreach (string key in new[] { "_safe", "_fridge", "_van", "_mail", "_zone", "_lure" })
+            foreach (string key in new[] { "_safe", "_clue", "_fridge", "_van", "_mail", "_zone", "_lure" })
                 Link<Transform>(root, key);
+            var spots = Field(root, "_evidenceSpots");
+            if (spots.arraySize < 3)
+                throw new InvalidOperationException("Need at least three spots to move both items each round.");
+            var markers = Enumerable.Range(0, spots.arraySize)
+                .Select(i => spots.GetArrayElementAtIndex(i).objectReferenceValue as Transform).ToArray();
+            if (markers.Any(t => !t)) throw new InvalidOperationException("Missing evidence spot.");
+            for (int i = 0; i < markers.Length; ++i)
+            for (int j = 0; j < i; ++j)
+                if (Vector3.Distance(markers[i].position, markers[j].position) <= 2 * config.ReadDistance)
+                    throw new InvalidOperationException($"Overlapping reading areas at {markers[i].name} and {markers[j].name}.");
             Links(cell, "_extraSeats", 4);
             Links(cell, "_exits", 8);
             Links(root, "_food", 3);

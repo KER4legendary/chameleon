@@ -181,6 +181,19 @@ namespace Chameleon.EditorTools
                 foreach (Transform spawn in roots.Single(t => t.name == "Spawns"))
                     CheckPath(Sample(spawn.position), camp, spawn.name);
                 CheckPath(Sample(new Vector3(7, 0, 20.25f)), camp, "Cage");
+                foreach (Transform spot in roots.Single(t => t.name == "Evidence spots"))
+                    CheckPath(Sample(spot.position - spot.forward * 1.5f, .5f), camp, spot.name);
+                // Sample both sides close to the rail. A path across the passes alone can miss trapped players.
+                var physics = scene.GetPhysicsScene();
+                foreach (var rail in roots.Where(t => t.name.StartsWith("Ravine_")))
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var probe = rail.position + rail.forward * side + Vector3.up * bounds.extents.y;
+                    if (!physics.Raycast(probe, Vector3.down, out var hit, bounds.size.y,
+                            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        throw new InvalidOperationException("Missing bank at " + rail.name);
+                    CheckPath(Sample(hit.point, .5f), camp, rail.name);
+                }
                 foreach (Transform marker in roots.Single(t => t.name == "Passages"))
                 {
                     Vector3 delta = marker.forward * 3f;
@@ -193,7 +206,7 @@ namespace Chameleon.EditorTools
                 for (int i = 1; i < trail.Length; ++i)
                     trailLength += CheckPath(Sample(trail[i-1].position), Sample(trail[i].position), trail[i].name);
                 Debug.Log($"[Camp] Mailbox trail length {trailLength:0.0} m.");
-                Debug.Log("[Camp] Temporary NavMesh connected six starts, cage, bridge, two fords and two ravine passes.");
+                Debug.Log("[Camp] NavMesh connected the starts, cage, evidence spots, bridge, fords, ravine banks and passes.");
             }
             finally
             {
@@ -202,9 +215,9 @@ namespace Chameleon.EditorTools
             }
         }
 
-        private static Vector3 Sample(Vector3 p)
+        private static Vector3 Sample(Vector3 p, float radius = 1.25f)
         {
-            if (NavMesh.SamplePosition(p, out var hit, 1.25f, NavMesh.AllAreas)) return hit.position;
+            if (NavMesh.SamplePosition(p, out var hit, radius, NavMesh.AllAreas)) return hit.position;
             throw new InvalidOperationException("No walkable ground near " + p);
         }
 

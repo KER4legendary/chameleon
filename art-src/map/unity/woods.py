@@ -1,6 +1,6 @@
 """Foliage silhouettes, the forest edge and small ground details."""
 from geometry import Mesh, turn, pick, rand, rng, tint, cos, sin, tau, pi, hypot, V
-from land import place, free, height, road_dist, road, bank, creek, ravine, gully
+from land import place, free, height, road_dist, road, bank, creek, ravine, gully, RAVINE_RAILS
 from unity_scene import asset
 
 BARK='77462c'
@@ -126,13 +126,22 @@ def banks():
         y=rand(-4.9,45)
         x=gully(y)+pick([-1,1])*rand(.42,2.25)
         if ravine(x,y)[1]<.81 or not free(x,y,.76):continue
-        r=rand(.41,1.31)
-        stone(g,(x,y,height(x,y)+.13),r)
+        r=rand(.18,.48)
+        stone(g,(x,y,height(x,y)-.12),r)
     for i in range(100):
         y=rand(-5,45)
         x=gully(y)+pick([-1,1])*rand(1.61,2.34)
         if ravine(x,y)[1]>.8 and free(x,y,.6):
-            stone(g,(x,y,height(x,y)-.12),rand(.29,.83))
+            stone(g,(x,y,height(x,y)-.08),rand(.15,.36))
+    for rail in RAVINE_RAILS:
+        for x,y in rail:
+            h=height(x,y)
+            g.box((x,y,h+.51),(.24,.24,1.32),BARK,.035)
+            if (x,y) in (rail[0],rail[-1]):
+                g.box((x,y,h+1.12),(.28,.28,.14),'ffc45e',.025)
+        for (x,y),(u,v) in zip(rail,rail[1:]):
+            for h in (.38,.91):
+                g.bar((x,y,height(x,y)+h),(u,v,height(u,v)+h),.15,'ac6b3b')
     place('Ridge','ExposedRock',0,0,g,z=0)
     reeds=Mesh()
     lilies=Mesh()
