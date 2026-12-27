@@ -38,6 +38,14 @@ namespace Chameleon.UI
             _camp = null;
         }
 
-        private void OnGUI() => _art.DrawIntro(Time.unscaledTime - _began, 1f);
+        private void OnGUI()
+        {
+            float elapsed = Time.unscaledTime - _began;
+            _art.DrawIntro(elapsed, 1f);
+            float width = Mathf.Min(Screen.width * .28f, Screen.height * .42f);
+            float progress = Mathf.Min(elapsed / _art.IntroSeconds, _camp == null ? 1 : _camp.progress/.9f);
+            BreathStyle.Meter(new Rect((Screen.width-width)*.5f, Screen.height*.735f, width,
+                Mathf.Max(5, Screen.height*.007f)), progress, BreathStyle.Sun);
+        }
     }
 }

@@ -10,9 +10,7 @@ namespace Chameleon.UI
         private CaptureStatus _status;
         private bool _visible;
         private GUIStyle _message, _small;
-        private static readonly Color Ink = new Color(.048f, .117f, .106f, .93f);
-        private static readonly Color Leaf = new Color(.76f, .93f, .37f);
-        private static readonly Color Amber = new Color(1f, .69f, .29f);
+        private static readonly Color Leaf = BreathStyle.Lime, Amber = BreathStyle.Sun;
 
         private void OnEnable()
         {
@@ -56,26 +54,18 @@ namespace Chameleon.UI
             return $"Удерживай    ·    {net}    /    {inspect}";
         }
 
-        private static void Fill(Rect area, Color color)
-        {
-            Color old = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = old;
-        }
-
         private void OnGUI()
         {
-            if (!_visible || Event.current.type != EventType.Repaint) return;
+            if (!_visible || Players.ChameleonInput.Suspended || Event.current.type != EventType.Repaint) return;
             if (_message == null)
             {
                 _message = new GUIStyle(GUI.skin.label)
-                    { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                    { richText = false, fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                 _small = new GUIStyle(_message) { fontSize = 13 };
                 _small.normal.textColor = Amber;
             }
             var matrix = GUI.matrix;
-            float scale = Mathf.Min(Screen.width / 1120f, Screen.height / 650f, 1.45f);
+            float scale = BreathStyle.HudScale(Screen.width,Screen.height,MenuPreferences.HudSize);
             if (scale <= 0) return;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float x = Screen.width / scale * .5f;
@@ -83,19 +73,19 @@ namespace Chameleon.UI
             if (_status.Occupant != LobbyState.Nobody)
             {
                 var cell = new Rect(x - 138, 16, 276, 32);
-                Fill(cell, Ink);
+                BreathStyle.Panel(cell, BreathStyle.Pine, 11);
                 GUI.Label(cell, _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из {Chameleon.Cage.Prisoners.Capacity}" : $"В клетке   ·   {_status.OccupantName}", _small);
             }
             string text = Hint();
             if (text != null)
             {
                 var box = new Rect(x - 250, y, 500, 48);
-                Fill(box, Ink);
+                BreathStyle.Panel(box, _status.Action == CaptureAction.None ? BreathStyle.Pine : Amber, 14);
                 Color color = _status.State != PlayerCaptureState.Free || _status.Action == CaptureAction.Reveal ? Amber : Leaf;
                 _message.normal.textColor = color;
-                GUI.Label(box, text, _message);
+                GUI.Label(box, BreathStyle.Fit(_message,text,472), _message);
                 if (_status.Duration > 0)
-                    Fill(new Rect(box.x, box.yMax - 4, box.width * Mathf.Clamp01(1 - _status.Remaining / _status.Duration), 4), color);
+                    BreathStyle.Meter(new Rect(box.x+14,box.yMax-10,box.width-28,6),1-_status.Remaining/_status.Duration,color);
             }
             GUI.matrix = matrix;
         }

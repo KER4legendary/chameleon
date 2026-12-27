@@ -10,7 +10,7 @@ namespace Chameleon.Camouflage
     {
         public Vector3 Position, Direction;
         [Min(.01f)] public float Radius, Spacing, Extension;
-        [Range(10, 180)] public float Turn;
+        [UnityEngine.Range(10, 180)] public float Turn;
         [Min(.1f)] public float HeightLimit;
         public PeekStyle Style;
     }

@@ -392,7 +392,7 @@ namespace Chameleon.Core
                 {
                     var item = CamouflageAim.Pick(_camera, actor.transform, actor.Center, mask.Config, true);
                     _view.Mask = _view.MaskSeconds <= 0 ? (item ? item.DisplayName + " · Нужна муха" : "Найди муху и подойди к ней") :
-                        item ? "ЛКМ · Занять укрытие · " + item.DisplayName : "ЛКМ · Наведи прицел на укрытие";
+                        item ? "ЛКМ · Спрятаться · " + item.DisplayName : "ЛКМ · Наведи прицел на укрытие";
                 }
                 if (!_view.Disguised && _view.MaskSeconds < _view.MaskLimit && _match.Flies &&
                     _match.Flies.Nearest(actor.Center, out var fly))

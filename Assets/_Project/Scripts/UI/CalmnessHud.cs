@@ -1,4 +1,5 @@
 using Chameleon.Camouflage;
+using Chameleon.Core;
 using UnityEngine;
 
 namespace Chameleon.UI
@@ -23,30 +24,29 @@ namespace Chameleon.UI
         private void OnGUI()
         {
             if (!ShouldDraw || Event.current.type != EventType.Repaint) return;
-            float width = Mathf.Min(Width, Screen.width - 2f * Margin);
+            if (Players.ChameleonInput.Suspended) return;
+            float scale = BreathStyle.HudScale(Screen.width,Screen.height,MenuPreferences.HudSize);
+            if (scale <= 0) return;
+            float width = Mathf.Min(Width, Screen.width/scale - 2f * Margin);
             if (width <= 2f * Inset) return;
-            var panel = new Rect(Screen.width - Margin - width, Margin, width, Height);
+            var matrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale,scale,1));
+            var panel = new Rect(Screen.width/scale - Margin - width, Margin, width, Height);
             var track = new Rect(panel.x + Inset, panel.yMax - Inset - TrackHeight, width - Inset * 2f, TrackHeight);
             float value = _meter.Calmness;
             Color previous = GUI.color;
             try
             {
-                Draw(panel, new Color(.055f, .075f, .08f, .94f));
-                Draw(track, new Color(.19f, .23f, .22f));
-                var fill = track; fill.width *= Mathf.Clamp01(value);
-                if (fill.width > 0f) Draw(fill, FillColor(value, _meter.Config));
+                BreathStyle.Panel(panel, value < .25f ? BreathStyle.Orange : BreathStyle.Pine, 14);
+                BreathStyle.Meter(track,value,FillColor(value,_meter.Config));
                 GUI.color = Color.white;
                 _style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontSize = 15, fontStyle = FontStyle.Bold };
                 int percent = Percent;
                 if (percent != _percent) { _percent = percent; _label = $"Спокойствие: {percent}%"; }
                 GUI.Label(new Rect(track.x, panel.y + 2f, track.width, 27f), _label, _style);
             }
-            finally { GUI.color = previous; }
+            finally { GUI.color = previous; GUI.matrix = matrix; }
         }
-        private static void Draw(Rect rect, Color color)
-        {
-            GUI.color = color;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-        }
+
     }
 }

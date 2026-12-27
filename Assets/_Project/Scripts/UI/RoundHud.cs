@@ -8,11 +8,8 @@ namespace Chameleon.UI
         [SerializeField] private RoundFeed _feed;
         private RoundView _view;
         private GUIStyle _style;
-        private static readonly Color Ink = new Color(.035f, .103f, .095f, .95f);
-        private static readonly Color Mist = new Color(.74f, .84f, .8f);
-        private static readonly Color Leaf = new Color(.76f, .93f, .37f);
-        private static readonly Color Honey = new Color(1f, .72f, .25f);
-        private static readonly Color Paper = new Color(1, .95f, .8f);
+        private static readonly Color Ink = BreathStyle.Ink, Mist = BreathStyle.Mist, Leaf = BreathStyle.Lime,
+            Honey = BreathStyle.Sun, Paper = BreathStyle.Cream;
 
         private void OnEnable() { _feed.Updated += Show; _feed.Closed += Clear; }
         private void OnDisable() { _feed.Updated -= Show; _feed.Closed -= Clear; Clear(); }
@@ -21,10 +18,9 @@ namespace Chameleon.UI
 
         private static void Box(float x, float y, float w, float h, Color c)
         {
-            var old = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
-            GUI.color = old;
+            var area = new Rect(x,y,w,h);
+            if (c == Ink && w > 100 && h >= 29) BreathStyle.Panel(area, BreathStyle.Pine, 12);
+            else BreathStyle.Fill(area,c,h <= 12 ? 3 : 0);
         }
 
         private void Label(float x, float y, float width, string text, Color color, int size = 15,
@@ -33,7 +29,7 @@ namespace Chameleon.UI
             _style.fontSize = size;
             _style.alignment = center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             _style.normal.textColor = color;
-            GUI.Label(new Rect(x, y, width, height), text, _style);
+            GUI.Label(new Rect(x, y, width, height), height <= 42 ? BreathStyle.Fit(_style, text, width) : text, _style);
         }
 
         private Texture2D _lid;
@@ -73,8 +69,8 @@ namespace Chameleon.UI
             if (_view.Aperture < 1) DrawLids(_view.Aperture);
             if (!_view.Show) return;
             if (_style == null) _style = new GUIStyle(GUI.skin.label)
-                { fontStyle = FontStyle.Bold, padding = new RectOffset(), wordWrap = false };
-            float scale = Mathf.Min(Screen.width / 1120f, Screen.height / 650f, 1.45f);
+                { richText = false, clipping = TextClipping.Clip, fontStyle = FontStyle.Bold, padding = new RectOffset(), wordWrap = false };
+            float scale = BreathStyle.HudScale(Screen.width,Screen.height,MenuPreferences.HudSize);
             if (scale <= 0) return;
             var old = GUI.matrix;
             int depth = GUI.depth;
@@ -86,7 +82,13 @@ namespace Chameleon.UI
             else if (_view.Disguised)
             {
                 float y = h - 132;
-                Box(w/2-216, y, 432, 112, Ink);
+                BreathStyle.Panel(new Rect(w/2-216,y,432,112),_view.Eyes ? Honey : Leaf);
+                if (!_view.Eyes && _view.Aperture == 0)
+                {
+                    float wave = 2 * Mathf.Sin(Time.unscaledTime*2);
+                    BreathStyle.Badge(w/2-30, h*.41f+wave, false, 60);
+                    Label(w/2-200,h*.41f+72,400,"В УКРЫТИИ",Leaf,15,true);
+                }
                 Label(w/2-209, y+5, 418, _view.Shelter + $"    ·    {_view.MaskSeconds:0.0} с", Paper, 21, true);
                 for (int i = 0; i < 10; ++i)
                 {
@@ -101,25 +103,26 @@ namespace Chameleon.UI
             }
             else
             {
-                float y = Mathf.Max(63, 54/scale);
+                float y = 69;
                 var local = _view.Local;
                 bool urgent = s.Phase == RoundPhase.Finale;
-                Box(16, y, 286, _view.Hunter ? 86 : 137, Ink);
-                Box(16, y, 4, 33, urgent ? Honey : Leaf);
-                Label(32, y+5, 126, $"ДЕЛО   {s.Total}/{_view.Goal}", Leaf, 14);
-                Label(159, y+5, 142, $"ОХОТА   {s.HunterScore}/{_view.HunterGoal}", Honey, 14);
-                Box(32, y+39, 254, 4, new Color(.2f,.32f,.3f));
-                Box(32, y+39, 254 * Mathf.Clamp01((float)s.Total/_view.Goal), 4, Leaf);
-                Label(32, y+49, 254, _view.Hunter ? $"Сейф {s.Safe}    Игроки {_view.Players}    Боты {_view.Bots}" :
-                    $"С собой   {local.Pocket}     /     Сдано   {local.Delivered}", Paper);
+                BreathStyle.Panel(new Rect(16,y,294,_view.Hunter ? 111 : 164),urgent ? Honey : BreathStyle.Pine);
+                Label(32,y+9,122,"ДЕЛО",Leaf,13);
+                Label(165,y+9,128,"ОХОТА",Honey,13);
+                Label(32,y+32,128,$"{s.Total} / {_view.Goal}",Paper,19);
+                Label(165,y+32,128,$"{s.HunterScore} / {_view.HunterGoal}",Paper,19);
+                BreathStyle.Meter(new Rect(32,y+66,116,7),(float)s.Total/_view.Goal,Leaf);
+                BreathStyle.Meter(new Rect(165,y+66,125,7),(float)s.HunterScore/_view.HunterGoal,Honey);
+                Label(32,y+78,262,_view.Hunter ? $"Сейф {s.Safe}    Игроки {_view.Players}    Боты {_view.Bots}" :
+                    $"С собой   {local.Pocket}     /     Сдано   {local.Delivered}",Paper,14);
                 if (!_view.Hunter)
                 {
                     string camera = s.Phase != RoundPhase.CaseBuilding ? "Камера выключена" :
                         _view.Ready > 0 ? $"Камера  {_view.Ready:0.0} с" : "X   Снимок";
-                    Label(32, y+75, 265, camera +
+                    Label(32, y+103, 265, camera +
                         (local.Key != 0 ? "    •   Ключ" : "") + (local.Food != 0 ? "    •   Еда" : ""), Honey, 14);
-                    Label(32, y+101, 265, _view.Recorder ?? "Tab   Вклад команды", Mist, 13);
-                    float belowMask = y + 143;
+                    Label(32, y+129, 265, _view.Recorder ?? "Tab   Вклад команды", Mist, 13);
+                    float belowMask = y + 172;
                     if (_view.MaskLimit > 0) belowMask = DrawDisguise(belowMask, w, h);
                     if (_view.Eyes || _view.Breath)
                     {
@@ -140,13 +143,13 @@ namespace Chameleon.UI
                 if (_view.Suspicious) Box(w/2-284, band+30, 568 * _view.Arrest, 4, Honey);
                 if (!string.IsNullOrEmpty(_view.Context))
                 {
-                    Box(w/2-200, band-39, 400, 34, Ink);
+                    Box(w/2-311, band-39, 622, 34, Ink);
                     Label(w/2-305, band-36, 610, _view.Context, Leaf, 16, true);
                 }
                 if (_view.Notice != null || _view.Suspicious)
                 {
                     string alert = _view.Notice ?? "ПРИМАНКА   /   ПОДОЗРЕНИЕ";
-                    Box(w/2-210, 63, 420, 36, Ink);
+                    BreathStyle.Panel(new Rect(w/2-210,63,420,36),Honey,11);
                     Label(w/2-210, 67, 420, alert, Honey, 15, true);
                 }
                 if (_view.Note != null)
@@ -154,7 +157,9 @@ namespace Chameleon.UI
                     Box(w-308, 148, 288, 139, Paper);
                     Box(w-285, 140, 50, 16, Honey);
                     Label(w-290, 165, 258, "ЗАПИСКА", Ink, 12);
+                    _style.wordWrap = true;
                     Label(w-290, 185, 258, _view.Note, Ink, 16, false, 85);
+                    _style.wordWrap = false;
                 }
                 else if (_view.HasPhoto) Photo(w-220, 144);
                 if (_view.Pin != null)
@@ -182,11 +187,10 @@ namespace Chameleon.UI
             float seconds = _view.MaskSeconds;
             bool snack = _view.MealGain > 0;
             bool guide = _view.FlySide != null;
-            float height = snack || guide || _view.Shelter != null ? 102 : 76;
+            float height = snack || guide ? 118 : 91;
             Color accent = seconds <= 1f ? Honey : Leaf;
-            Box(16, y, 286, height, Ink);
-            Box(16, y, 4, height, accent);
-            Label(32, y+1, 180, _view.Disguised ? "МАСКИРОВКА" : "ЗАПАС МАСКИРОВКИ", accent, 13);
+            BreathStyle.Panel(new Rect(16,y,294,height),seconds <= 1 ? BreathStyle.Orange : BreathStyle.Pine);
+            Label(32, y+1, 180, "ЗАПАС УКРЫТИЯ", accent, 13);
             float display = Mathf.CeilToInt(seconds * 10) / 10f;
             Label(225, y, 70, $"{display:0.0} с", Paper, 16, true);
             int slots = Mathf.Clamp(Mathf.CeilToInt(_view.MaskLimit), 1, 20);
@@ -198,13 +202,14 @@ namespace Chameleon.UI
                 float amount = Mathf.Clamp01(seconds / _view.MaskLimit * slots - i);
                 if (amount > 0) Box(x, y+32, (width-4)*amount, 7, accent);
             }
-            Label(32, y+43, 265, _view.Mask, Paper, 14);
-            if (_view.Shelter != null) Label(32, y+68, 261, _view.Shelter, Leaf, 13);
-            else if (snack)
-                Label(32, y+68, 248, seconds == _view.MaskLimit ? "Муха съедена   ·   Полный запас" :
+            _style.wordWrap = true;
+            Label(32, y+42, 265, _view.Mask, Paper, 14, false, 44);
+            _style.wordWrap = false;
+            if (snack)
+                Label(32, y+84, 248, seconds == _view.MaskLimit ? "Муха съедена   ·   Полный запас" :
                     $"Муха съедена   ·   +{_view.MealGain:0.#} с", Leaf, 14);
             else if (guide)
-                Label(32, y+68, 255, $"Муха {_view.FlySide}   ·   {_view.FlyMeters:0} м", Honey, 14);
+                Label(32, y+84, 255, $"Муха {_view.FlySide}   ·   {_view.FlyMeters:0} м", Honey, 14);
             var p = _view.FlyScreen;
             if (guide && p.z > 0 && p.x > .035f && p.x < .965f && p.y > .18f && p.y < .86f)
             {
@@ -261,8 +266,13 @@ namespace Chameleon.UI
                 "Браконьер арестован" : "Охотник победил";
             float x = w/2-230, y = h/2-207;
             Box(0, 0, w, h, new Color(.02f,.06f,.06f,end ? .56f : .22f));
-            Box(x, y, 460, 414, Ink);
-            Label(x, y+24, 460, title, Paper, 27, true, 46);
+            bool hunterWon = end && s.Result != RoundResult.Arrest;
+            BreathStyle.Panel(new Rect(x,y,460,414), hunterWon ? Honey : Leaf, 25);
+            BreathStyle.Badge(w/2-30,y-31,hunterWon,60);
+            BreathStyle.Fill(new Rect(x+24,y+116,412,158),BreathStyle.Shade,14);
+            BreathStyle.Meter(new Rect(x+45,y+333,175,6),(float)s.Total/_view.Goal, Leaf);
+            BreathStyle.Meter(new Rect(x+240,y+333,175,6),(float)s.HunterScore/_view.HunterGoal, Honey);
+            Label(x, y+32, 460, title, Paper, 26, true, 46);
             Label(x, y+78, 460, $"ДЕЛО  {s.Total}/{_view.Goal}       ОХОТА  {s.HunterScore}/{_view.HunterGoal}", Leaf, 15, true);
             Label(x, y+111, 460, _view.Scores, Mist, 17, true, 168);
             Label(x, y+284, 460, s.Total >= _view.Goal ? $"Золотая муха   ·   {_view.Winner}" :

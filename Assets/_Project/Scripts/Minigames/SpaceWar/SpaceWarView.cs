@@ -1,4 +1,5 @@
 using UnityEngine;
+using Chameleon.UI;
 
 namespace Chameleon.Minigames.SpaceWar
 {
@@ -10,8 +11,8 @@ namespace Chameleon.Minigames.SpaceWar
         private GUIStyle _font;
         private static readonly Color Void = new Color(.028f,.038f,.105f);
         private static readonly Color Grid = new Color(.075f,.105f,.205f);
-        private static readonly Color Mint = new Color(.26f,.96f,.86f);
-        private static readonly Color Solar = new Color(1,.70f,.25f);
+        private static readonly Color Mint = BreathStyle.Lime;
+        private static readonly Color Solar = BreathStyle.Sun;
         private static readonly Color Red = new Color(1,.26f,.4f);
         private static readonly Color[] Stars = { Mint, Solar, new Color(.82f,.62f,1), Red, Color.white };
 
@@ -76,7 +77,8 @@ namespace Chameleon.Minigames.SpaceWar
             Draw(0,0,Screen.width,Screen.height,Void);
             GUI.matrix = Matrix4x4.TRS(new Vector3(Screen.width/2-540*scale, Screen.height/2-380*scale,0),
                 Quaternion.identity, new Vector3(scale,scale,1));
-            Text(0,0,690,"КОСМИЧЕСКАЯ ВОЙНА     /     ПЕРЕХВАТЧИК",Color.white,21);
+            BreathStyle.Panel(new Rect(0,0,690,42),Mint,14);
+            Text(0,2,690,"КОСМИЧЕСКАЯ ВОЙНА     /     ПЕРЕХВАТЧИК",BreathStyle.Cream,21);
             Draw(0,49,690,5,Grid);
             Draw(0,49,690*Mathf.Clamp01(f.Health/Mathf.Max(1,f.MaxHealth)),5,Red);
             GUI.BeginGroup(new Rect(0,68,690,690));
@@ -130,7 +132,10 @@ namespace Chameleon.Minigames.SpaceWar
             }
             GUI.EndGroup();
             Text(714,0,366,_feed.Score,Solar,17);
-            Draw(716,68,364,690,Grid);
+            BreathStyle.Panel(new Rect(716,68,364,690),Solar,24);
+            BreathStyle.Fill(new Rect(732,198,332,218),BreathStyle.Pine,15);
+            BreathStyle.Fill(new Rect(732,434,332,153),BreathStyle.Shade,15);
+            BreathStyle.Badge(742,97,false,42);
             Text(716,96,364,$"Вылет {f.Attempt}",Mint,26);
             Text(716,142,364,$"Босс    {Mathf.CeilToInt(f.Health)} / {f.MaxHealth:0}",Color.white,19);
             for(int i=0; i<GameFrame.Slots; ++i)

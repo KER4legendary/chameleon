@@ -1,4 +1,5 @@
 using UnityEngine;
+using Chameleon.UI;
 
 namespace Chameleon.Minigames
 {
@@ -21,12 +22,8 @@ namespace Chameleon.Minigames
 
     internal abstract class TrialPanel
     {
-        protected static readonly Color Ink = new Color(.045f, .072f, .105f);
-        protected static readonly Color Slate = new Color(.11f, .17f, .22f);
-        protected static readonly Color Mist = new Color(.63f, .76f, .81f);
-        protected static readonly Color Gold = new Color(1f, .77f, .29f);
-        protected static readonly Color Danger = new Color(1f, .35f, .34f);
-        protected static readonly Color White = Color.white;
+        protected static readonly Color Ink = BreathStyle.Ink, Slate = BreathStyle.Pine,
+            Mist = BreathStyle.Mist, Gold = BreathStyle.Sun, Danger = BreathStyle.Coral, White = BreathStyle.Cream;
         protected abstract Color Accent { get; }
         protected abstract string Name { get; }
         protected abstract string Controls { get; }
@@ -40,10 +37,7 @@ namespace Chameleon.Minigames
 
         protected static void Box(float x, float y, float w, float h, Color color)
         {
-            var old = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
-            GUI.color = old;
+            BreathStyle.Fill(new Rect(x,y,w,h),color,Mathf.Min(h,w) > 24 ? 10 : 2);
         }
 
         protected void Label(float x, float y, float w, string value, Color color, int size = 18, float h = 40)
@@ -71,12 +65,16 @@ namespace Chameleon.Minigames
             var matrix = GUI.matrix;
             int depth = GUI.depth;
             GUI.depth = -100;
-            Box(0, 0, Screen.width, Screen.height, Ink);
+            BreathStyle.Fill(new Rect(0,0,Screen.width,Screen.height),BreathStyle.Shade);
             GUI.matrix = Matrix4x4.TRS(new Vector3(Screen.width/2 - 540*scale, Screen.height/2 - 350*scale, 0),
                 Quaternion.identity, new Vector3(scale, scale, 1));
-            Box(0, 0, 712, 700, Slate);
-            Box(0, 0, 712, 6, Accent);
-            Box(730, 0, 350, 700, Slate);
+            BreathStyle.Panel(new Rect(0,0,712,700),Accent,25);
+            BreathStyle.Panel(new Rect(730,0,350,700),Gold,25);
+            Box(22,87,668,549,Slate);
+            Box(26,638,660,49,Slate);
+            Box(747,198,316,210,Slate);
+            Box(750,551,310,38,Slate);
+            BreathStyle.Badge(24,22,false,48);
             Label(12, 24, 688, Name, Accent, 30, 48);
             Label(730, 22, 350, feed.Score, Gold, 17);
             Label(730, 76, 350, $"Готово   {F.MaxHealth-F.Health:0} / {F.MaxHealth:0}", White, 25);
@@ -88,8 +86,7 @@ namespace Chameleon.Minigames
                 float y = 201 + i*42;
                 var p = F.At(i);
                 Label(748, y, 116, i == Local ? "ВЫ" : "Игрок " + (i+1), F.Joined(i) ? White : Mist, 15);
-                Box(874, y+15, 172, 10, Ink);
-                if (F.Joined(i)) Box(874, y+15, 172*p.Health/C.TrialLives, 10,
+                BreathStyle.Meter(new Rect(874,y+15,172,10), F.Joined(i) ? (float)p.Health/C.TrialLives : 0,
                     p.Shield > 0 ? Danger : i == Local ? Accent : Gold);
             }
             Label(750, 422, 310, Rules, White, 17, 119);

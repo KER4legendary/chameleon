@@ -7,6 +7,7 @@ namespace Chameleon.UI
     public sealed class MenuArt : ScriptableObject
     {
         public Texture2D Dusk, BreathGame, Canopy, GameTitle, Friends, Settings, Exit, Location;
+        public AudioClip Click;
         [Header("Presentation (seconds)")]
         [Min(.1f)] public float IntroSeconds = 1.85f;
         [Min(.05f)] public float FadeIn = .48f;
@@ -18,7 +19,7 @@ namespace Chameleon.UI
         [Min(1)] public float NearSize = 12.5f;
         [Min(1)] public float FarSize = 34f;
 
-        public bool Complete => Dusk && BreathGame && Canopy && GameTitle && Friends && Settings && Exit && Location;
+        public bool Complete => Click && Dusk && BreathGame && Canopy && GameTitle && Friends && Settings && Exit && Location;
 
         internal void DrawIntro(float elapsed, float opacity)
         {

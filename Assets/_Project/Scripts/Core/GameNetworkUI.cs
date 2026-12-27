@@ -16,13 +16,13 @@ namespace Chameleon.Core
     [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
     public sealed class GameNetworkUI : MonoBehaviour
     {
-        private static readonly Color Ink = new Color(.042f, .109f, .101f, .975f);
-        private static readonly Color Leaf = new Color(.76f, .93f, .37f);
-        private static readonly Color Cream = new Color(1f, .97f, .86f);
-        private static readonly Color Muted = new Color(.71f, .8f, .74f);
-        private static readonly Color Pine = new Color(.14f, .25f, .21f);
-        private static readonly Color Shade = new Color(.076f, .167f, .152f);
-        private static readonly Color Amber = new Color(1f, .74f, .35f);
+        private static readonly Color Ink = BreathStyle.Ink, Leaf = BreathStyle.Lime, Cream = BreathStyle.Cream,
+            Muted = BreathStyle.Mist, Pine = BreathStyle.Pine, Shade = BreathStyle.Shade, Amber = BreathStyle.Sun;
+        private AudioSource _click;
+        private readonly Dictionary<Vector2, float> _lift = new();
+        private bool _pauseSettings;
+        private float _opened;
+        private int _screen = -1;
         [SerializeField] private string _sessionTitle = "Тестовая площадка";
 
         [SerializeField] private MenuArt _menuArt;
@@ -54,7 +54,13 @@ namespace Chameleon.Core
         {
             _manager = GetComponent<NetworkManager>();
             _transport = GetComponent<UnityTransport>();
-            if (_menuArt && !Application.isBatchMode) _front = new StartMenu(_menuArt);
+            if (_menuArt && !Application.isBatchMode)
+            {
+                _front = new StartMenu(_menuArt);
+                _click = gameObject.AddComponent<AudioSource>();
+                _click.playOnAwake = false;
+                _click.spatialBlend = 0;
+            }
             _nickname = PlayerPrefs.GetString("Chameleon.DisplayName", "");
             _ip = PlayerPrefs.GetString("Chameleon.LastHost", _ip);
         }
@@ -113,11 +119,16 @@ namespace Chameleon.Core
                 if (!_practice) _hunter = Camp && Room.Snapshot.Hunter == _manager.LocalClientId;
                 SetMenu(false);
             }
-            if (_joined && Keyboard.current?.escapeKey.wasPressedThisFrame == true) SetMenu(!_menu);
+            if (_joined && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            {
+                if (_pauseSettings) CloseSettings();
+                else SetMenu(!_menu);
+            }
         }
 
         private void SetMenu(bool open)
         {
+            if (!open && _pauseSettings) CloseSettings();
             _menu = open;
             ChameleonInput.Suspended = open || Waiting;
             if (Application.isBatchMode) return;
@@ -223,30 +234,64 @@ namespace Chameleon.Core
             return style;
         }
 
-        private static void Fill(Rect area, Color color)
-        {
-            Color old = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = old;
-        }
+        private static void Fill(Rect area, Color color) => BreathStyle.Fill(area, color, 8);
 
         private void Text(float x, float y, float width, string text, Color color, bool bold = false)
         {
             var style = bold ? _caption : _small;
             style.normal.textColor = color;
-            GUI.Label(new Rect(x, y, width, 24), text, style);
+            GUI.Label(new Rect(x, y, width, 24), BreathStyle.Fit(style, text, width), style);
+        }
+
+        private void Click()
+        {
+            if (_click && _menuArt.Click && MenuPreferences.Clicks) _click.PlayOneShot(_menuArt.Click,.23f);
         }
 
         private bool Button(Rect area, string caption, bool primary = false, bool active = true)
         {
-            Color background = !active ? Shade : primary ? Leaf : Pine;
-            if (active && area.Contains(Event.current.mousePosition)) background = Color.Lerp(background, Color.white, .13f);
-            Fill(area, background);
+            var key = area.position;
+            _lift.TryGetValue(key, out float hover);
+            bool hot = active && area.Contains(Event.current.mousePosition);
+            if (Event.current.type == EventType.Repaint)
+                _lift[key] = hover = Mathf.MoveTowards(hover, hot ? 1 : 0, 10 * Time.unscaledDeltaTime);
+            var face = area;
+            face.y -= 2*hover;
+            BreathStyle.ButtonFace(face, primary, active, hover);
             bool pressed = active && GUI.Button(area, GUIContent.none, GUIStyle.none);
             _button.normal.textColor = !active ? Muted : primary ? Ink : Cream;
-            GUI.Label(area, caption, _button);
+            face.y -= 1;
+            GUI.Label(face, BreathStyle.Fit(_button, caption, area.width-12), _button);
+            if (pressed) Click();
             return pressed;
+        }
+
+        private string Field(Rect r, string text, int length, string key)
+        {
+            bool focus = GUI.GetNameOfFocusedControl() == key;
+            Fill(r, focus ? Amber : Pine);
+            Fill(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),Shade);
+            GUI.SetNextControlName(key);
+            return GUI.TextField(r, text, length, _field);
+        }
+
+        private bool RoleCard(float x, bool hunter)
+        {
+            Rect r = new Rect(x,411,182,77);
+            bool hot = r.Contains(Event.current.mousePosition);
+            BreathStyle.Panel(r, hot ? Cream : hunter ? Amber : Leaf, 12);
+            BreathStyle.Badge(x+10,427,hunter,40);
+            Text(x+57,424,120,hunter ? "Охотник" : "Хамелеон",hunter ? Amber : Leaf,true);
+            Text(x+57,449,120,hunter ? "Поймай 25 раз" : "Собери улики",Cream);
+            if (!GUI.Button(r,GUIContent.none,GUIStyle.none)) return false;
+            Click();
+            return true;
+        }
+
+        private void CloseSettings()
+        {
+            if (_pauseSettings) { _pauseSettings = false; MenuPreferences.Save(); }
+            else _front.Go(MenuPage.Title);
         }
 
         private void OnGUI()
@@ -258,43 +303,62 @@ namespace Chameleon.Core
                 _small = Label(13, Muted);
                 _button = Label(15, Cream, true);
                 _button.alignment = TextAnchor.MiddleCenter;
-                _field = new GUIStyle(GUI.skin.textField) { fontSize = 16, alignment = TextAnchor.MiddleLeft,
-                    padding = new RectOffset(12, 8, 0, 0), richText = false };
+                _field = new GUIStyle(GUIStyle.none) { fontSize = 16, alignment = TextAnchor.MiddleLeft,
+                    padding = new RectOffset(12, 8, 0, 0), richText = false, clipping = TextClipping.Clip };
+                _field.normal.textColor = _field.focused.textColor = _field.hover.textColor = _field.active.textColor = Cream;
             }
 
             if (ShowMap)
             {
                 var page = _front.Page;
                 _front.Draw();
+                if (page != _front.Page) Click();
                 if (page == MenuPage.Settings || page == MenuPage.ConfirmExit) DrawPanel(page);
                 return;
             }
 
             if (_joined && !_menu)
             {
-                var center = new Vector2(Screen.width * .5f, Screen.height * .5f);
-                Fill(new Rect(center.x - 3, center.y - 3, 6, 6), Ink);
-                Fill(new Rect(center.x - 2, center.y - 2, 4, 4), Cream);
-                Fill(new Rect(16, 16, 158, 34), Ink);
-                Text(28, 21, 140, _hunter ? "Охотник   ·   Esc" : "Хамелеон   ·   Esc", Leaf, true);
+                float zoom = BreathStyle.HudScale(Screen.width,Screen.height,MenuPreferences.HudSize);
+                if (zoom <= 0) return;
+                var matrix = GUI.matrix;
+                GUI.matrix = Matrix4x4.Scale(new Vector3(zoom,zoom,1));
+                var center = new Vector2(Screen.width/zoom*.5f, Screen.height/zoom*.5f);
+                Fill(new Rect(center.x-4,center.y-4,8,8), Ink);
+                Fill(new Rect(center.x-2,center.y-2,4,4), Cream);
+                BreathStyle.Panel(new Rect(16,16,198,42),_hunter ? Amber : Leaf,14);
+                BreathStyle.Badge(23,19,_hunter,36);
+                Text(67,25,142,_hunter ? "Охотник    ·    Esc" : "Хамелеон    ·    Esc", Cream, true);
+                GUI.matrix = matrix;
                 return;
             }
 
+            if (_pauseSettings)
+            {
+                int depth = GUI.depth;
+                GUI.depth = -20;
+                DrawPanel(MenuPage.Settings);
+                GUI.depth = depth;
+                return;
+            }
             bool room = Waiting && _manager.IsListening;
             bool home = !_connecting && !_manager.IsListening;
             float width = room ? 474 : 424;
-            float height = room ? 668 : home ? 556 : _joined ? 494 : 254;
-            float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f, 1.65f);
+            float height = room ? 668 : home ? 598 : _joined ? 550 : 254;
+            float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f);
             if (scale <= 0f) return;
             var previous = GUI.matrix;
             int oldDepth = GUI.depth;
             GUI.depth = -20;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            GUI.BeginGroup(new Rect(38f, (Screen.height / scale - height) / 2f, width, height));
-            Fill(new Rect(0, 0, width, height), Ink);
-            Fill(new Rect(0, 0, width, 4), Leaf);
+            int screen = room ? 1 : home ? 2 : _joined ? 3 : 4;
+            if (screen != _screen) { _screen = screen; _opened = Time.unscaledTime; _lift.Clear(); }
+            float slide = Mathf.SmoothStep(20,0,(Time.unscaledTime-_opened)*5);
+            if (_joined) BreathStyle.Fill(new Rect(0,0,Screen.width/scale,Screen.height/scale),new Color(.01f,.045f,.03f,.52f));
+            GUI.BeginGroup(new Rect(38f-slide, (Screen.height / scale - height) / 2f, width, height+6));
+            BreathStyle.Panel(new Rect(0, 0, width, height), Leaf, 24);
             Text(26, 19, width-52, "CHAMELEON    /    " + _sessionTitle.ToUpperInvariant(), Leaf, true);
-            GUI.Label(new Rect(25, 41, width-50, 48), room ? "Перед игрой" : home && Camp ? "Играть с друзьями" : "Дай показания", _title);
+            GUI.Label(new Rect(25, 41, width-50, 48), room ? "Перед игрой" : home && Camp ? "Играть с друзьями" : _joined ? "Пауза" : "Дай показания", _title);
             if (room) DrawRoom(Room.Snapshot);
             else if (home) Home();
             else if (_joined) Pause();
@@ -306,22 +370,22 @@ namespace Chameleon.Core
 
         private void Home()
         {
-            Text(26, 93, 376, Camp ? "2–6 игроков    /    Один охотник против хамелеонов" : "Тест движения хамелеона", Muted);
+            Text(26, 93, 376, Camp ? "2–6 игроков    /    Один из вас охотник" : "Тест движения хамелеона", Muted);
             Text(26, 134, 244, "ВАШ НИК", Cream, true);
             Text(306, 134, 90, "ПОРТ", Cream, true);
-            _nickname = GUI.TextField(new Rect(26, 161, 268, 39), _nickname, 16, _field);
-            _port = GUI.TextField(new Rect(306, 161, 92, 39), _port, 5, _field);
+            _nickname = Field(new Rect(26, 161, 268, 39), _nickname, 16, "nickname");
+            _port = Field(new Rect(306, 161, 92, 39), _port, 5, "port");
             if (Button(new Rect(26, 212, 372, 46), Camp ? "Создать лобби" : "Создать игру", true)) StartHost(true);
             Fill(new Rect(26, 279, 372, 1), Pine);
             Text(26, 293, 372, "ПОДКЛЮЧИТЬСЯ К ХОСТУ", Cream, true);
-            _ip = GUI.TextField(new Rect(26, 321, 249, 42), _ip, 260, _field);
+            _ip = Field(new Rect(26, 321, 249, 42), _ip, 260, "ip");
             if (Button(new Rect(285, 321, 113, 42), "Войти")) StartClient();
-            Text(26, 368, 372, "Вставьте IP:порт или укажите порт в поле выше.", Muted);
+            if (Camp) Text(26, 377, 372, "СОЛО   ·   ТРЕНИРОВКА", Leaf, true);
             if (Camp)
             {
-                if (Button(new Rect(26, 407, 184, 40), "Соло · Хамелеон")) StartHost(false);
-                if (Button(new Rect(214, 407, 184, 40), "Соло · Охотник")) StartHost(false, true);
-                if (_front != null && Button(new Rect(26, 455, 372, 37), "Назад в меню"))
+                if (RoleCard(26, false)) StartHost(false);
+                if (RoleCard(216, true)) StartHost(false, true);
+                if (_front != null && Button(new Rect(26, 502, 372, 37), "Назад в меню"))
                 {
                     GUI.FocusControl(null);
                     _front.Go(MenuPage.Title);
@@ -329,8 +393,8 @@ namespace Chameleon.Core
             }
             _small.normal.textColor = string.IsNullOrEmpty(_status) ? Muted : Amber;
             _small.wordWrap = true;
-            GUI.Label(new Rect(26, 499, 372, 48), string.IsNullOrEmpty(_status) ?
-                "Пустой ник заменится номером игрока." : _status, _small);
+            GUI.Label(new Rect(26, 545, 372, 45), string.IsNullOrEmpty(_status) ?
+                "Можно указать порт в IP. Ник необязателен." : _status, _small);
             _small.wordWrap = false;
         }
 
@@ -389,6 +453,7 @@ namespace Chameleon.Core
             if (countdown)
             {
                 int remaining = Mathf.Max(0, Mathf.CeilToInt((float)(state.StartsAt - _manager.ServerTime.Time)));
+                BreathStyle.Badge(370,488,state.Hunter == self,57);
                 Text(26, 456, 422, "ОХОТНИК    /    " + state.NameOf(state.Hunter), Amber, true);
                 GUI.Label(new Rect(26, 486, 422, 48), state.Hunter == self ? "Вы охотник" : "Вы хамелеон", _title);
                 Text(26, 542, 422, $"Выходим в лагерь через {remaining} с", Leaf, true);
@@ -451,14 +516,13 @@ namespace Chameleon.Core
         private void DrawPanel(MenuPage page)
         {
             bool options = page == MenuPage.Settings;
-            float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f, 1.65f);
+            float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f);
             if (scale <= 0f) return;
-            float height = options ? 454 : 216;
+            float height = options ? 575 : 216;
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             GUI.BeginGroup(new Rect(58, (Screen.height / scale - height) * .5f, 432, height));
-            Fill(new Rect(0, 0, 432, height), Ink);
-            Fill(new Rect(0, 0, 432, 5), Leaf);
+            BreathStyle.Panel(new Rect(0, 0, 432, height), Leaf, 22);
             GUI.Label(new Rect(25, 18, 389, 54), options ? "Настройка" : "Выйти из игры?", _title);
             if (options)
             {
@@ -473,9 +537,13 @@ namespace Chameleon.Core
                 Text(26, 296, 215, "Движение камеры в меню", Cream, true);
                 if (Button(new Rect(248, 288, 158, 40), MenuPreferences.AnimateMap ? "Включено" : "Выключено"))
                     MenuPreferences.ToggleMap();
-                Text(26, 343, 380, Application.isEditor ? "Полный экран применяется в сборке." :
+                MenuPreferences.SetHudSize(Adjust(345, "Размер интерфейса", Mathf.RoundToInt(MenuPreferences.HudSize*100),80,110));
+                Text(26, 423, 215, "Звуки кнопок", Cream, true);
+                if (Button(new Rect(248,415,158,40),MenuPreferences.Clicks ? "Включено" : "Выключено"))
+                    MenuPreferences.ToggleClicks();
+                Text(26, 463, 380, Application.isEditor ? "Полный экран применяется в сборке." :
                     "При возврате в меню настройки сохранятся.", Muted);
-                if (Button(new Rect(26, 381, 380, 48), "Готово", true)) _front.Go(MenuPage.Title);
+                if (Button(new Rect(26, 502, 380, 48), "Готово", true)) CloseSettings();
             }
             else
             {
@@ -516,8 +584,9 @@ namespace Chameleon.Core
             if (Camp) Text(26, 289, 372, _hunter ? "+10 за поимку   •   250 для победы" :
                 _practice ? "B   Пройти испытание клетки" : "400 в ящик   •   Затем приманка и арест", Leaf);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
-            if (Room.CanRematch && Button(new Rect(26, 370, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
-            if (Button(new Rect(26, 427, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();
+            if (_front != null && Button(new Rect(26,370,372,43),"Настройки")) _pauseSettings = true;
+            if (Room.CanRematch && Button(new Rect(26, 423, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
+            if (Button(new Rect(26, 476, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();
         }
     }
 }
