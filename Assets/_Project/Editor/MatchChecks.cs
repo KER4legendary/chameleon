@@ -5,7 +5,7 @@ using System.Linq;
 using Chameleon.Camp;
 using Chameleon.Camouflage;
 using Chameleon.Core;
-using Chameleon.Minigames.SpaceWar;
+using Chameleon.Minigames;
 using Chameleon.UI;
 using UnityEditor;
 using UnityEngine;
@@ -36,9 +36,55 @@ namespace Chameleon.EditorTools
                 throw new InvalidOperationException("Check " + owner.name + "." + key);
         }
 
+        private static void CheckWorld(RoundDirector root, Scene scene)
+        {
+            var world = root.GetComponent<CampWorld>();
+            var effects = root.GetComponent<WorldEffects>();
+            Links(world, "_sites", 8);
+            Links(world, "_fixtures", 6);
+            Links(world, "_hands", 2);
+            Links(world, "_lights", 2);
+            Links(effects, "_bits", 10);
+            Links(effects, "_sounds", 19);
+            Link<Material>(effects, "_paint");
+            var book = Link<PropBook>(world, "_book");
+            var targets = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MaskTarget>(true)).ToArray();
+            if (targets.Length != 298 || book.Rules.Length != 85 ||
+                book.Rules.Any(r => r.Sockets == null || r.Sockets.Length == 0 ||
+                    r.Sockets.Any(s => s.Direction.sqrMagnitude < .9f || s.Radius <= 0 ||
+                        s.Spacing < 2*s.Radius || s.Extension <= 0 || s.HeightLimit < s.Position.y)))
+                throw new InvalidOperationException("Invalid shelter catalogue or observation points.");
+            foreach (var target in targets)
+            {
+                int index = Field(target, "_rule").intValue;
+                if ((uint)index >= book.Rules.Length || book.Rules[index].Name != target.DisplayName)
+                    throw new InvalidOperationException("PropBook label mismatch at " + target.name);
+            }
+            var groups = Field(world, "_groups");
+            var shuffled = new System.Collections.Generic.HashSet<MaskTarget>();
+            for (int i = 0; i < groups.arraySize; i++)
+            {
+                var group = groups.GetArrayElementAtIndex(i);
+                var items = group.FindPropertyRelative("Items");
+                var normals = group.FindPropertyRelative("Normals");
+                if (items.arraySize < 2 || items.arraySize != normals.arraySize)
+                    throw new InvalidOperationException("Check prop slots and ground normals.");
+                for (int j = 0; j < items.arraySize; j++)
+                {
+                    var item = items.GetArrayElementAtIndex(j).objectReferenceValue as MaskTarget;
+                    if (!item || !item.GetComponent<Collider>().isTrigger || !shuffled.Add(item) ||
+                        normals.GetArrayElementAtIndex(j).vector3Value.normalized.y < .9f)
+                        throw new InvalidOperationException("Duplicate, solid or unsafe round prop.");
+                }
+            }
+            if (targets.Length - groups.arraySize < 250 || targets.Length > 300 || shuffled.Count < targets.Length / 4)
+                throw new InvalidOperationException("Check available and shuffled prop counts.");
+        }
+
         internal static void Validate(Scene scene)
         {
             var root = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<RoundDirector>(true)).Single();
+            CheckWorld(root, scene);
             var cell = root.GetComponent<Cell>();
             var client = root.GetComponent<RoundClient>();
             var audio = root.GetComponent<CampSound>();
@@ -47,14 +93,27 @@ namespace Chameleon.EditorTools
                 config.Codes.Distinct().Count() != 3 || config.Codes.Any(s => s.Length != 4 || !s.All(char.IsDigit)) ||
                 config.ArrestSeconds >= config.BaitSeconds || config.Boss.InputTimeout <= config.Boss.InputInterval)
                 throw new InvalidOperationException("Check boss, clue pairs, arrest or pilot timing.");
-            foreach (string key in new[] { "_safe", "_fridge", "_van", "_mail", "_zone", "_lure" })
+            foreach (string key in new[] { "_safe", "_clue", "_fridge", "_van", "_mail", "_zone", "_lure" })
                 Link<Transform>(root, key);
-            Links(cell, "_extraSeats", 4);
-            Links(cell, "_exits", 8);
+            var spots = Field(root, "_evidenceSpots");
+            if (spots.arraySize < 3)
+                throw new InvalidOperationException("Need at least three spots to move both items each round.");
+            var markers = Enumerable.Range(0, spots.arraySize)
+                .Select(i => spots.GetArrayElementAtIndex(i).objectReferenceValue as Transform).ToArray();
+            if (markers.Any(t => !t)) throw new InvalidOperationException("Missing evidence spot.");
+            for (int i = 0; i < markers.Length; ++i)
+            for (int j = 0; j < i; ++j)
+                if (Vector3.Distance(markers[i].position, markers[j].position) <= 2 * config.ReadDistance)
+                    throw new InvalidOperationException($"Overlapping reading areas at {markers[i].name} and {markers[j].name}.");
+            Links(cell, "_extraSeats", Chameleon.Cage.Prisoners.Capacity - 1);
+            if (Field(cell, "_returns").arraySize < 32 || Field(cell, "_traps").arraySize != 7)
+                throw new InvalidOperationException("Missing release sites or traps.");
             Links(root, "_food", 3);
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
             foreach (string key in new[] { "_step", "_twitch", "_music" }) Link<AudioClip>(audio, key);
             Link<FlightFeed>(client, "_flight");
+            Link<Mesh>(client, "_recorder");
+            Link<Material>(client, "_paint");
             Link<Camera>(client, "_camera");
             if (Link<CaptureEvents>(cell, "_events") != Link<CaptureEvents>(root, "_events") ||
                 Link<RoundFeed>(client, "_feed") != Link<RoundFeed>(root.GetComponent<RoundHud>(), "_feed"))

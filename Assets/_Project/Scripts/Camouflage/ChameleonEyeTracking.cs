@@ -54,7 +54,7 @@ namespace Chameleon.Camouflage
             {
                 _left.Restore(); _right.Restore(); ResetTongue(); return;
             }
-            if (_morph.IsOwner)
+            if (_morph.IsOwner && _morph.NetworkObject.IsPlayerObject)
                 _morph.PublishPose(_heldFrame == Time.frameCount, _motion && _motion.LocalInput?.BreathHeld == true,
                     _left.Angles, _right.Angles);
             var posture = _morph.Pose;

@@ -22,6 +22,9 @@ namespace Chameleon.Core
         private NetworkLocomotion _movement;
         private ChameleonCamouflage _mask;
         private PoacherController _hunter;
+        private WildChameleon _bot;
+        public bool IsBot { get; private set; }
+        public ulong ActorId { get; private set; }
         private bool _held, _sent;
         private ulong _cutVictim = LobbyState.Nobody;
         private double Now => NetworkManager.ServerTime.Time;
@@ -60,7 +63,11 @@ namespace Chameleon.Core
         {
             if (IsServer) _role.Value = _hunter ? PlayerRole.Poacher : PlayerRole.Chameleon;
             if (_hunter) return;
-            _events.Players[OwnerClientId] = this;
+            IsBot = !NetworkObject.IsPlayerObject;
+            // NGO client IDs occupy the low range. Reserve the high bit for wild avatars.
+            ActorId = IsBot ? NetworkObjectId | (1UL << 63) : OwnerClientId;
+            if (IsServer && IsBot) _bot = new WildChameleon(this, _movement);
+            _events.Players[ActorId] = this;
             _state.OnValueChanged += Changed;
             _revealUntil.OnValueChanged += RevealChanged;
             _release.OnValueChanged += Released;
@@ -76,8 +83,9 @@ namespace Chameleon.Core
             _state.OnValueChanged -= Changed;
             _revealUntil.OnValueChanged -= RevealChanged;
             _release.OnValueChanged -= Released;
-            if (_events.Players.TryGetValue(OwnerClientId, out var current) && current == this)
-                _events.Players.Remove(OwnerClientId);
+            if (_events.Players.TryGetValue(ActorId, out var current) && current == this)
+                _events.Players.Remove(ActorId);
+            _bot = null;
             _motor.enabled = true;
             _held = _sent = false;
         }
@@ -89,7 +97,7 @@ namespace Chameleon.Core
             _mask.ForceNormal();
             if (!IsFree) Follow();
             else _movement.Publish(0, false);
-            _events.Publish(OwnerClientId, next);
+            _events.Publish(ActorId, next);
         }
 
         private void Released(ReleasePose previous, ReleasePose pose)
@@ -116,14 +124,12 @@ namespace Chameleon.Core
             return true;
         }
 
-        internal void ServerInspect(MaskTarget target, bool inspectingCopy = false)
+        internal void PublishExit() => _movement.Publish(0, false);
+
+        internal void ServerInspect(MaskTarget target)
         {
-            if (!IsServer || !IsSpawned || !IsFree || !_mask || _mask.State != CamoState.Hidden ||
-                _mask.TargetId != target.TargetId) return;
-            // In Camp the hunter must track the actual copy. Checking the original
-            // only reveals nearby, material-based camouflage in the test scenes.
-            if (inspectingCopy != _mask.IsProp) return;
-            if (!inspectingCopy && !target.InReach(Center, _mask.Config.AimDistance)) return;
+            if (!IsServer || !IsSpawned || !IsFree || !_mask || !target || _mask.TargetId != target.TargetId) return;
+            if (!_mask.IsProp && (_mask.State != CamoState.Hidden || !target.InReach(Center, _mask.Config.AimDistance))) return;
             _revealUntil.Value = Now + _config.RevealSeconds;
         }
 
@@ -161,7 +167,7 @@ namespace Chameleon.Core
         [Rpc(SendTo.Server)]
         private void ActionRpc(RoundCommand action, int value, Vector3 aim, RpcParams rpc = default)
         {
-            if (!IsServer || rpc.Receive.SenderClientId != OwnerClientId || _hunter || !_events.Round) return;
+            if (!IsServer || rpc.Receive.SenderClientId != OwnerClientId || IsBot || _hunter || !_events.Round) return;
             _events.Round.Execute(this, action, value, aim);
         }
 
@@ -169,19 +175,19 @@ namespace Chameleon.Core
         [Rpc(SendTo.Server)]
         private void CutRpc(bool held, RpcParams rpc = default)
         {
-            if (!IsServer || rpc.Receive.SenderClientId != OwnerClientId || _hunter) return;
-            _held = held && IsFree;
+            if (!IsServer || rpc.Receive.SenderClientId != OwnerClientId || IsBot || _hunter) return;
+            _held = held && IsFree && !_mask.IsProp;
             if (!_held) CancelCut();
         }
 
-        private void CancelCut()
+        internal void CancelCut()
         {
             _cutStarted.Value = -1;
             _cutVictim = LobbyState.Nobody;
             _held = false;
         }
 
-        private bool CanCut(PoacherController hunter) => IsFree && hunter && hunter.Carrying &&
+        private bool CanCut(PoacherController hunter) => IsFree && !_mask.IsProp && hunter && hunter.Carrying &&
             CaptureQuery.InCone(-hunter.transform.forward, transform.position - hunter.transform.position, _config.CutArc) &&
             Vector3.Distance(Center, hunter.CarryAnchor.position) <= _config.CutReach &&
             CaptureQuery.Visible(Center, hunter.CarryAnchor.position, transform, hunter.transform);
@@ -208,9 +214,10 @@ namespace Chameleon.Core
         private void Update()
         {
             if (!IsSpawned || _hunter || RoundOver) return;
+            if (IsBot) { _bot?.Tick(Now); return; }
             if (IsServer && _held) UpdateCut();
             if (!IsOwner || _player.LocalInput == null) return;
-            bool held = IsFree && _player.LocalInput.InteractHeld;
+            bool held = IsFree && !_mask.IsProp && _player.LocalInput.InteractHeld;
             if (_sent != held)
             {
                 _sent = held;
@@ -250,7 +257,7 @@ namespace Chameleon.Core
         {
             Transform anchor = null;
             if (State == PlayerCaptureState.Caught && _events.Hunter) anchor = _events.Hunter.CarryAnchor;
-            if (State == PlayerCaptureState.Caged && _events.Cell) anchor = _events.Cell.Anchor(OwnerClientId);
+            if (State == PlayerCaptureState.Caged && _events.Cell) anchor = _events.Cell.Anchor(ActorId);
             if (anchor) transform.SetPositionAndRotation(anchor.position, anchor.rotation);
         }
     }

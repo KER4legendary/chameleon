@@ -49,7 +49,7 @@ MonoBehaviour:
   <CutReach>k__BackingField: 1.5
   <CutSeconds>k__BackingField: 2
   <DropDistance>k__BackingField: 1.2
-  <EscapeSeconds>k__BackingField: 1
+  <EscapeSeconds>k__BackingField: 5
   <CutArc>k__BackingField: 140
   <CameraReturn>k__BackingField: 8
   <HipShift>k__BackingField: 0.028

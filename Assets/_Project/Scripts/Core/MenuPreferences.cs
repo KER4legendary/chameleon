@@ -6,6 +6,10 @@ namespace Chameleon.Core
     public static class MenuPreferences
     {
         private const string Prefix = "Chameleon.Menu.";
+        public static float HudSize { get; private set; } = 1;
+        public static bool Clicks { get; private set; } = true;
+        internal static void SetHudSize(int value) => HudSize = Mathf.Clamp(value, 80, 110) * .01f;
+        internal static void ToggleClicks() => Clicks = !Clicks;
         public static float Sensitivity { get; private set; } = 1f;
         public static bool AnimateMap { get; private set; } = true;
         public static bool Fullscreen { get; private set; }
@@ -13,6 +17,8 @@ namespace Chameleon.Core
 
         internal static void Load()
         {
+            SetHudSize(PlayerPrefs.GetInt(Prefix + "HudSize", 100));
+            Clicks = PlayerPrefs.GetInt(Prefix + "Clicks", 1) != 0;
             SetVolume(PlayerPrefs.GetInt(Prefix + "Volume", 100));
             SetSensitivity(PlayerPrefs.GetInt(Prefix + "Look", 100));
             AnimateMap = PlayerPrefs.GetInt(Prefix + "Map", 1) != 0;
@@ -35,6 +41,8 @@ namespace Chameleon.Core
             PlayerPrefs.SetInt(Prefix + "Look", Mathf.RoundToInt(Sensitivity * 100));
             PlayerPrefs.SetInt(Prefix + "Map", AnimateMap ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "Fullscreen", Fullscreen ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "HudSize", Mathf.RoundToInt(HudSize*100));
+            PlayerPrefs.SetInt(Prefix + "Clicks", Clicks ? 1 : 0);
             PlayerPrefs.Save();
         }
     }

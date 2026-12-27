@@ -1,0 +1,196 @@
+"""Verify the shipped Camp scene without the editor. Distances are in metres, Z is up here."""
+from functools import lru_cache
+import math
+import re
+import wave
+from effects import SOUNDS
+import numpy as np
+from check_routes import vector
+from placement import surface
+from unity_scene import P
+
+
+def xyz(body,key):
+    return np.asarray(vector(body,key))[[0,2,1]]
+
+
+def field(scene,key):
+    return scene.split('  '+key+':')[1].split('--- !u!')[0].split('\n  _')[0]
+
+
+@lru_cache(None)
+def vertices(path):
+    # Position, normal and RGBA8 in the Mesh stream emitted by unity_scene.asset.
+    text=path.read_text()
+    raw=bytes.fromhex(re.search('_typelessdata: (.*)',text)[1])
+    v=np.frombuffer(raw,'<f4').reshape(-1,7)[:,[0,2,1]]
+    assert np.isfinite(v).all(),path
+    return v
+
+
+def approaches(solids):
+    # Terrain samples at 1/3 m, one hunter-sized clearance test per cell.
+    # This is an offline smoke test. Unity's Check walkable routes also bakes the full mesh colliders.
+    from collections import deque
+    from sites import SITES
+    tiles=np.zeros((433,433))
+    for i in range(4):
+        for j in range(4):
+            path=P/'Art/Camp'/f'Soil_{i}{j}.asset'
+            samples=vertices(path).reshape(109,109,3)
+            tiles[i*108:i*108+109,j*108:j*108+109]=samples[:,:,2].T
+    floor=tiles[72:361,72:361].copy()
+    x,y=np.mgrid[-144:145,-144:145]/3
+    # Prefer the stairs and the deck over the space beneath them at the lookout.
+    ramp=(abs(x+11)<=.68)&(y>=-2.31)&(y<2.11)
+    floor[ramp]=(y[ramp]+2.3)*(3/4.41)
+    floor[(abs(x+11)<=2.19)&(abs(y-4)<1.9)]=3
+    floor[(abs(x+30)<.92)&(abs(y+14.01)<2.985)]=.094
+    blocked=np.zeros_like(floor,bool)
+    for name,p,e,r in solids:
+        area=(abs(x-p[0])<sum(e[:2])+.5)&(abs(y-p[1])<sum(e[:2])+.5)
+        height=floor[area]
+        dx,dy=x[area]-p[0],y[area]-p[1]
+        a=np.maximum(abs(dx*r[0,0]+dy*r[1,0])-e[0],0)
+        b=np.maximum(abs(dx*r[0,1]+dy*r[1,1])-e[1],0)
+        blocked[area]|=(a*a+b*b<.39**2)&(p[2]+e[2]>height+.29)&(p[2]-e[2]<height+1.84)
+    def cell(a,b):
+        return round(a*3+144),round(b*3+144)
+    queue=deque([cell(0,20)])
+    reached=set(queue)
+    while queue:
+        i,j=queue.popleft()
+        for u,v in [(i-1,j),(i+1,j),(i,j-1),(i,j+1)]:
+            if not (0<=u<len(x) and 0<=v<len(y)) or (u,v) in reached or blocked[u,v]:continue
+            if abs(floor[i,j]-floor[u,v])>.334:continue
+            reached.add((u,v))
+            queue.append((u,v))
+    goals=dict(SITES, Lookout=(-11,3), Pier=(-30,-16), Stair=(-11,-2.67),
+               Rope=(-12.24,1.54), Landing=(-9.64,-3.72))
+    for name,(u,v) in goals.items():
+        assert cell(u,v) in reached,('unreachable',name)
+    line=[cell(32,j/3) for j in range(-6,31)]
+    assert all(c in reached for c in line) and all(abs(floor[a]-floor[b])<=.334 for a,b in zip(line,line[1:])), 'mine'
+    print('Terrain and solid boxes:',len(reached),'reachable samples, all 8 landmarks, mine, pier, stairs and ropes clear')
+
+
+def check():
+    for clip in SOUNDS:
+        with wave.open(str(P/'Audio'/(clip+'.wav')),'rb') as sound:
+            assert sound.getnchannels()==1 and sound.getframerate()==24000 and sound.getnframes()>3000,clip
+    scene=(P/'Scenes/Camp.unity').read_text()
+    book=(P/'Configs/PropBook.asset').read_text()
+    art={re.search('guid: (.*)',p.read_text())[1]:p.with_suffix('') for p in (P/'Art/Camp').glob('*.asset.meta')}
+    ids=set(re.findall(r'^--- !u!\d+ &(\d+)',scene,re.M))
+    assert set(re.findall(r'\{fileID: (-?\d+)\}',scene)) <= ids|{'0'}
+    assert 'ProtocolVersion: 15' in scene
+    for key,count in dict(_bits=10,_sounds=19,_spots=50,_returns=76,_traps=7,_sites=8,
+                          _fixtures=6,_lights=2,_hands=2,_evidenceSpots=6).items():
+        assert field(scene,key).count('  - {')==count,key
+    labels=re.findall('  - Name: (.*)',book.split('  Rules:')[1])
+    assert len(set(labels))==len(labels)
+    assert len(labels)==85 and book.count('    Sockets:')==85
+    assert 'Ability:' not in book and 'Reaction:' not in book
+    assert book.count('    - Position:')==book.count('      Direction:')>=85
+    solids=[]
+    props={}
+    masks={}
+    for obj in scene.split('--- !u!1 &')[1:]:
+        if 'm_LocalPosition:' not in obj:continue
+        name=obj.split('  m_Name: ')[1].splitlines()[0]
+        angle=-2*math.asin(vector(obj,'m_LocalRotation')[1])
+        s=vector(obj,'m_LocalScale')[0]
+        p=xyz(obj,'m_LocalPosition')
+        c,t=math.cos(angle),math.sin(angle)
+        rot=np.array([[c,-t,0],[t,c,0],[0,0,1]])
+        for block in obj.split('BoxCollider:')[1:]:
+            if 'm_IsTrigger: 1' in block.split('--- !u!')[0]:continue
+            solids.append((name,p+s*rot@xyz(block,'m_Center'),xyz(block,'m_Size')*.5*s,rot))
+        if 'MeshCollider:' in obj and name.startswith(('cover_log','cover_rock')):
+            mesh=re.search(r'm_Mesh: \{fileID: 4300000, guid: (\w+)',obj)
+            v=vertices(art[mesh[1]])*s
+            center=(v.min(0)+v.max(0))*.5
+            solids.append((name,p+rot@center,np.ptp(v,axis=0)*.5,rot))
+        if '_targetId:' in obj:
+            target=int(re.search(r'_targetId: (\d+)',obj)[1])
+            label=re.search('_displayName: (.*)',obj)[1]
+            assert target not in masks and labels[int(re.search(r'_rule: (\d+)',obj)[1])]==label,name
+            assert not name.startswith(('Safe','Police','Iron cage','Clue','Trap','Recorder','Chameleon','Poacher')),name
+            masks[target]=label
+        if not name.startswith('Prop ') and name not in ('Cattails','ShoreBoulders'):continue
+        mesh=re.search(r'm_Mesh: \{fileID: 4300000, guid: (\w+)',obj)
+        local=vertices(art[mesh[1]])*s
+        v=local@rot.T+p
+        if not name.startswith('Prop '):
+            assert not ((abs(v[:,0]+30)<.95)&(abs(v[:,1]+13.81)<3.15)).any(),name
+            continue
+        assert 'm_IsTrigger: 1' in obj and '_targetId:' in obj,name
+        ref=obj.rsplit('--- !u!114 &',1)[1].splitlines()[0]
+        props[ref]=(name,p,v.min(0),v.max(0),np.linalg.norm(local[:,:2],axis=1).max(),v)
+    assert sorted(masks)==list(range(300001,300001+len(masks)))
+    assert set(masks.values())==set(labels)
+    assert len(props)==len(masks)-108 and len(labels)>=18+40
+
+    # Check every permitted permutation by reserving the largest rotated/scaled footprint at every slot.
+    reserved={}
+    groups=field(scene,'_groups').split('  - Items:')[1:]
+    for group in groups:
+        refs=re.findall(r'fileID: (\d+)',group)
+        normals=group.split('    Normals:')[1].split('    - ')[1:]
+        assert len(refs)==len(normals)
+        radius=1.07*max(props[i][4] for i in refs)
+        for ref,normal in zip(refs,normals):
+            name,p,*_=props[ref]
+            z,n=surface(*p[:2])
+            assert abs(z-p[2])<.001 and np.allclose(n,xyz('n: '+normal,'n'),atol=.0002),name
+            assert ref not in reserved
+            reserved[ref]=radius
+    assert len(masks)==298 and len(groups)==13 and len(reserved)==84
+    seen=[]
+    for ref,(name,p,lo,hi,r,v) in props.items():
+        for other,pos,a,b,d,key in seen:
+            if key in reserved or ref in reserved:
+                assert np.linalg.norm((pos-p)[:2])>reserved.get(ref,r)+reserved.get(key,d),(name,other)
+            else:
+                assert not (np.minimum(hi,b)-np.maximum(lo,a)>.022).all(),(name,other)
+        seen.append((name,p,lo,hi,r,ref))
+        for other,o,e,rot in solids:
+            if np.linalg.norm(o-p)>10:continue
+            if ref in reserved:
+                d=np.maximum(abs((p-o)@rot)-e,0)
+                assert d[2]>.93 or np.linalg.norm(d[:2])>reserved[ref],(name,other)
+            else:
+                assert (abs((v-o)@rot)<e-.017).all(axis=1).sum()<=4,(name,other)
+    for key in ['_returns','_spots']:
+        for j,point in enumerate(field(scene,key).split('  - ')[1:]):
+            p=xyz('point: '+point,'point')
+            for name,o,e,rot in solids:
+                assert not (abs((p-o)@rot)<e+.4).all(),(key,j,name)
+            for name,pos,a,b,r,ref in seen:
+                if ref in reserved:
+                    assert np.linalg.norm((pos-p)[:2])>reserved[ref]+.4,(key,j,name)
+                else:
+                    assert not ((p+.44>a).all() and (p-.44<b).all()),(key,j,name)
+    # From a chameleon's chest, a table can block the bottom of a target.
+    # Check that a ray to the upper near edge of each elevated trigger is clear at a real approach.
+    probes={'Kettle':(1.45,27.086,.68), 'Lamp':(.31,26.692,.68), 'Quilt':(-.562,25.375,.68),
+            'Mug':(-.437,26.588,.68), 'Smoker':(-25.152,11.115,.64),
+            'Honey':(-26.306,12.033,.38), 'Tools':(22.445,-5.085,.38)}
+    for key,origin in probes.items():
+        name,p,lo,hi,_,_=next(obj for obj in seen if obj[0].split()[1]==key and np.linalg.norm(obj[1]-origin)<3)
+        origin=np.asarray(origin)
+        dest=np.clip(origin,lo,hi)
+        dest[2]=hi[2]
+        assert np.linalg.norm(dest-origin)<1.5,name
+        for other,pos,e,rot in solids:
+            if np.linalg.norm(pos-origin)>8:continue
+            base=(origin-pos)@rot
+            ray=(dest-origin)@rot+1e-10
+            a,b=(-e-base)/ray,(e-base)/ray
+            assert max(0,np.minimum(a,b).max())>=min(1,np.maximum(a,b).min()),(name,other)
+    approaches(solids)
+    print(len(labels),'forms,',len(masks),'targets,',len(groups),'groups,',len(reserved),'slots, returns and flies clear')
+
+
+if __name__=='__main__':
+    check()

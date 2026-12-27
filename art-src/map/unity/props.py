@@ -121,6 +121,11 @@ def movable():
             m.box((t*1.94,w*.5*s,.738+t*t*.19),(.54,.218,.14),'ce8d4a',rot=turn(-s*t*.464))
     for x in [-2.08,-1.09,.5,2.08]:
         m.box((x,0,.578+.07*x*x),(.32,1.63-.23*x*x,.114),pick(PLANK))
+    from collection import model
+    m.put(model('Net'),(-.35,0,.187),scale=.699)
+    for s in (-1,1):
+        m.beam((1.184,s*.68,.861),(-1.707,s*.71,.879),.042,'e9ba62')
+        m.box((-1.579,s*.702,.887),(.612,.161,.064),BEAM)
     place('Pond','cover_boat_01',-23.6,-24.8,m,37,collider=box_collider(4.19,1.42,.84),
           mask=('Лодка','OakWood','a86638'),r=2.14,z=-.34)
 

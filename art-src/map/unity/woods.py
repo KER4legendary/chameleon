@@ -1,6 +1,6 @@
 """Foliage silhouettes, the forest edge and small ground details."""
 from geometry import Mesh, turn, pick, rand, rng, tint, cos, sin, tau, pi, hypot, V
-from land import place, free, height, road_dist, road, bank, creek, ravine, gully
+from land import place, free, height, road_dist, road, bank, creek, ravine, gully, RAVINE_RAILS
 from unity_scene import asset
 
 BARK='77462c'
@@ -28,11 +28,18 @@ def tree(kind,index):
     r=.32 if birch else .49
     h=rand(3.2,4.4)
     if kind=='OldOak': r,h=1.36,5.25
+    r*=1+.09*sin(index*3.6)
     wood=BIRCH if birch else BARK
     m.profile((0,0,0),[(-.5,r*1.58),(.12,r*1.48),(.47,r*1.12),(h*.6,r*.81),(h,r*.62)],wood)
     for i in range(6):
         a=tau*i/6+rand(-.25,.25)
         m.beam((cos(a)*r*.64,sin(a)*r*.64,1.12),(cos(a)*r*2.35,sin(a)*r*2.35,-.11),r*.54,wood,.095,6)
+    for i in range(3):
+        a=i*1.1+index
+        m.ball((r*1.26*cos(a),r*1.26*sin(a),.16),(.38*r,.67*r,.23),'628637',7,turn(a),.13)
+    if index%2==0:
+        m.beam((0,0,h*.45),(.95,.11,h*.61),.106,BARK,.036)
+        m.beam((.61,.07,h*.55),(.78,-.2,h*.67),.046,BARK,.012)
     if kind=='Fir':
         for j,(z,radius) in enumerate([(1.35,2.38),(2.93,2.02),(4.33,1.56),(5.63,1.14)]):
             m.profile((0,0,z),[(0,.68*radius),(.25,radius),(.43,.98*radius),
@@ -62,10 +69,15 @@ def tree(kind,index):
     return m
 
 
+from sites import building
+
 def flora():
     for k,n in [('Birch',3),('Oak',5),('Fir',1)]:
         for j in range(n):
-            asset(k+str(j),tree(k,j))
+            tree_mesh=tree(k,j)
+            for p,n,c,f in tree_mesh.parts:
+                p[:,0]+=p[:,2]*.046*sin(j+1)
+            asset(k+str(j),tree_mesh)
     for i in range(5):
         b=Mesh()
         b.beam((0,0,-.17),(0,0,.7),.12,BARK)
@@ -113,7 +125,13 @@ def flora():
     for i in range(260):
         x,y=rand(-52,52),rand(-52,52)
         if hypot(x,y-20)<14 or bank(x,y)<.76 or road_dist(x,y)<2.65 or ravine(x,y)[0]<2.5 or not free(x,y,1.6): continue
-        place('Understory',f'Fern_{i}',x,y,'Hazel'+str(i%5),rand(-180,180),rand(.37,.78),r=.75)
+        # Keep the original distribution stream and obstacle budget for later batches.
+        angle,scale=rand(-180,180),rand(.37,.78)
+        if building(x,y):
+            from land import OBSTACLES
+            OBSTACLES.append((x,y,.75))
+        else:
+            place('Understory',f'Fern_{i}',x,y,'Hazel'+str(i%5),angle,scale,r=.75)
 
 
 def stone(m,p,r,c=None):
@@ -126,13 +144,22 @@ def banks():
         y=rand(-4.9,45)
         x=gully(y)+pick([-1,1])*rand(.42,2.25)
         if ravine(x,y)[1]<.81 or not free(x,y,.76):continue
-        r=rand(.41,1.31)
-        stone(g,(x,y,height(x,y)+.13),r)
+        r=rand(.18,.48)
+        stone(g,(x,y,height(x,y)-.12),r)
     for i in range(100):
         y=rand(-5,45)
         x=gully(y)+pick([-1,1])*rand(1.61,2.34)
         if ravine(x,y)[1]>.8 and free(x,y,.6):
-            stone(g,(x,y,height(x,y)-.12),rand(.29,.83))
+            stone(g,(x,y,height(x,y)-.08),rand(.15,.36))
+    for rail in RAVINE_RAILS:
+        for x,y in rail:
+            h=height(x,y)
+            g.box((x,y,h+.51),(.24,.24,1.32),BARK,.035)
+            if (x,y) in (rail[0],rail[-1]):
+                g.box((x,y,h+1.12),(.28,.28,.14),'ffc45e',.025)
+        for (x,y),(u,v) in zip(rail,rail[1:]):
+            for h in (.38,.91):
+                g.bar((x,y,height(x,y)+h),(u,v,height(u,v)+h),.15,'ac6b3b')
     place('Ridge','ExposedRock',0,0,g,z=0)
     reeds=Mesh()
     lilies=Mesh()
@@ -145,8 +172,12 @@ def banks():
             y=creek(x)+pick([-1,1])*rand(1.7,2.15)*hypot(1,5*(creek(x+.1)-creek(x-.1)))
         if not free(x,y,.37) or bank(x,y)<-.6 or abs(x+12)<1.9: continue
         z=height(x,y)
+        # Leave the hut entrance, jetty and mooring clear. Preserve the random stream
+        # so the rest of the existing shoreline and forest do not move.
+        clear = -33.8<x<-28.1 and -17.5<y<-8
+        target = Mesh() if clear else reeds
         if i%2==0:
-            stone(shore,(x,y,z),rand(.31,.98))
+            stone(Mesh() if clear else shore,(x,y,z),rand(.31,.98))
             continue
         for j in range(9):
             b=rand(0,tau)
@@ -154,14 +185,14 @@ def banks():
             h=rand(.68,1.69)
             tip=(u+.29*cos(b),v+.29*sin(b),z+h)
             if j<2:
-                reeds.beam((u,v,z-.35),tip,.036,'788537',n=5)
-                reeds.beam(tip,(tip[0],tip[1],tip[2]+.39),.097,'92472b',n=6)
+                target.beam((u,v,z-.35),tip,.036,'788537',n=5)
+                target.beam(tip,(tip[0],tip[1],tip[2]+.39),.097,'92472b',n=6)
             else:
-                reeds.ball((u,v,z+.32*h),(.127,.096,h*.63),pick(['76922f','91ae37','4c792e']),6,turn(b,.43))
+                target.ball((u,v,z+.32*h),(.127,.096,h*.63),pick(['76922f','91ae37','4c792e']),6,turn(b,.43))
     for i in range(22):
         x,y=-30+rand(-6,6),-20+rand(-6,6)
         if bank(x,y)>-1.42: continue
-        lilies.ball((x,y,-.277),(.54,.44,.067),pick(['95b533','86aa39','8ca731']),10)
+        lilies.ball((x,y,-.277),(.54*(1+.25*sin(i)),.44*(1+.25*sin(i)),.067),pick(['95b533','86aa39','8ca731']),10)
         if i%3==0:
             for j in range(7):
                 a=tau*j/7
@@ -180,6 +211,7 @@ def scatter():
                 x,y=tx*26+rand(0,26),ty*26+rand(0,26)
                 if bank(x,y)<.53 or ravine(x,y)[0]<2.42 or road_dist(x,y)<2 or hypot(x,y-20)<11.8 or not free(x,y,.06): continue
                 z=height(x,y)
+                before,size=len(grass.parts),grass.size
                 if i%12==0:
                     for j in range(3):
                         u,v=x+rand(-.39,.39),y+rand(-.38,.38)
@@ -202,6 +234,9 @@ def scatter():
                         c=pick(['a6bc43','b9c84e','749231','94ad3a'])
                         grass.add(ps,fs,[tint(c,.6),tint(c,.6),tint(c,1),tint(c,1),tint(c,1.22)])
                         grass.add(ps,V(fs)[:,::-1],c)
+                if building(x,y):
+                    del grass.parts[before:]
+                    grass.size=size
             place('Wildflowers',f'Meadow_{tx+2}{ty+2}',0,0,grass,z=0,shadows=False)
     m=Mesh()
     for i in range(680):

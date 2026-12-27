@@ -160,6 +160,7 @@ Material:
     m_Floats:
     - _Water: {int(name=='Brook')}
     - _Grass: {int(name=='Meadow')}
+    - _Wind: {dict(Foliage=1,Canopy=2,Linens=3,Float=4,Flame=5).get(name,0)}
     - _Cull: 2
     - _ZWrite: 1
     m_Colors:
@@ -180,13 +181,20 @@ def template(class_id,start,end):
     return BOOT.split(f'--- !u!{class_id} &{start}\n')[1].split('--- !u!',1)[0].split(end)[0]
 
 
-def node(group,name,pos=(0,0,0),model=None,angle=0,scale=1,collider=None,mask=None,mat='Paint',shadows=True):
+def node(group,name,pos=(0,0,0),model=None,angle=0,scale=1,collider=None,mask=None,mat='Paint',shadows=True,
+         bake_shadow=True):
     if group not in groups: groups[group]=10000+len(groups)*10
     go=20000+len(nodes)*20
     parts=[]
     if model:
+        if group in ('Trees','Forest edge','Understory','Shrubs') and model.startswith(('Oak','Birch','Fir','Hazel')):
+            mat='Canopy'
+        if name=='Laundry': mat='Linens'
+        if name=='Campfire': mat='Flame'
+        if name=='Lilies': mat='Float'
+        if name=='Cattails' or group=='Wildflowers': mat='Foliage'
         mesh=assets[model]
-        if shadows:
+        if shadows and bake_shadow:
             sunlight.cast(model,pos,angle,scale)
         parts.append((33,template(33,1545761937,'  m_Mesh:')+'  m_Mesh: '+mesh+'\n'))
         renderer=template(23,1545761935,'###')
@@ -288,6 +296,16 @@ def finish():
     lighting.install()
     node('Session','CampDirector')
     nodes[-1][-2].append(script('UI/CaptureHud', '  _events: '+gameplay.config('CaptureEvents')+'\n'))
+    expansion.evidence()
+    import quarters, landmarks, placement
+    quarters.camp()
+    quarters.room()
+    landmarks.build()
+    placement.populate()
+    import book
+    book.bind()
+    assert all(len(o[-2])<=18 for o in nodes)
+    assert 20000+20*len(nodes)<49000
     main=BOOT.split('--- !u!1 &1545761934')[0]
     main+=('--- !u!1 &1707069596'+BOOT.split('--- !u!1 &1707069596')[1]).split('--- !u!1660057539')[0]
     main=main.replace('Assembly-CSharp::Chameleon.Core.GameNetworkUI','Assembly-CSharp::Chameleon.Core.GameNetworkUI\n  _sessionTitle: Лагерь браконьера\n  _menuArt: '+ref(P/'Configs/MenuArt.asset',11400000))
@@ -298,7 +316,7 @@ def finish():
     main=main.replace('x: 0.38268343, y: 0, z: 0, w: 0.92387956','x: 0.34202014, y: 0, z: 0, w: 0.93969262')
     main=main.replace('orthographic: 0','orthographic: 1').replace('orthographic size: 5','orthographic size: 35.6')
     main=main.replace('near clip plane: 0.3','near clip plane: 0.08').replace('ConnectionApproval: 0','ConnectionApproval: 1')
-    main=re.sub(r'ProtocolVersion: [0-9]+','ProtocolVersion: 10',main)
+    main=re.sub(r'ProtocolVersion: [0-9]+','ProtocolVersion: 15',main)
     main=main.replace('AutoSpawnPlayerPrefabClientSide: 1','AutoSpawnPlayerPrefabClientSide: 0')
     main=main.replace('m_Fog: 0','m_Fog: 1').replace('m_FogMode: 3','m_FogMode: 1').replace('m_LinearFogStart: 0','m_LinearFogStart: 104')
     main=main.replace('m_FogColor: {r: 0.5, g: 0.5, b: 0.5','m_FogColor: {r: 1, g: 0.86, b: 0.62')

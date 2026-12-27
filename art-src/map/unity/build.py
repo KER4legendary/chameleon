@@ -17,5 +17,9 @@ if __name__ == '__main__':
     flora()
     banks()
     scatter()
+    from undergrowth import grow
+    grow()
     ground()
     finish()
+    from eyes import generate
+    generate()

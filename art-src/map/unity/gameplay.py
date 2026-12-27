@@ -1,28 +1,26 @@
 """Week 2 interaction markers, crossing limits and authored cage hierarchy."""
-from math import atan2, degrees, hypot, ceil
+from math import atan2, degrees, hypot
 import re
 import unity_scene as scene
-from land import height, gully, creek, road
+from land import height, gully, creek, road, crossing_sections, RAVINE_RAILS
 
 
 def config(name):
     return scene.ref(scene.P / 'Configs' / (name + '.asset'), 11400000)
 
 
-def barriers(label, curve, spans):
-    for index, (start, end) in enumerate(spans):
-        count = ceil((end - start) / 1.5)
-        for step in range(count):
-            x, z = curve(start + step * (end - start) / count)
-            u, v = curve(start + (step + 1) * (end - start) / count)
+def barriers(label, sections):
+    for index, points in enumerate(sections):
+        for step, ((x, z), (u, v)) in enumerate(zip(points, points[1:])):
             length = hypot(u - x, v - z)
             scene.node('Crossings', f'{label}_{index+1}_{step+1:02}', ((x + u)/2, (z + v)/2, 0),
                        angle=degrees(atan2(v - z, u - x)), collider=[((0, 0, 0), (length + .08, .24, 9))])
 
 
 def routes():
-    barriers('Ravine', lambda z: (gully(z), z), [(-5, 5.65), (8.35, 29.65), (32.35, 45)])
-    barriers('Stream', lambda x: (x, creek(x)), [(-23, -20.1), (-17.9, -12.56), (-11.44, 9.9), (12.1, 26)])
+    barriers('Ravine', RAVINE_RAILS)
+    barriers('Stream', crossing_sections(lambda x: (x, creek(x)),
+             [(-23, -20.1), (-17.9, -12.56), (-11.44, 9.9), (12.1, 26)]))
     water = next(row[-2] for row in scene.nodes if row[1] == 'KingfisherBrook')
     water.append(scene.script('Players/WaterZone', '  _pond: '+scene.vec((-30,-20,-.32))+
                               '\n  _radius: 8.6\n  _halfWidth: 1.8\n  _line:\n'+
@@ -62,14 +60,25 @@ def cage(go, pos, angle, parts, parent):
     assert go == 20040 and len(parts) == 3
     import expansion
     door, seat = 49000, 49020
-    seats = [(-.72,.59),(.72,.59),(-.72,-.59),(.72,-.59)]
-    exits = [(-.68,-1.92),(.68,-1.92),(-1.92,-.42),(-1.92,.42),
-             (.72,1.98),(-.72,1.98),(-1.36,-1.99),(.05,-2.36)]
+    seats = [(x,z,y) for y in (.19,1.57) for z in (-1.04,0,1.04) for x in (0,-1.08,1.08)]
+    seats.pop()  # five people and twelve wild chameleons
+    first, extras = seats[0], seats[1:]
+    from land import free, bank, ravine
+    # Positions only, with no new scene colliders. Always recheck against live physics.
+    returns = [(x,z,height(x,z)) for x in range(-36,37,6) for z in range(-36,37,6)
+               if free(x,z,1.25) and (z>=-8 or bank(x,z)>2) and ravine(x,z)[0]>3
+               and hypot(x-7.5,z-22)>8 and not (-5<x<5 and z>=22)]
+    from clearance import relocate
+    returns = relocate(returns)
+    traps = [p for group,_,p,*_ in scene.nodes if group=='Traps']
+    assert len(returns)>=32 and len(traps)==7
+    def vectors(points):
+        return ''.join('  - '+scene.vec(p)+'\n' for p in points)
     def links(base, points):
         return ''.join('  - '+scene.local(base+i*10+1)+'\n' for i in range(len(points)))
-    def anchors(base, label, points, y):
-        return ''.join(scene.entry(base+i*10, label+str(i+1),(x,z,y),180,1,[],go+1)
-                       for i,(x,z) in enumerate(points))
+    def anchors():
+        return ''.join(scene.entry(49100+i*10, 'Crew'+str(i+1),p,180,1,[],go+1)
+                       for i,p in enumerate(extras))
     scene.node('Camp', 'Door', model='CageDoor', shadows=False)
     door_parts = scene.nodes.pop()[-2]
     door_parts[1] = (23, door_parts[1][1].replace('m_CastShadows: 0','m_CastShadows: 1'))
@@ -78,8 +87,9 @@ def cage(go, pos, angle, parts, parent):
   _door: {scene.local(door+1)}
   _seat: {scene.local(seat+1)}
   _extraSeats:
-{links(49100,seats)}  _exits:
-{links(49200,exits)}''')
+{links(49100,extras)}  _returns:
+{vectors(returns)}  _traps:
+{vectors(traps)}''')
     def hierarchy(in_scene):
         # XXH32 of GlobalObjectId_V1-2 (scene) / V1-3 (prefab), fileID 20045.
         key = 2732981466 if in_scene else 2978857938
@@ -87,11 +97,10 @@ def cage(go, pos, angle, parts, parent):
         if in_scene: obj = obj.replace('  m_InScenePlaced: 0', '  m_InScenePlaced: 1')
         root = scene.entry(go, 'Iron cage' if in_scene else 'Cage', pos if in_scene else (0,0,0),
                            angle if in_scene else 0, 1, parts + [(114,obj),behaviour] + (expansion.scripts() if in_scene else []),
-                           parent if in_scene else 0, [door+1, seat+1] + [49101+i*10 for i in range(len(seats))] +
-                           [49201+i*10 for i in range(len(exits))])
-        return (root + scene.entry(door, 'Door', (-.66,-1.23,0), 0, 1, door_parts, go+1)
-                + scene.entry(seat, 'Seat', (0,0,.19), 180, 1, [], go+1)
-                + anchors(49100, 'Crew', seats, .19) + anchors(49200, 'Exit', exits, .09))
+                           parent if in_scene else 0, [door+1, seat+1] + [49101+i*10 for i in range(len(extras))])
+        return (root + scene.entry(door, 'Door', (-.66,-1.83,0), 0, 1, door_parts, go+1)
+                + scene.entry(seat, 'Seat', first, 180, 1, [], go+1)
+                + anchors())
     prefab = scene.P/'Prefabs/Cage.prefab'
     prefab.write_text(scene.HEAD + ''.join(line.rstrip()+'\n' for line in hierarchy(False).splitlines()))
     scene.meta(prefab)

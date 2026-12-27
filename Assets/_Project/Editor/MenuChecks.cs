@@ -17,6 +17,14 @@ namespace Chameleon.EditorTools
                 art.FadeOut <= 0 || art.FlightSeconds <= 0)
                 throw new InvalidOperationException("Check menu artwork and timings.");
 
+            foreach (var (w,h) in new[] { (1280,720), (1280,960), (1440,900), (1920,1080), (3440,1440), (3840,2160) })
+            foreach (float preference in new[] { .8f, 1f, 1.1f })
+            {
+                float scale = BreathStyle.HudScale(w, h, preference);
+                if (!(scale > 0) || w / scale < 1039 || h / scale < 623)
+                    throw new InvalidOperationException($"HUD clipped at {w}×{h}, scale {preference}.");
+            }
+
             int frames = 0;
             foreach (float aspect in new[] { 4f/3, 16f/10, 16f/9, 21f/9, 32f/9 })
             {

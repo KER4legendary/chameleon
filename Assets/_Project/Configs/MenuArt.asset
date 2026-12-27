@@ -11,6 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 94ad0e2339ed565b9cc48b5a2317e556, type: 3}
   m_Name: MenuArt
+  Click: {fileID: 8300000, guid: 313277e522a6592eb7b613eb7134090c, type: 3}
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.UI.MenuArt
   BreathGame: {fileID: 2800000, guid: e063f2f638e45b599b6d113c27831ca9, type: 3}
   Canopy: {fileID: 2800000, guid: 70786de47ca5520f9b0b5ac06d8680c2, type: 3}

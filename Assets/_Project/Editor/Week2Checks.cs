@@ -37,7 +37,7 @@ namespace Chameleon.EditorTools
             if (!config || !config.Swing || !config.Cage || config.Cage != Reference(cell, "_config") ||
                 config.Swing != Reference(hunter.GetComponent<NetSwing>(), "_config") ||
                 config != hunter.GetComponent<ChameleonController>().Config ||
-                (Vector3.Distance(cell.transform.position, new Vector3(7, 0, 22)) > .1f) ||
+                (Vector3.Distance(cell.transform.position, new Vector3(7.5f, 0, 22)) > .1f) ||
                 !cell.GetComponent<NetworkObject>() || !cell.Seat || !Reference(cell, "_door") ||
                 !hunterLogic.CarryAnchor || !hunter.GetComponent<ChameleonWobble>() ||
                 Reference(hunterLogic, "_events") != channel || Reference(All<CaptureHud>(scene).Single(), "_events") != channel)
@@ -79,7 +79,7 @@ namespace Chameleon.EditorTools
             var near = masks.Where(m => Vector2.Distance(new Vector2(m.transform.position.x, m.transform.position.z),
                 new Vector2(0, 20)) <= 12).ToArray();
             var furnishings = near.Where(m => m.transform.parent && m.transform.parent.name == "Cabin").ToArray();
-            if (near.Length != 6 || !near.Any(m => m.name.StartsWith("cover_barrel_")) ||
+            if (near.Length < 6 || !near.Any(m => m.name.StartsWith("cover_barrel_")) ||
                 !near.Any(m => m.name.StartsWith("cover_bush_")) || All<WaterZone>(scene).Length != 1)
                 throw new InvalidOperationException("Camp needs the bush, barrel, cabin surfaces and brook.");
             if (furnishings.Length != 4 || furnishings.Any(m => !m.IsConfigured || !m.GetComponent<BoxCollider>())
@@ -128,20 +128,28 @@ namespace Chameleon.EditorTools
 
             ulong carried = LobbyState.Nobody;
             int caged = 0;
-            foreach (var actor in players.Where(p => p != selected))
+            var bots = UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None).Where(p => p.IsSpawned && p.IsBot).ToArray();
+            if (bots.Length > Chameleon.Cage.Prisoners.Bots || bots.Any(b => b.NetworkObject.IsPlayerObject))
+                throw new InvalidOperationException("Wild avatar limit or ownership.");
+            var shelters = new System.Collections.Generic.HashSet<ulong>();
+            foreach (var actor in players.Where(p => p != selected).Concat(bots))
             {
-                if (actor.Role != PlayerRole.Chameleon || actor.GetComponent<CharacterController>().enabled != actor.IsFree)
-                    throw new InvalidOperationException($"Role or motor mismatch for {actor.OwnerClientId}.");
                 var mask = actor.GetComponent<ChameleonCamouflage>();
-                if (!mask || (actor.BlocksMask && (mask.State != CamoState.Normal || mask.TargetId != 0)))
-                    throw new InvalidOperationException($"Mask mismatch for {actor.OwnerClientId}.");
+                bool hidden = mask && mask.TargetId != 0;
+                if (actor.Role != PlayerRole.Chameleon ||
+                    actor.GetComponent<CharacterController>().enabled != (actor.IsFree && !hidden))
+                    throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
+                if (hidden && (!shelters.Add(mask.TargetId) || !MaskTargetRegistry.TryResolve(mask.TargetId, out _)))
+                    throw new InvalidOperationException($"Missing or shared shelter for {actor.ActorId}.");
+                if (!mask || (actor.BlocksMask && ((mask.State != CamoState.Normal && mask.State != CamoState.Revealed) || mask.TargetId != 0)))
+                    throw new InvalidOperationException($"Mask mismatch for {actor.ActorId}.");
                 if (actor.IsFree) continue;
                 bool inCell = actor.State == PlayerCaptureState.Caged;
-                var anchor = inCell ? cell.Anchor(actor.OwnerClientId) : hunter.CarryAnchor;
-                if ((inCell ? cell.Slot(actor.OwnerClientId) < 0 : carried != LobbyState.Nobody) || Vector3.Distance(actor.transform.position, anchor.position) > .05f)
-                    throw new InvalidOperationException($"Bad anchor or duplicate occupant for {actor.OwnerClientId}.");
+                var anchor = inCell ? cell.Anchor(actor.ActorId) : hunter.CarryAnchor;
+                if ((inCell ? cell.Slot(actor.ActorId) < 0 : carried != LobbyState.Nobody) || Vector3.Distance(actor.transform.position, anchor.position) > .05f)
+                    throw new InvalidOperationException($"Bad anchor or duplicate occupant for {actor.ActorId}.");
                 if (inCell) ++caged;
-                else carried = actor.OwnerClientId;
+                else carried = actor.ActorId;
             }
 
             var camera = UnityEngine.Object.FindObjectsByType<ChameleonOrbitCamera>(FindObjectsSortMode.None).Single();
@@ -163,6 +171,7 @@ namespace Chameleon.EditorTools
             var bounds = new Bounds(Vector3.zero, new Vector3(104, 46, 104));
             UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders,
                 0, new List<NavMeshBuildMarkup>(), sources);
+            sources.RemoveAll(source => source.component is Collider c && c.isTrigger);
             if (NavMesh.GetSettingsCount() == 0) throw new InvalidOperationException("Missing NavMesh agent.");
             var settings = NavMesh.GetSettingsByIndex(0);
             settings.agentRadius = .39f;
@@ -180,7 +189,20 @@ namespace Chameleon.EditorTools
                 var camp = Sample(new Vector3(0, 0, 20));
                 foreach (Transform spawn in roots.Single(t => t.name == "Spawns"))
                     CheckPath(Sample(spawn.position), camp, spawn.name);
-                CheckPath(Sample(new Vector3(7, 0, 20.25f)), camp, "Cage");
+                CheckPath(Sample(new Vector3(7, 0, 19.35f)), camp, "Cage");
+                foreach (Transform spot in roots.Single(t => t.name == "Evidence spots"))
+                    CheckPath(Sample(spot.position - spot.forward * 1.5f, .5f), camp, spot.name);
+                // Sample both sides close to the rail. A path across the passes alone can miss trapped players.
+                var physics = scene.GetPhysicsScene();
+                foreach (var rail in roots.Where(t => t.name.StartsWith("Ravine_")))
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var probe = rail.position + rail.forward * side + Vector3.up * bounds.extents.y;
+                    if (!physics.Raycast(probe, Vector3.down, out var hit, bounds.size.y,
+                            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        throw new InvalidOperationException("Missing bank at " + rail.name);
+                    CheckPath(Sample(hit.point, .5f), camp, rail.name);
+                }
                 foreach (Transform marker in roots.Single(t => t.name == "Passages"))
                 {
                     Vector3 delta = marker.forward * 3f;
@@ -188,12 +210,28 @@ namespace Chameleon.EditorTools
                     float length = CheckPath(a, b, marker.name);
                     if (length > 9) throw new InvalidOperationException("Detour at " + marker.name);
                 }
+                var landmarks = roots.Single(t => t.name == "Landmarks");
+                foreach (Transform site in landmarks)
+                {
+                    if (site.name == "Ramp") continue;
+                    Vector3 approach = site.position;
+                    if (site.name == "Lookout") approach += Vector3.back * 6.7f;
+                    CheckPath(Sample(approach), camp, site.name);
+                }
+                var mine = landmarks.Find("Mine").position;
+                if (CheckPath(Sample(mine + Vector3.back * 5, 1.5f),
+                    Sample(mine + Vector3.forward * 5, 1.5f), "Mine tunnel") > 13)
+                    throw new InvalidOperationException("Mine passage is blocked.");
+                Vector3 deck = landmarks.Find("Lookout").position;
+                if (CheckPath(Sample(deck + Vector3.back * 6.7f),
+                    Sample(deck + new Vector3(0,3,-1)), "Lookout ramp") > 9)
+                    throw new InvalidOperationException("Check the treehouse stairs.");
                 var trail = roots.Single(t => t.name == "MailboxTrail").Cast<Transform>().ToArray();
                 float trailLength = 0;
                 for (int i = 1; i < trail.Length; ++i)
                     trailLength += CheckPath(Sample(trail[i-1].position), Sample(trail[i].position), trail[i].name);
                 Debug.Log($"[Camp] Mailbox trail length {trailLength:0.0} m.");
-                Debug.Log("[Camp] Temporary NavMesh connected six starts, cage, bridge, two fords and two ravine passes.");
+                Debug.Log("[Camp] NavMesh connected the starts, cage, evidence spots, bridge, fords, ravine banks and passes.");
             }
             finally
             {
@@ -202,9 +240,9 @@ namespace Chameleon.EditorTools
             }
         }
 
-        private static Vector3 Sample(Vector3 p)
+        private static Vector3 Sample(Vector3 p, float radius = 1.25f)
         {
-            if (NavMesh.SamplePosition(p, out var hit, 1.25f, NavMesh.AllAreas)) return hit.position;
+            if (NavMesh.SamplePosition(p, out var hit, radius, NavMesh.AllAreas)) return hit.position;
             throw new InvalidOperationException("No walkable ground near " + p);
         }
 

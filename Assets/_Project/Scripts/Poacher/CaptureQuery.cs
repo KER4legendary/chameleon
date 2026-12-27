@@ -32,6 +32,16 @@ namespace Chameleon.Poacher
             Physics.SyncTransforms();
             PlayerCapture best = null;
             float limit = config.Reach;
+            // A hidden actor has no capsule. Use the original collider (including tiny triggers)
+            // throughout entry, observation and exit. Large props are reachable from their near face.
+            foreach (var player in events.Players.Values)
+            {
+                if (!player || !player.CanBeCaught || !player.Mask.IsProp ||
+                    !MaskTargetRegistry.TryResolve(player.Mask.TargetId, out var item)) continue;
+                if (!InReach(item, actor, origin, limit, config.ConeDegrees, out float distance)) continue;
+                limit = distance;
+                best = player;
+            }
             // SphereCast misses colliders already inside the starting sphere.
             foreach (var col in Physics.OverlapSphere(origin, config.CastRadius, Layers, Ignore))
                 Consider(col, actor, origin, config, events, ref best, ref limit);
@@ -46,7 +56,7 @@ namespace Chameleon.Poacher
             if (!(candidate is CharacterController)) return;
             foreach (var player in events.Players.Values)
             {
-                if (!player || player.Motor != candidate || !player.CanBeCaught) continue;
+                if (!player || player.Mask.IsProp || player.Motor != candidate || !player.CanBeCaught) continue;
                 Vector3 delta = player.transform.position - actor.position;
                 float distance = delta.magnitude;
                 if (distance > limit || !InCone(actor.forward, delta, config.ConeDegrees) ||
@@ -56,33 +66,24 @@ namespace Chameleon.Poacher
             }
         }
 
-        internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config,
-            CaptureEvents actors, out PlayerCapture disguised)
+        private static bool InReach(MaskTarget item, Transform actor, Vector3 origin, float limit,
+            float cone, out float distance)
         {
-            // A copy has only the player's capsule. Inspect it at its current position
-            // even if the original object is now far away.
-            disguised = null;
-            float closest = config.InspectReach;
-            foreach (var player in actors.Players.Values)
-            {
-                if (!player || !player.IsSpawned || !player.Mask || !player.Mask.IsProp) continue;
-                float distance = Mathf.Max(0, Vector3.Distance(origin, player.Center) - player.Motor.radius);
-                if (distance > closest || !InCone(actor.forward, player.Center - origin, config.ConeDegrees) ||
-                    !Visible(origin, player.Center, actor, player.transform)) continue;
-                closest = distance;
-                disguised = player;
-            }
-            if (disguised && MaskTargetRegistry.TryResolve(disguised.Mask.TargetId, out var original)) return original;
-            disguised = null;
+            distance = 0;
+            if (!item.ContactFrom(origin, actor, limit, out var point)) return false;
+            distance = Vector3.Distance(origin, point);
+            return InCone(actor.forward, point - origin, cone);
+        }
+
+        internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config)
+        {
+            // Select the very same surface whether occupied or empty. Resolve the occupant only on completion.
             MaskTarget best = null;
             float limit = config.InspectReach;
-            foreach (var col in Physics.OverlapSphere(origin, limit, Layers, Ignore))
+            foreach (var col in Physics.OverlapSphere(origin, limit, Layers, QueryTriggerInteraction.Collide))
             {
-                if (!MaskTargetRegistry.TryGet(col, out var item)) continue;
-                Vector3 point = item.ClosestTo(origin);
-                float distance = Vector3.Distance(origin, point);
-                if (distance > limit || !InCone(actor.forward, point - origin, config.ConeDegrees) ||
-                    !Visible(origin, point, actor, item.transform)) continue;
+                if (!MaskTargetRegistry.TryGet(col, out var item) ||
+                    !InReach(item, actor, origin, limit, config.ConeDegrees, out float distance)) continue;
                 limit = distance;
                 best = item;
             }

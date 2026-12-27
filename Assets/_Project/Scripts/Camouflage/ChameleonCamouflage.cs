@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Chameleon.Camouflage
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(CamouflageAim), typeof(CharacterController))]
+    [DefaultExecutionOrder(-20), DisallowMultipleComponent, RequireComponent(typeof(CamouflageAim), typeof(CharacterController))]
     public sealed class ChameleonCamouflage : NetworkBehaviour, ICamouflage, ILocomotionModifier
     {
         // Camp uses a server-owned charge. Boot and Glade retain their isolated tint exercises.
@@ -14,9 +14,28 @@ namespace Chameleon.Camouflage
         private bool InCamp => _capture && _capture.Match;
         public float SecondsLeft => IsSpawned ? _charge.Value.Remaining(NetworkManager.ServerTime.Time) : 0f;
         internal DisguiseCharge Charge => _charge.Value;
-        internal bool IsProp => InCamp && State == CamoState.Hidden;
-        internal float Settle => Mathf.Clamp01((float)(NetworkManager.ServerTime.Time - _charge.Value.StartedAt) /
-            Config.PropSettleSeconds);
+        internal bool IsProp => InCamp && IsSpawned && _capture.IsFree && _charge.Value.Target != 0;
+        internal double Now => NetworkManager.ServerTime.Time;
+        internal Transform Visual => _capture.Movement.Stride.Visual;
+        internal PropBook Book => _capture.Match.World.Book;
+        internal PlayerCapture Actor => _capture;
+        internal float Eyes => IsProp ? Charge.Eyes(Now, Config) : 0;
+        internal string Refusal => _reasonUntil > Now ? _reason : null;
+        private string _reason;
+        private double _reasonUntil;
+        private ObjectReservations _reservations;
+        private readonly ShelterAccess.Crowd _crowd = new();
+        private bool _requested;
+        private double _retry;
+        private readonly NetworkVariable<ColorTransition> _tint = new();
+        private double _sampleAt;
+        private Collider _cover;
+        private Color _average;
+        internal ColorTransition Tint => _tint.Value;
+        internal bool Colored => State == CamoState.ColorCamouflage;
+        private readonly NetworkVariable<Vector2> _look = new();
+        internal Vector2 Look => _look.Value;
+        private double _nextLook;
 
         private readonly NetworkVariable<CamoState> _state = new NetworkVariable<CamoState>(
             CamoState.Normal, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -45,15 +64,14 @@ namespace Chameleon.Camouflage
         public event Action EyesHoldRequested;
         public bool Revealed => _capture && _capture.Revealed;
         private bool Blocked => _capture && _capture.BlocksMask;
-        public CamoState State => Blocked ? CamoState.Normal : !InCamp ? _state.Value :
-            _charge.Value.Target != 0 && SecondsLeft > 0f ? CamoState.Hidden : CamoState.Normal;
-        public ulong TargetId => State == CamoState.Normal ? 0 : InCamp ? _charge.Value.Target : _targetId.Value;
+        public CamoState State => !InCamp ? (Blocked ? CamoState.Normal : _state.Value) :
+            !_capture.IsFree || _capture.RoundOver ? CamoState.Normal :
+            Revealed ? CamoState.Revealed : Charge.Mode;
+        public ulong TargetId => InCamp ? (IsProp ? Charge.Target : 0) : State == CamoState.Normal ? 0 : _targetId.Value;
         public float Calmness => _calmness == null ? 1f : Mathf.Clamp01(_calmness.Calmness);
-        // Match speed to the material transition so walking never breaks a just-completed morph.
-        public float SpeedMultiplier => State == CamoState.Normal ? 1f :
-            Mathf.Lerp(1f, _aim.Config.HiddenMoveMultiplier, Blend);
-        public float Blend => State == CamoState.Hidden ? 1f : State == CamoState.Normal || !IsSpawned ? 0f :
-            _timeline.Value.Sample(NetworkManager.ServerTime.Time);
+        public float SpeedMultiplier => InCamp ? (IsProp ? 0 : 1) : Mathf.Lerp(1f, Config.HiddenMoveMultiplier, Blend);
+        public float Blend => InCamp ? (IsProp ? 1 : 0) : State == CamoState.Hidden ? 1f :
+            State == CamoState.Normal || !IsSpawned ? 0f : _timeline.Value.Sample(Now);
         public bool IsEntering => State == CamoState.Morphing && _timeline.Value.To > _timeline.Value.From;
         public CamouflageConfig Config => _aim.Config;
 
@@ -67,13 +85,24 @@ namespace Chameleon.Camouflage
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) _charge.Value = DisguiseCharge.Full(Config.CapacitySeconds);
+            if (IsServer)
+            {
+                _charge.Value = DisguiseCharge.Full(Config.CapacitySeconds);
+                _tint.Value = default;
+            }
+            _charge.OnValueChanged += VisitChanged;
+            if (_charge.Value.Target != 0) VisitChanged(default, Charge);
             _aim.PrimaryPressed += OnPrimary;
             _aim.CancelPressed += CancelMask;
             ResetMeasurement();
         }
         public override void OnNetworkDespawn()
         {
+            _charge.OnValueChanged -= VisitChanged;
+            _reservations?.Release(_capture.ActorId, Charge);
+            _reservations = null;
+            _crowd.Restore(_motor, true);
+            _requested = false;
             _aim.PrimaryPressed -= OnPrimary;
             _aim.CancelPressed -= CancelMask;
             _canMeasure = false;
@@ -84,13 +113,18 @@ namespace Chameleon.Camouflage
         private bool ControlsMask => IsSpawned && IsOwner && IsClient;
         private void OnPrimary(MaskTarget candidate)
         {
-            if (State == CamoState.Normal) TryMorphTo(candidate); else CancelMask();
+            if (InCamp ? !IsProp : State == CamoState.Normal) TryMorphTo(candidate); else CancelMask();
         }
 
         public void TryMorphTo(MaskTarget target)
         {
-            if (!ControlsMask || Blocked || State != CamoState.Normal || !target ||
+            if (!ControlsMask || Blocked || (InCamp ? IsProp : State != CamoState.Normal) || !target ||
                 !MaskTargetRegistry.TryResolve(target.TargetId, out var unique) || unique != target) return;
+            if (InCamp)
+            {
+                if (SecondsLeft > 0) ShelterRpc(target.TargetId, Charge.Version);
+                return;
+            }
             var center = _motor.bounds.center;
             var surface = target.Surface;
             if (!surface || !surface.enabled) return;
@@ -99,36 +133,219 @@ namespace Chameleon.Camouflage
                 if (CamouflageAim.Pick(Camera.main, transform, center, Config) != target) return;
             }
             else if (Vector3.Distance(center, surface.ClosestPoint(center)) > Config.AimDistance) return;
-            if (InCamp)
-            {
-                if (SecondsLeft > 0) SetPropRpc(target.TargetId);
-                return;
-            }
             _targetId.Value = target.TargetId;
             Begin(0f, 1f);
         }
 
+        private bool Playing => IsSpawned && InCamp && !Blocked && !_capture.Movement.Riding &&
+            _capture.Match.State.Phase != RoundPhase.Lobby;
+        private bool Authorized(RpcParams rpc, uint version) => IsServer && Playing && !_capture.IsBot &&
+            rpc.Receive.SenderClientId == OwnerClientId && Charge.Version == version;
+
         [Rpc(SendTo.Server)]
-        private void SetPropRpc(ulong id, RpcParams rpc = default)
+        private void ShelterRpc(ulong id, uint version, RpcParams rpc = default)
         {
-            if (!IsServer || !IsSpawned || rpc.Receive.SenderClientId != OwnerClientId || !InCamp) return;
-            if (id == 0) { StopProp(); return; }
-            var match = _capture.Match;
-            var charge = _charge.Value;
-            if (Blocked || match.State.Phase == RoundPhase.Lobby || !charge.Begin(id, match.Now) ||
-                !MaskTargetRegistry.TryResolve(id, out var item) || !item.CanCopyShape ||
-                !item.InReach(_capture.Center, Config.AimDistance)) return;
-            if (!Chameleon.Poacher.CaptureQuery.Visible(_capture.Center, item.ClosestTo(_capture.Center),
-                transform, item.transform)) return;
-            _charge.Value = charge;
+            if (!Authorized(rpc, version)) return;
+            if (id == 0) Leave();
+            else if (!IsProp && MaskTargetRegistry.TryResolve(id, out var item)) Enter(item);
         }
 
-        private void StopProp()
+        [Rpc(SendTo.Owner)]
+        private void DeniedRpc(bool occupied)
         {
-            if (!IsServer || !IsSpawned || _charge.Value.Target == 0) return;
-            var charge = _charge.Value;
-            charge.Stop(NetworkManager.ServerTime.Time);
+            _reason = occupied ? "Здесь уже кто-то прячется" : "Подойди ближе или освободи место для выхода";
+            _reasonUntil = Now + _capture.Match.Config.NoticeSeconds;
+        }
+
+        internal bool Enter(MaskTarget item)
+        {
+            if (!IsServer || !Playing || IsProp || !item || !item.HasShape ||
+                !MaskTargetRegistry.TryResolve(item.TargetId, out var active) || active != item) return false;
+            var visit = Charge;
+            if (!visit.Begin(item.TargetId, Now)) return false;
+            Physics.SyncTransforms();
+            visit.Entry = transform.position;
+            if (!ShelterAccess.Reach(item, _capture.Center, transform, Config.ObjectReach, out visit.Contact))
+            {
+                if (!_capture.IsBot) DeniedRpc(false);
+                return false;
+            }
+            _reservations = _capture.Match.Reservations;
+            if (_reservations.Occupied(item.TargetId))
+            {
+                if (!_capture.IsBot) DeniedRpc(true);
+                return false;
+            }
+            if (!ShelterAccess.Stable(_capture, visit.Entry) ||
+                !ShelterAccess.FindExit(_capture, visit, out visit.Exit))
+            {
+                if (!_capture.IsBot) DeniedRpc(false);
+                return false;
+            }
+            if (!Observation.Select(item, Book, ref visit, Config.NearClip))
+            {
+                if (!_capture.IsBot) DeniedRpc(false);
+                return false;
+            }
+            if (!_reservations.TryEnter(_capture.ActorId, ref visit))
+            {
+                if (!_capture.IsBot) DeniedRpc(true);
+                return false;
+            }
+            _capture.CancelCut();
+            _tint.Value = default;
+            _look.Value = visit.View.Clamp(new Vector2(transform.eulerAngles.y, 0));
+            _charge.Value = visit;
+            return true;
+        }
+
+        // Stale movement packets cannot pull a released guest back to the entrance.
+        private void VisitChanged(DisguiseCharge before, DisguiseCharge after)
+        {
+            if (after.Target == before.Target && after.Version == before.Version) return;
+            _requested = false;
+            _retry = 0;
+            if (!_capture || !_capture.IsFree) return;
+            _crowd.Restore(_motor, true);
+            _capture.Movement.StopMotion();
+            _motor.enabled = false;
+            transform.position = after.Target == 0 ? after.Exit : after.Entry;
+            if (after.Target != 0) return;
+            _motor.enabled = true;
+            _crowd.Separate(_motor);
+            _capture.PublishExit();
+        }
+
+        internal void Leave()
+        {
+            var visit = Charge;
+            if (!IsServer || !IsProp || !visit.Leave(Now, Config)) return;
+            if (ShelterAccess.FindExit(_capture, visit, out var point)) visit.Exit = point;
+            Commit(visit);
+        }
+
+        private void Commit(DisguiseCharge visit)
+        {
+            _reservations.Update(_capture.ActorId, visit);
+            _charge.Value = visit;
+        }
+
+        private void Finish(bool normal)
+        {
+            if (!IsSpawned || !IsServer) return;
+            var visit = Charge;
+            if (visit.Target != 0)
+            {
+                _reservations?.Release(_capture.ActorId, visit);
+                if (_capture.IsFree && ShelterAccess.FindExit(_capture, visit, out var point)) visit.Exit = point;
+            }
+            visit.Stop(Now, normal);
+            _charge.Value = visit;
+            if (visit.Mode == CamoState.ColorCamouflage) SampleColor(true);
+            else _tint.Value = default;
+        }
+
+        internal void RequestLook(bool held)
+        {
+            if (!ControlsMask || !IsProp) return;
+            bool open = State == CamoState.ObjectPeeking;
+            if (held == _requested && (open == held || Now < _retry)) return;
+            _retry = Now + Config.ReopenDelay;
+            _requested = held;
+            LookRpc(held, Charge.Version);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void LookRpc(bool held, uint version, RpcParams rpc = default)
+        {
+            if (Authorized(rpc, version)) SetLook(held);
+        }
+
+        internal void SetLook(bool open)
+        {
+            var visit = Charge;
+            if (!IsServer || !Playing || !IsProp || !visit.Look(open, Now, Config)) return;
+            if (open && (!MaskTargetRegistry.TryResolve(visit.Target, out var item) ||
+                !visit.View.Clear(item, visit.Contact, Config.NearClip))) return;
+            Commit(visit);
+        }
+
+        internal void AimEyes(Vector2 angles)
+        {
+            if (State != CamoState.ObjectPeeking || Now < _nextLook) return;
+            _nextLook = Now + Config.LookInterval;
+            if (_capture.IsBot && IsServer) _look.Value = Charge.View.Clamp(angles);
+            else if (ControlsMask) GazeRpc(angles, Charge.Version);
+        }
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
+        private void GazeRpc(Vector2 angles, uint version, RpcParams rpc = default)
+        {
+            if (Authorized(rpc, version) && State == CamoState.ObjectPeeking &&
+                Mathf.Abs(angles.x) <= 720 && Mathf.Abs(angles.y) <= 90) _look.Value = Charge.View.Clamp(angles);
+        }
+
+        private void AdvanceVisit()
+        {
+            var visit = Charge;
+            if (!_capture.IsFree || Revealed || _capture.RoundOver || _capture.Match.State.Phase == RoundPhase.Lobby ||
+                !MaskTargetRegistry.TryResolve(visit.Target, out var item)) { Finish(false); return; }
+            if (visit.Mode == CamoState.LeavingObject)
+            {
+                if (Now >= visit.ChangedAt + Config.ExitSeconds) Finish(true);
+            }
+            else if (SecondsLeft <= 0) Leave();
+            else if (visit.Mode == CamoState.ObjectPeeking && !visit.View.Clear(item, visit.Contact, Config.NearClip))
+                SetLook(false);
+            else if (visit.Mode == CamoState.EnteringObject && Now >= visit.StartedAt + Config.EnterSeconds)
+            {
+                visit.Mode = CamoState.ObjectHidden;
+                Commit(visit);
+            }
+        }
+
+        internal void ToggleColor()
+        {
+            if (ControlsMask && Playing && !IsProp) ColorRpc(!Colored, Charge.Version);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ColorRpc(bool on, uint version, RpcParams rpc = default)
+        {
+            if (Authorized(rpc, version)) SetColor(on);
+        }
+
+        internal void SetColor(bool on)
+        {
+            if (!IsServer || !Playing || IsProp || on == Colored) return;
+            var charge = Charge;
+            charge.Mode = on ? CamoState.ColorCamouflage : CamoState.Normal;
             _charge.Value = charge;
+            if (on) SampleColor(true);
+            else
+            {
+                var old = Tint.At(Now, Config.ColorMode.Transition);
+                var clear = old;
+                clear.a = 0;
+                _tint.Value = new ColorTransition { From = old, To = clear, Since = Now, EnabledAt = Tint.EnabledAt };
+            }
+        }
+
+        private void SampleColor(bool first)
+        {
+            var cfg = Config.ColorMode;
+            _sampleAt = Now + 1d / cfg.SamplesPerSecond;
+            if (first) _cover = null;
+            Color surface = _capture.Match.World.Palette.Sample(_capture.Center, cfg, ref _cover);
+            _average = first ? surface : Color.Lerp(_average, surface, cfg.Average);
+            var motion = _capture.Movement.Motion;
+            _average.a = cfg.Strength(motion.PlanarSpeed, motion.IsRunning);
+            Color32 next = _average;
+            Color32 last = Tint.To;
+            if (!first && Math.Abs(next.r-last.r)+Math.Abs(next.g-last.g)+Math.Abs(next.b-last.b) < 9 &&
+                next.a == last.a) return;
+            Color current = first ? _average : Tint.At(Now, cfg.Transition);
+            _tint.Value = new ColorTransition { From = current, To = next, Since = Now, EnabledAt = first ? Now : Tint.EnabledAt };
         }
 
         internal bool EatFly(double now)
@@ -143,7 +360,7 @@ namespace Chameleon.Camouflage
 
         public void ForceNormal()
         {
-            if (InCamp) { StopProp(); return; }
+            if (InCamp) { Finish(false); return; }
             if (!ControlsMask) return;
             Complete(0);
             ResetMeasurement();
@@ -153,7 +370,7 @@ namespace Chameleon.Camouflage
         {
             if (!ControlsMask || State == CamoState.Normal ||
                 (State == CamoState.Morphing && !IsEntering)) return;
-            if (InCamp) { SetPropRpc(0); return; }
+            if (InCamp) { if (IsProp) ShelterRpc(0, Charge.Version); return; }
             Begin(Blend, 0f);
         }
 
@@ -185,13 +402,10 @@ namespace Chameleon.Camouflage
         {
             if (InCamp)
             {
-                if (!IsSpawned || !IsServer || _charge.Value.Target == 0) return;
-                var motion = _capture.Movement.Motion;
-                // Use the published speed instead of network interpolation. Allow one short
-                // settling interval for a walking player to slow down after transforming.
-                if (Blocked || SecondsLeft <= 0 || !MaskTargetRegistry.TryResolve(_charge.Value.Target, out _) ||
-                    (motion.PlanarSpeed > Config.BreakSpeed && (motion.IsRunning || Settle >= 1)))
-                    StopProp();
+                _crowd.Restore(_motor, !_motor.enabled);
+                if (!IsSpawned || !IsServer) return;
+                if (Charge.Target != 0) AdvanceVisit();
+                else if (Colored && Now >= _sampleAt) SampleColor(false);
                 return;
             }
             if (!ControlsMask) return;

@@ -20,6 +20,7 @@ namespace Chameleon.Players
         private Transform _movementFrame;
         private Vector3 _horizontalVelocity;
         private float _verticalVelocity;
+        internal PlayerCapture Capture => _capture;
 
         public ChameleonConfig Config => _config;
         public LocomotionSnapshot Motion => _network.Motion;
@@ -80,8 +81,41 @@ namespace Chameleon.Players
             StopMotion();
         }
 
+        private Vector3 _approach, _waypoint, _landing;
+        private bool _align;
+        private float _ropeSpeed, _ropeTimeout;
+        internal bool Riding => _ropeSpeed > 0 && Time.time <= _ropeTimeout;
+        internal void StartRide(bool up, Vector3 deck, Vector3 end, float speed)
+        {
+            if ((!IsOwner && !IsServer) || !_motor.enabled || Riding) return;
+            StopMotion();
+            if (IsOwner && _capture && _capture.Mask) _capture.Mask.CancelMask();
+            _waypoint = deck + (up ? new Vector3(-1.24f,3.08f,-2.46f) : new Vector3(1.36f,3.08f,-2.46f));
+            _align = up;
+            _approach = new Vector3(_waypoint.x, transform.position.y, _waypoint.z);
+            _landing = end;
+            _ropeSpeed = speed;
+            _ropeTimeout = Time.time + 12 / speed;
+        }
+
+        private void Ride(float dt)
+        {
+            var delta = (_align ? _approach : _waypoint) - transform.position;
+            _motor.Move(Vector3.ClampMagnitude(delta, _ropeSpeed * dt));
+            _network.Publish(0, false);
+            if (_align)
+            {
+                _align = (_approach - transform.position).sqrMagnitude > .012f;
+                return;
+            }
+            if ((_waypoint - transform.position).sqrMagnitude > .018f) return;
+            if (_waypoint == _landing) _ropeSpeed = 0;
+            _waypoint = _landing;
+        }
+
         internal void StopMotion()
         {
+            _ropeSpeed = 0;
             _horizontalVelocity = Vector3.zero;
             _verticalVelocity = 0f;
         }
@@ -94,10 +128,11 @@ namespace Chameleon.Players
 
         private void Update()
         {
-            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
+            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.Mask && _capture.Mask.IsProp) || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
                 return;
 
             var dt = Time.deltaTime;
+            if (Riding) { Ride(dt); return; }
             var direction = CameraRelativeDirection(_input.Move, _movementFrame ? _movementFrame.eulerAngles.y : 0f);
             var sprint = _input.Sprint && (!_hunter || !_hunter.Carrying) && direction.sqrMagnitude > 0f;
             var target = direction * ((sprint ? _config.RunSpeed : _config.WalkSpeed) * CurrentSpeedMultiplier);

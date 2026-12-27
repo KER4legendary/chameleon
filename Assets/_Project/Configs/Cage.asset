@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b37c26cb90445d1fb38c8fe439649454, type: 3}
   m_Name: Cage
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Cage.CageConfig
-  <Radius>k__BackingField: 2
+  <Radius>k__BackingField: 3.2
   <PlaceSeconds>k__BackingField: 1.5
   <DoorSeconds>k__BackingField: 0.55
-  <OpenDegrees>k__BackingField: 100
+  <Lift>k__BackingField: 2.45
+  HunterClearance: 10
+  CageClearance: 8
+  TrapClearance: 2
+  ActorClearance: 1.5

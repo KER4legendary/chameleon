@@ -17,6 +17,20 @@ namespace Chameleon.Players
         private void OnEnable() => Zones.Add(this);
         private void OnDisable() => Zones.Remove(this);
 
+        public static bool Pond(Vector3 feet, out float level)
+        {
+            foreach (var zone in Zones)
+            {
+                Vector3 center = zone.transform.TransformPoint(zone._pond);
+                level = center.y;
+                if (feet.y > level + .04f || feet.y < level - .48f) continue;
+                feet.y = level;
+                if (Vector3.Distance(feet, center) <= zone._radius - .95f) return true;
+            }
+            level = 0;
+            return false;
+        }
+
         public static bool Submerged(Vector3 feet)
         {
             foreach (var zone in Zones)

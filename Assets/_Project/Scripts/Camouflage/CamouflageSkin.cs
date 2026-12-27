@@ -13,22 +13,61 @@ namespace Chameleon.Camouflage
         private ChameleonCamouflage _morph;
         private SkinBlendBinding _binding;
         private Material _mask;
-        private PropShell _shell;
+        private bool _color;
+        private readonly WatchEyes _eyes = new();
+        private Transform _visual;
+        private Vector3 _scale;
+        private bool[] _off;
         public float AppliedBlend { get; private set; }
 
         private void Awake() => _morph = GetComponent<ChameleonCamouflage>();
         private void LateUpdate()
         {
-            if (_morph.IsSpawned && _morph.IsProp &&
-                MaskTargetRegistry.TryResolve(_morph.TargetId, out var item) && item.CanCopyShape)
+            if (_morph.IsProp)
             {
                 if (_binding != null) Restore();
-                if (_shell == null) _shell = new PropShell(transform, _renderers);
-                _shell.Show(item, _morph.Config.MaxPropSize, _morph.Settle);
-                AppliedBlend = 1f;
+                if (!_visual)
+                {
+                    _visual = _morph.Visual;
+                    _scale = _visual.localScale;
+                    _off ??= new bool[_renderers.Length];
+                    for (int i = 0; i < _off.Length; i++) _off[i] = _renderers[i].forceRenderingOff;
+                }
+                _eyes.Draw(_morph);
+                var visit = _morph.Charge;
+                bool leaving = visit.Mode == CamoState.LeavingObject;
+                float body = visit.Body(_morph.Now, _morph.Config);
+                for (int i = 0; i < _renderers.Length; i++)
+                    _renderers[i].forceRenderingOff = _off[i] || body < .025f;
+                _visual.localScale = _scale * Mathf.Max(.01f, body * (1 + .21f * Mathf.Sin(Mathf.PI * body)));
+                var foot = leaving ? visit.Exit : visit.Entry;
+                _visual.position += Vector3.Lerp(visit.Contact, foot, body) - transform.position;
+                AppliedBlend = 1 - body;
                 return;
             }
-            _shell?.Hide();
+            RestoreBody();
+            if (_morph.IsSpawned && !_morph.Revealed && _morph.Actor && _morph.Actor.Match &&
+                _morph.Actor.IsFree && !_morph.Actor.RoundOver)
+            {
+                var tint = _morph.Tint;
+                float seconds = _morph.Config.ColorMode.Transition;
+                Color sample = tint.At(_morph.Now, seconds);
+                if (sample.a > .001f)
+                {
+                    if (!_color)
+                    {
+                        Restore();
+                        var paint = _morph.Config.BlendTemplate;
+                        _binding = new SkinBlendBinding(_renderers, paint, paint, _unmaskedMaterials);
+                        _color = true;
+                    }
+                    AppliedBlend = sample.a;
+                    float progress = Mathf.Clamp01((float)(_morph.Now-tint.EnabledAt) / seconds);
+                    _binding.SetPigment(sample, progress, transform.position.y);
+                    return;
+                }
+            }
+            if (_color) Restore();
             if (_morph.IsSpawned && _morph.Revealed)
             {
                 if (_mask || _binding == null)
@@ -53,11 +92,20 @@ namespace Chameleon.Camouflage
             _binding.SetBlend(AppliedBlend);
         }
 
+        private void RestoreBody()
+        {
+            if (!_visual) return;
+            _visual.localScale = _scale;
+            for (int i = 0; i < _renderers.Length; i++)
+                if (_renderers[i]) _renderers[i].forceRenderingOff = _off[i];
+            _visual = null;
+        }
+
         private void Restore()
         {
-            _shell?.Hide();
+            RestoreBody();
             _binding?.Dispose();
-            _binding = null; _mask = null; AppliedBlend = 0f;
+            _binding = null; _color = false; _mask = null; AppliedBlend = 0f;
         }
         private void OnDisable() => Restore();
     }
@@ -137,6 +185,23 @@ namespace Chameleon.Camouflage
             for (int i = 0; i < shader.GetPropertyCount(); i++)
                 if ((shader.GetPropertyFlags(i) & flag) != 0) return shader.GetPropertyName(i);
             return null;
+        }
+
+        public void SetPigment(Color color, float progress, float feet)
+        {
+            foreach (var part in _parts)
+            {
+                if (!part.Renderer) continue;
+                for (int i = 0; i < part.Working.Length; ++i)
+                {
+                    var block = part.Working[i];
+                    if (block == null) continue;
+                    block.SetColor(MaskColor, color);
+                    block.SetFloat(Blend, color.a);
+                    block.SetVector("_Adapt", new Vector4(1, progress, feet, 0));
+                    part.Renderer.SetPropertyBlock(block, i);
+                }
+            }
         }
 
         public void SetBlend(float blend)

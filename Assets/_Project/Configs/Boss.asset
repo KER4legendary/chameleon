@@ -11,13 +11,14 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e07a0bcb57a55049e43c272bc291e4a, type: 3}
   m_Name: Boss
-  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Minigames.SpaceWar.BossConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Minigames.BossConfig
   InputInterval: 0.16
   InputTimeout: 0.5
   TickRate: 20
-  Health: 52
-  PilotHealth: 6
-  ExtraHealth: 32
+  Health: 116
+  PilotHealth: 12
+  TrialLives: 5
+  ExtraHealth: 96
   Speed: 0.55
   FireInterval: 0.29
   ShotDamage: 1
@@ -26,10 +27,26 @@ MonoBehaviour:
   OrbitRate: 1.16
   OrbitSpan: 0.35
   HitWidth: 0.105
-  MeteorGap: 0.48
+  MeteorGap: 0.43
   MeteorSpeed: 0.32
   MeteorRadius: 0.044
   BeamPeriod: 4.5
   Warning: 1.1
   BeamDuration: 0.48
   BeamRadius: 0.089
+  PinCount: 20
+  PinPeriod: 2.8
+  PinTolerance: 0.085
+  EchoRounds: 6
+  EchoStart: 3
+  EchoBeat: 0.87
+  EchoAnswer: 12
+  Boards: 6
+  BoardSeconds: 36
+  HintAfter: 14
+  PowerUp: 2
+  Trips: 10
+  CourierSpeed: 0.41
+  GateSpeed: 1.65
+  GateGap: 0.19
+  TripSeconds: 15

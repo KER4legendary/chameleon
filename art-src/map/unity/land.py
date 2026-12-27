@@ -1,5 +1,6 @@
 """Height field shared by terrain, river, prop pivots and spawn positions."""
 import math
+import sites
 import numpy as np
 from geometry import Mesh, unit, V, strips, color, rand, pick, turn, sin, cos, pi, tau, hypot
 from unity_scene import node, asset
@@ -31,6 +32,18 @@ def bank(x,y):
 
 def gully(y):
     return 10+.16*(y+5)+2.5*sin((y+5)*pi/50)+1.2*sin((y+5)*pi*.08)
+
+
+def crossing_sections(curve, spans):
+    for start, end in spans:
+        count = math.ceil((end-start)/1.5)
+        yield [curve(start + step*(end-start)/count) for step in range(count+1)]
+
+
+RAVINE_RADIUS = 2.6
+# The visible rails and the blocking boxes share endpoints, leaving both passes open.
+RAVINE_RAILS = list(crossing_sections(lambda z: (gully(z), z),
+                                      [(-5, 5.65), (8.35, 29.65), (32.35, 45)]))
 
 
 def ravine(x,y):
@@ -67,13 +80,15 @@ def height(x,y):
     z+=smooth((max(abs(x),abs(y))-46)/18)*(3+1.6*cos(.21*x)+1.4*sin(.33*y))
     if 5<x<23 and -10<y<52:
         d,s=ravine(x,y)
-        z-=2.7*(1-smooth((d-.55)/(1.85+.22*sin(y*.8))))*(.08+.92*s)
+        # Leave slope headroom for both 45-degree motors where the east bank climbs the hill.
+        depth=.5+.5*smooth((hill-14)/6)
+        z-=depth*(1-smooth(d/RAVINE_RADIUS))*s
     if y<-8:
         d=bank(x,y)
         if d<3:
             ford=1-smooth((min(abs(x+19),abs(x-11))-.9)/1.8)
             z=z*smooth((d-.6)/2.4)-.64*(1-smooth((d+.72)/1.44))+.22*ford*(1-smooth((d+.7)/.7))
-    return z
+    return sites.pad(x,y,z,smooth)
 
 
 def place(group,name,x,y,model=None,angle=0,scale=1,collider=None,mask=None,r=0,z=None,**kw):
@@ -92,6 +107,18 @@ def free(x,y,margin=.3):
 
 def lerp(c,t,b):
     return c+(color(b)-c)*np.clip(t,0,1)[:,None]
+
+
+def check_ravine_slopes(vertices, faces, ditch):
+    # Test the actual MeshCollider triangles, including diagonals and both pass entrances.
+    banks=faces[np.min(ditch[faces],axis=1)<RAVINE_RADIUS]
+    if not len(banks): return
+    a,b,c=vertices[banks].transpose(1,0,2)
+    normals=unit(np.cross(b-a,c-a))
+    steepest=normals[:,2].argmin()
+    limit=40
+    if normals[steepest,2]<cos(math.radians(limit)):
+        raise ValueError(f'Ravine slope exceeds {limit} degrees near {a[steepest]}')
 
 
 def ground():
@@ -116,20 +143,25 @@ def ground():
             col=lerp(col,1-(b-1)/5,'719245')
             col=lerp(col,1-(b-.3)/1.5,'b8a05c')
             col=lerp(col,1-b/.75,'856d4d')
-            col=lerp(col,(2.6-ditch+.28*noise)*1.7*saddle,'a67a52')
+            col=lerp(col,(RAVINE_RADIUS-ditch+.28*noise)*1.7*saddle,'a67a52')
             col=lerp(col,(1.65-ditch)*1.6*saddle,'694733')
             camp=np.hypot((x-.3)/12.6,(y-20)/11.5)
             col=lerp(col,(1-camp+.055*wave+.022*noise)*7,'b99060')
             col=lerp(col,(2.35-roadD+.19*wave+.09*noise)*1.75,'a6774d')
             col=lerp(col,(.63-np.abs(roadD-.84+.08*wave))*1.22,'825635')
             col=lerp(col, (.55-roadD)*1.2,'c1955d')
+            path=sites.trails(x,y,np)
+            col=lerp(col, (.89-path+.12*wave+.066*noise)*1.6,'b18c5a')
+            col=lerp(col, (.42-b+.07*noise)*1.44,'685441')
             col*=(1+.032*noise+.036*wave)[:,None]
             for ox,oy,r in OBSTACLES:
                 if x0-r*3-3<ox<x0+39+3*r and y0-r*3-3<oy<y0+39+3*r:
                     d=((x-ox)**2+(y-oy)**2)/(r*r+.13)
                     col*=(1-.31*np.exp(-1.65*d))[:,None]
             m=Mesh()
-            m.add(p,strips(n,n,False),col,norms)
+            faces=strips(n,n,False)
+            check_ravine_slopes(p,faces,ditch)
+            m.add(p,faces,col,norms)
             name=f'Soil_{tx+2}{ty+2}'
             asset(name,m)
             node('Landscape',name,model=name,collider='mesh',mat='Meadow',shadows=False)

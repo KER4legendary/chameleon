@@ -12,16 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f97181ce11aa508baf63fb9c7611d621, type: 3}
   m_Name: Round
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundConfig
-  Duration: 780
+  HunterGoal: 250
+  CaptureReward: 10
   ScoutingSeconds: 12
-  DepartureCount: 3
-  LoadingSeconds: 35
   DriveSeconds: 6
   DriveDistance: 35
-  Goal: 100
-  Journal: 35
-  Photo: 8
-  DaringBonus: 16
+  BotCount: 12
+  BotTickRate: 12
+  BotSpawnGap: 0.25
+  BotThink: 0.42
+  BotWalk: 1.65
+  BotRun: 3.15
+  BotLookAhead: 1.25
+  BotBoundary: 39
+  BotAlert: 9
+  BotTurn: 32
+  BotHideChance: 0.35
+  BotMaskSearch: 1.5
+  BotHideCooldown: 20
+  BotCageSeconds: 35
+  BotRepath: 3
+  BotStuck: 1.65
+  BotVisit: 38
+  BotPeekChance: 0.36
+  FurnitureReach: 1.67
+  FurnitureDelay: 0.32
+  RopeSpeed: 4
+  Goal: 400
+  Journal: 80
+  Photo: 10
+  CarryPhoto: 25
+  Recording: 40
+  MicHeight: 0.25
+  MicRange: 7
+  MicSeconds: 4
+  MicCooldown: 25
   CameraRange: 18
   AimTolerance: 13
   PhotoCooldown: 5
@@ -42,6 +67,7 @@ MonoBehaviour:
   - "2012"
   - "0409"
   - "7316"
+  KeyRange: 3.3
   FoodHeal: 2
   FoodRange: 6
   FoodCooldown: 12

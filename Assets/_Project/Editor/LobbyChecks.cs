@@ -68,9 +68,9 @@ namespace Chameleon.EditorTools
             Check(s.Leave(s.Hunter) && s.Phase == LobbyPhase.Waiting && s.ReadyCount == 1, "hunter disconnected");
             var roster = new Prisoners();
             Check(roster.Index(LobbyState.Nobody) == 0 && roster.Index(0) == -1, "empty is not host");
-            roster.Set(0, 0);
+            roster.Admit(0, false);
             Check(roster.At(0) == 0 && roster.Index(0) == 0 && roster.Index(LobbyState.Nobody) == 1, "host caged");
-            roster.Set(0, LobbyState.Nobody);
+            roster.Remove(0);
             Check(roster.Index(0) == -1, "host rescued");
             Debug.Log($"[Camp] {_count} lobby checks passed.");
         }

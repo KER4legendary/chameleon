@@ -79,7 +79,7 @@ namespace Chameleon.Camp
             Vector3 position;
             if (actors.Players.TryGetValue(sender, out var actor))
             {
-                if (!actor || !actor.IsSpawned || !actor.IsFree) return false;
+                if (!actor || !actor.IsSpawned || !actor.IsFree || actor.Mask.IsProp) return false;
                 position = actor.transform.position;
             }
             else
@@ -97,6 +97,13 @@ namespace Chameleon.Camp
                 && Mathf.Abs(local.y) < .65f && local.x*local.x + local.z*local.z <= reach*reach;
         }
 
+        internal bool Sweeps(Vector3 feet, float radius)
+        {
+            var p = feet - _hinge.position;
+            return p.y < _height && DoorMotion.Intersects(p.x, p.z, radius + _halfDepth + _match.Config.DoorClearance,
+                _width, 0, 1);
+        }
+
         private bool Blocks(CharacterController motor, float from, float to)
         {
             Vector3 p = motor.transform.position - _hinge.position;
@@ -109,7 +116,7 @@ namespace Chameleon.Camp
         {
             var actors = _match.Actors;
             foreach (var actor in actors.Players.Values)
-                if (actor && actor.IsSpawned && actor.IsFree && Blocks(actor.Motor, from, to)) return true;
+                if (actor && actor.IsSpawned && actor.IsFree && !actor.Mask.IsProp && Blocks(actor.Motor, from, to)) return true;
             var hunter = actors.Hunter;
             return hunter && hunter.IsSpawned && Blocks(hunter.Motor, from, to);
         }

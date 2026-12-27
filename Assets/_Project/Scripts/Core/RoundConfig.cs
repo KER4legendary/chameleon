@@ -1,5 +1,5 @@
 using UnityEngine;
-using Chameleon.Minigames.SpaceWar;
+using Chameleon.Minigames;
 
 namespace Chameleon.Core
 {
@@ -17,18 +17,30 @@ namespace Chameleon.Core
         [Min(1)] public float DoorReach = 2.45f;
         [Min(1)] public float DoorRoomReach = 2.95f;
         [Min(0)] public float DoorClearance = .08f;
+        [Min(.1f)] public float FurnitureReach = 1.67f, FurnitureDelay = .32f, RopeSpeed = 4;
         [Header("Match")]
         [Range(1,10)] public float CountdownSeconds = 3;
-        [Min(60)] public float Duration = 780;
+        [Min(1)] public int HunterGoal = 250, CaptureReward = 10;
         [Min(0)] public float ScoutingSeconds = 12;
-        [Range(1,5)] public int DepartureCount = 3;
-        [Min(1)] public float LoadingSeconds = 35;
         [Min(1)] public float DriveSeconds = 6;
         [Min(1)] public float DriveDistance = 35;
+        [Header("Wild chameleons")]
+        [Range(1, Chameleon.Cage.Prisoners.Bots)] public int BotCount = 12;
+        [Range(8, 20)] public int BotTickRate = 12;
+        [Min(.05f)] public float BotSpawnGap = .25f, BotThink = .42f;
+        [Min(.1f)] public float BotWalk = 1.65f, BotRun = 3.15f, BotLookAhead = 1.25f;
+        [Min(1)] public float BotBoundary = 39, BotAlert = 9, BotTurn = 32;
+        [Range(0,1)] public float BotHideChance = .35f;
+        [Min(1)] public float BotMaskSearch = 1.5f, BotHideCooldown = 20, BotCageSeconds = 35;
+        [Min(.1f)] public float BotRepath = 3, BotStuck = 1.65f, BotVisit = 38;
+        [Range(0,1)] public float BotPeekChance = .36f;
         [Header("Case")]
-        [Min(1)] public int Goal = 100;
-        [Min(1)] public int Journal = 35;
-        [Min(1)] public int Photo = 8, DaringBonus = 16;
+        [Min(1)] public int Goal = 400;
+        [Min(1)] public int Journal = 80;
+        [Min(1)] public int Photo = 10, CarryPhoto = 25;
+        [Min(1)] public int Recording = 40;
+        [Min(.05f)] public float MicHeight = .25f;
+        [Min(1)] public float MicRange = 7, MicSeconds = 4, MicCooldown = 25;
         [Min(1)] public float CameraRange = 18;
         [Range(1,45)] public float AimTolerance = 13;
         [Min(.2f)] public float PhotoCooldown = 5;
@@ -40,6 +52,7 @@ namespace Chameleon.Core
         public string[] Answers = { "Поздравить жену 20.12", "Первый трофей 04.09", "Фургон № 7316" };
         public string[] Codes = { "2012", "0409", "7316" };
         [Header("Rescue")]
+        [Min(1)] public float KeyRange = 3.3f;
         [Min(1)] public float FoodHeal = 2, FoodRange = 6, FoodCooldown = 12;
         [Min(1)] public float KeyCooldown = 35;
         [Min(.1f)] public float ThrowSeconds = .65f;

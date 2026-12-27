@@ -75,6 +75,8 @@ namespace Chameleon.Camp
 
         private readonly RaycastHit[] _obstructions = new RaycastHit[16];
         private Camera _camera;
+        private int _gameLayers;
+        private float _gameNear;
         private float _clearDistance;
         private ChameleonController _lastTarget;
 
@@ -83,6 +85,8 @@ namespace Chameleon.Camp
             _camera = _view.GetComponent<Camera>();
             _lobby = _manager.GetComponent<GameNetworkUI>();
             _gameFov = _camera.fieldOfView;
+            _gameLayers = _camera.cullingMask;
+            _gameNear = _camera.nearClipPlane;
         }
 
         private void Start()
@@ -114,7 +118,18 @@ namespace Chameleon.Camp
             if (_portrait.activeSelf != preview) _portrait.SetActive(preview);
             _camera.orthographic = !preview && !_view.Target;
             _camera.fieldOfView = preview ? _portraitFov : _gameFov;
-            if (_view.Target)
+            bool hidden = _view.InShelter;
+            _camera.cullingMask = hidden && (_view.Aperture <= 0 || ChameleonInput.Suspended) ? 0 : _gameLayers;
+            _camera.nearClipPlane = _gameNear;
+            if (hidden && _view.Target.Capture.Mask.State != Camouflage.CamoState.EnteringObject)
+            {
+                var config = _view.Target.Capture.Mask.Config;
+                _camera.fieldOfView = config.PeekFov;
+                _camera.nearClipPlane = config.NearClip;
+                _clearDistance = 0;
+                _lastTarget = _view.Target;
+            }
+            else if (_view.Target)
                 KeepPlayerVisible();
             else if (preview)
             {

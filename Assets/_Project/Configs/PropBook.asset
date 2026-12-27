@@ -1,0 +1,1369 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bc0c1aa6ec05abd991facbce2a46920, type: 3}
+  m_Name: PropBook
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.PropBook
+  Rules:
+  - Name: Пень
+    Sockets:
+    - Position: {x: 0, y: 0.81, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.24, y: 0.81, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.81, z: 0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.24, y: 0.81, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Бревно
+    Sockets:
+    - Position: {x: 0.36, y: 0.85, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.098
+      Spacing: 0.2107
+      Extension: 0.1519
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Поленница
+    Sockets:
+    - Position: {x: 0, y: 1.62, z: -0.54}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Бочка
+    Sockets:
+    - Position: {x: 0, y: 1.52, z: -0.51}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.51, y: 1.52, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 1.52, z: 0.51}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.51, y: 1.52, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Тачка
+    Sockets:
+    - Position: {x: 0.34, y: 1.19, z: -0.37}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.095
+      Spacing: 0.20425
+      Extension: 0.14725
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Телега
+    Sockets:
+    - Position: {x: 0, y: 1.52, z: -1}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 1, y: 1.52, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 0, y: 1.52, z: 1}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: -1, y: 1.52, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+  - Name: Лодка
+    Sockets:
+    - Position: {x: 0, y: 0.91, z: -0.77}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.099
+      Spacing: 0.21285
+      Extension: 0.15345
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Валун
+    Sockets:
+    - Position: {x: 0, y: 1, z: -1.7}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 1.7, y: 1, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 0, y: 1, z: 1.7}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: -1.7, y: 1, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+  - Name: Грибы
+    Sockets:
+    - Position: {x: 0, y: 0.62, z: -0.84}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0.84, y: 0.62, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0, y: 0.62, z: 0.84}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: -0.84, y: 0.62, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+  - Name: Стог
+    Sockets:
+    - Position: {x: 0, y: 1.18, z: -1.5}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 1.5, y: 1.18, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 0, y: 1.18, z: 1.5}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: -1.5, y: 1.18, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+  - Name: Берёза
+    Sockets:
+    - Position: {x: 0, y: 0.84, z: -0.29}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0.29, y: 0.84, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0, y: 0.84, z: 0.29}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: -0.29, y: 0.84, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+  - Name: Ель
+    Sockets:
+    - Position: {x: 0, y: 0.76, z: -0.38}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0.38, y: 0.76, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0, y: 0.76, z: 0.38}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: -0.38, y: 0.76, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+  - Name: Дерево
+    Sockets:
+    - Position: {x: 0, y: 0.91, z: -0.4}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0.4, y: 0.91, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0, y: 0.91, z: 0.4}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: -0.4, y: 0.91, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+  - Name: Куст
+    Sockets:
+    - Position: {x: 0, y: 1.08, z: -1.12}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 1.12, y: 1.08, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 1.08, z: 1.12}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -1.12, y: 1.08, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+  - Name: Плед
+    Sockets:
+    - Position: {x: 0, y: 0.6, z: -0.49}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Печь
+    Sockets:
+    - Position: {x: 0, y: 1.23, z: -0.52}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.083
+      Spacing: 0.17845
+      Extension: 0.12865
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+  - Name: Табурет
+    Sockets:
+    - Position: {x: 0, y: 0.58, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.072
+      Spacing: 0.1548
+      Extension: 0.1116
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Сундук
+    Sockets:
+    - Position: {x: -0.22, y: 0.85, z: -0.27}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.09
+      Spacing: 0.1935
+      Extension: 0.1395
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Чайник
+    Sockets:
+    - Position: {x: 0, y: 0.48, z: -0.093}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Кастрюля
+    Sockets:
+    - Position: {x: 0, y: 0.46, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.21, y: 0.46, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.46, z: 0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.21, y: 0.46, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Сапог
+    Sockets:
+    - Position: {x: 0, y: 0.49, z: 0.056}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Подушка
+    Sockets:
+    - Position: {x: 0, y: 0.26, z: -0.04}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Радио
+    Sockets:
+    - Position: {x: -0.075, y: 0.4, z: -0.067}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.064
+      Spacing: 0.1376
+      Extension: 0.0992
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Настольная лампа
+    Sockets:
+    - Position: {x: 0, y: 0.67, z: -0.05}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.069
+      Spacing: 0.14835
+      Extension: 0.10695
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Игрушечный робот
+    Sockets:
+    - Position: {x: 0, y: 0.7, z: -0.14}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+  - Name: Свёрнутый плед
+    Sockets:
+    - Position: {x: 0, y: 0.53, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Горшок
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Кружка
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Топор
+    Sockets:
+    - Position: {x: -0.21, y: 0.13, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.059
+      Spacing: 0.12685
+      Extension: 0.09145
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Ведро
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.245}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.245, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.5, z: 0.245}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.245, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Молоток
+    Sockets:
+    - Position: {x: -0.22, y: 0.14, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.056
+      Spacing: 0.1204
+      Extension: 0.0868
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Ящик инструментов
+    Sockets:
+    - Position: {x: 0, y: 0.42, z: -0.19}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Катушка провода
+    Sockets:
+    - Position: {x: 0, y: 0.55, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.072
+      Spacing: 0.1548
+      Extension: 0.1116
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Домкрат
+    Sockets:
+    - Position: {x: 0, y: 0.45, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.059
+      Spacing: 0.12685
+      Extension: 0.09145
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Котелок
+    Sockets:
+    - Position: {x: 0, y: 0.46, z: -0.23}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Складной стул
+    Sockets:
+    - Position: {x: 0, y: 1.05, z: 0.28}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Мешок картошки
+    Sockets:
+    - Position: {x: 0, y: 0.74, z: -0.11}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Связка дров
+    Sockets:
+    - Position: {x: 0, y: 0.56, z: -0.1}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Термос
+    Sockets:
+    - Position: {x: 0, y: 0.57, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.052
+      Spacing: 0.1118
+      Extension: 0.0806
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Стул
+    Sockets:
+    - Position: {x: 0, y: 1.04, z: 0.28}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Ящик
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.25, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.5, z: 0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.25, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Консервы
+    Sockets:
+    - Position: {x: 0, y: 0.34, z: -0.03}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.057
+      Spacing: 0.12255
+      Extension: 0.08835
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Бидон
+    Sockets:
+    - Position: {x: 0, y: 0.72, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.072
+      Spacing: 0.1548
+      Extension: 0.1116
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Корзина
+    Sockets:
+    - Position: {x: 0, y: 0.48, z: -0.28}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Стальная бочка
+    Sockets:
+    - Position: {x: 0, y: 1.03, z: -0.31}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.31, y: 1.03, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 1.03, z: 0.31}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.31, y: 1.03, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Пугало
+    Sockets:
+    - Position: {x: 0, y: 1.42, z: -0.21}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+  - Name: Мешок зерна
+    Sockets:
+    - Position: {x: 0, y: 0.7, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Лейка
+    Sockets:
+    - Position: {x: 0, y: 0.45, z: -0.18}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Корзина овощей
+    Sockets:
+    - Position: {x: 0, y: 0.53, z: -0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.075
+      Spacing: 0.16125
+      Extension: 0.11625
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Тюк соломы
+    Sockets:
+    - Position: {x: 0, y: 0.64, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.21, y: 0.64, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.64, z: 0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.21, y: 0.64, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Ящик овощей
+    Sockets:
+    - Position: {x: 0, y: 0.51, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Вагонетка
+    Sockets:
+    - Position: {x: 0, y: 0.8, z: -0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Каска
+    Sockets:
+    - Position: {x: 0, y: 0.41, z: -0.09}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.075
+      Spacing: 0.16125
+      Extension: 0.11625
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Фонарь
+    Sockets:
+    - Position: {x: 0, y: 0.56, z: -0.114}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.061
+      Spacing: 0.13115
+      Extension: 0.09455
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Коробка
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.14}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.076
+      Spacing: 0.1634
+      Extension: 0.1178
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Улей
+    Sockets:
+    - Position: {x: 0, y: 0.96, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.24, y: 0.96, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.96, z: 0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.24, y: 0.96, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Дымарь
+    Sockets:
+    - Position: {x: 0, y: 0.59, z: -0.067}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Банка мёда
+    Sockets:
+    - Position: {x: 0, y: 0.37, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.062
+      Spacing: 0.1333
+      Extension: 0.0961
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Опилки
+    Sockets:
+    - Position: {x: 0, y: 0.35, z: -0.1}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.08
+      Spacing: 0.172
+      Extension: 0.124
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Рыболовное ведро
+    Sockets:
+    - Position: {x: 0, y: 0.51, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Сеть
+    Sockets:
+    - Position: {x: 0, y: 0.49, z: 0.08}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Поплавок
+    Sockets:
+    - Position: {x: 0, y: 0.63, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.049
+      Spacing: 0.10535
+      Extension: 0.07595
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Канистра
+    Sockets:
+    - Position: {x: 0, y: 0.63, z: -0.04}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.066
+      Spacing: 0.1419
+      Extension: 0.1023
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Покрышка
+    Sockets:
+    - Position: {x: 0, y: 0.285, z: -0.092}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.062
+      Spacing: 0.1333
+      Extension: 0.0961
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Баллон
+    Sockets:
+    - Position: {x: 0, y: 1.02, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Аккумулятор
+    Sockets:
+    - Position: {x: 0, y: 0.36, z: -0.09}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Дорожный конус
+    Sockets:
+    - Position: {x: 0, y: 0.56, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.058
+      Spacing: 0.1247
+      Extension: 0.0899
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Поддон
+    Sockets:
+    - Position: {x: 0, y: 0.21, z: -0.31}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Рюкзак
+    Sockets:
+    - Position: {x: 0, y: 0.67, z: -0.206}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.073
+      Spacing: 0.15695
+      Extension: 0.11315
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Походный фонарь
+    Sockets:
+    - Position: {x: 0, y: 0.65, z: -0.13}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.062
+      Spacing: 0.1333
+      Extension: 0.0961
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Чемодан
+    Sockets:
+    - Position: {x: 0, y: 0.52, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.073
+      Spacing: 0.15695
+      Extension: 0.11315
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Тыква
+    Sockets:
+    - Position: {x: 0.14, y: 0.56, z: -0.13}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.069
+      Spacing: 0.14835
+      Extension: 0.10695
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Капуста
+    Sockets:
+    - Position: {x: 0, y: 0.57, z: -0.06}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.073
+      Spacing: 0.15695
+      Extension: 0.11315
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Кувшинка
+    Sockets:
+    - Position: {x: -0.21, y: 0.07, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Камыш
+    Sockets:
+    - Position: {x: 0, y: 0.83, z: -0.18}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0.18, y: 0.83, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 0.83, z: 0.18}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -0.18, y: 0.83, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+  - Name: Спальный мешок
+    Sockets:
+    - Position: {x: 0, y: 0.31, z: 0.52}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Белый гриб
+    Sockets:
+    - Position: {x: 0, y: 0.32, z: -0.22}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0.22, y: 0.32, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0, y: 0.32, z: 0.22}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: -0.22, y: 0.32, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+  - Name: Мухомор
+    Sockets:
+    - Position: {x: 0, y: 0.32, z: -0.22}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0.22, y: 0.32, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0, y: 0.32, z: 0.22}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: -0.22, y: 0.32, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+  - Name: Цветок
+    Sockets:
+    - Position: {x: 0, y: 0.65, z: -0.14}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0.14, y: 0.65, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 0.65, z: 0.14}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -0.14, y: 0.65, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+  - Name: Папоротник
+    Sockets:
+    - Position: {x: 0, y: 0.39, z: -0.27}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0.27, y: 0.39, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 0.39, z: 0.27}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -0.27, y: 0.39, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+  - Name: Шишка
+    Sockets:
+    - Position: {x: 0, y: 0.37, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.055
+      Spacing: 0.11825
+      Extension: 0.08525
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+  - Name: Куча листьев
+    Sockets:
+    - Position: {x: 0, y: 0.33, z: -0.08}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.08
+      Spacing: 0.172
+      Extension: 0.124
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Кочка
+    Sockets:
+    - Position: {x: 0, y: 0.34, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.076
+      Spacing: 0.1634
+      Extension: 0.1178
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Куча веток
+    Sockets:
+    - Position: {x: 0, y: 0.14, z: -0.04}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.075
+      Spacing: 0.16125
+      Extension: 0.11625
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
+  - Name: Коряга
+    Sockets:
+    - Position: {x: 0.09, y: 0.35, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.076
+      Spacing: 0.1634
+      Extension: 0.1178
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
