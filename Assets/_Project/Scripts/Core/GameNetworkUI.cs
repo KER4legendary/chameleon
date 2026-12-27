@@ -510,6 +510,8 @@ namespace Chameleon.Core
             Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "ПКМ   Взгляд       Пробел   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
                 "C Фото   T Запись   R Улики   V Еда   F Помощь   G Дверь", Cream);
+            if (Camp) Text(26, 289, 372, _hunter ? "+10 за поимку   •   250 для победы" :
+                _practice ? "B   Пройти испытание клетки" : "400 в ящик   •   Затем приманка и арест", Leaf);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
             if (Room.CanRematch && Button(new Rect(26, 370, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
             if (Button(new Rect(26, 427, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();

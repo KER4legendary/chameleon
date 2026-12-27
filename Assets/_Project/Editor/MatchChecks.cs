@@ -5,7 +5,7 @@ using System.Linq;
 using Chameleon.Camp;
 using Chameleon.Camouflage;
 using Chameleon.Core;
-using Chameleon.Minigames.SpaceWar;
+using Chameleon.Minigames;
 using Chameleon.UI;
 using UnityEditor;
 using UnityEngine;

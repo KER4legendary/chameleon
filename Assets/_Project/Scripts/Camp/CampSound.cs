@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Chameleon.Core;
+using Chameleon.Minigames;
 using Chameleon.Players;
 using UnityEngine;
 
@@ -15,7 +16,7 @@ namespace Chameleon.Camp
         private readonly AudioSource[] _pool = new AudioSource[14];
         private readonly Dictionary<ulong, Rhythm> _beats = new Dictionary<ulong, Rhythm>();
         private int _next;
-        private float _previousShot;
+        private GameFrame _previous;
         private class Rhythm { public float Travel, Rustle; public int Contacts; }
 
         private void Awake()
@@ -53,6 +54,7 @@ namespace Chameleon.Camp
             if (_track) _track.Stop();
             if (_ui) _ui.Stop();
             foreach (var source in _pool) if (source) source.Stop();
+            _previous = default;
             _beats.Clear();
         }
 
@@ -111,9 +113,23 @@ namespace Chameleon.Camp
             if (_match.Ended) { if (_track.isPlaying) _track.Stop(); return; }
             if (!_track.isPlaying) _track.Play();
             int seat = _match.Actors.Cell ? _match.Actors.Cell.Slot(_match.NetworkManager.LocalClientId) : -1;
-            float shot = seat >= 0 ? _match.Flight.At(seat).Shot : 0;
-            if (shot > _previousShot) _ui.PlayOneShot(_cues[(int)CampCue.Launch], .14f);
-            _previousShot = shot;
+            var frame = _match.Flight;
+            if (seat >= 0 && frame.Joined(seat) && _previous.Joined(seat) && frame.Kind == _previous.Kind)
+            {
+                var pilot = frame.At(seat);
+                var old = _previous.At(seat);
+                bool hit = pilot.Health < old.Health;
+                if (hit || pilot.Shot > old.Shot || (frame.Kind != GameKind.Space && frame.Health < _previous.Health))
+                {
+                    CampCue cue = hit ? CampCue.Knock :
+                        frame.Kind == GameKind.Pins ? CampCue.Key :
+                        frame.Kind == GameKind.Echo ? CampCue.Deposit :
+                        frame.Kind == GameKind.Circuit ? CampCue.Safe :
+                        frame.Kind == GameKind.Courier ? CampCue.Food : CampCue.Launch;
+                    _ui.PlayOneShot(_cues[(int)cue], hit ? .35f : .2f);
+                }
+            }
+            _previous = frame;
             var hunter = _match.Actors.Hunter;
             Foley(ulong.MaxValue, hunter.Movement, 1);
             float risk = _match.Suspicious ? 1f : 0;

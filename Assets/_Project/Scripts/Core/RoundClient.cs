@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Text;
-using Chameleon.Minigames.SpaceWar;
+using Chameleon.Minigames;
 using Chameleon.Players;
 using Chameleon.Evidence;
 using Chameleon.Camouflage;
@@ -17,6 +17,7 @@ namespace Chameleon.Core
         [SerializeField] private FlightFeed _flight;
         [SerializeField] private Camera _camera;
         [SerializeField] private string _flightScene;
+        internal string FlightScene => _flightScene;
         private RoundDirector _match;
         private RoundConfig _config;
         private readonly RoundView _view = new RoundView();
@@ -150,7 +151,7 @@ namespace Chameleon.Core
             bool caged = actor && actor.State == PlayerCaptureState.Caged && !_match.Ended;
             int slot = caged && actors.Cell ? actors.Cell.Slot(id) : -1;
             if (caged != _wantFlight) SwitchScene(caged);
-            bool ship = caged && slot >= 0 && active && !kb.tabKey.isPressed;
+            bool ship = caged && slot >= 0 && _match.Flight.Joined(slot) && active && !kb.tabKey.isPressed;
             _view.Round = state;
             _view.Hunter = !actor;
             _view.Show = !ChameleonInput.Suspended && !ship;
@@ -181,7 +182,10 @@ namespace Chameleon.Core
             _view.Ready = Remaining(_view.Local.CameraReady);
             _view.Photo = _lastPhoto;
             _view.HasPhoto = _lastPhoto && (_view.ShowScore || _match.Now < _noticeUntil) && actor && actor.IsFree;
-            _flight.Display(_config.Boss, _match.Flight, slot, $"Дело {state.Total}/{_config.Goal}    Охота {state.HunterScore}/{_config.HunterGoal}", ship);
+            if (ship)
+                _flight.Display(_config.Boss, _match.Flight, slot,
+                    $"Дело {state.Total}/{_config.Goal}    Охота {state.HunterScore}/{_config.HunterGoal}", true);
+            else _flight.Hide();
             if (caged && actor)
             {
                 ControlShip(actor, slot, ship);
@@ -221,6 +225,7 @@ namespace Chameleon.Core
             Vector2 axes = active ? input.Move : Vector2.zero;
             int cmd = Mathf.RoundToInt(axes.x) + 1 + (1 - Mathf.RoundToInt(axes.y)) * 3 +
                 (active && input.BreathHeld ? 9 : 0);
+            cmd |= _match.InputVersion << 5;
             if (cmd == _lastInput && _match.Now < _nextInput) return;
             player.Send(RoundCommand.Pilot, cmd);
             _lastInput = cmd;
@@ -249,6 +254,11 @@ namespace Chameleon.Core
                     actor.Send(RoundCommand.Safe, int.Parse(_pin));
                     _typing = false;
                 }
+                return;
+            }
+            if (!_match.Multiplayer && kb.bKey.wasPressedThisFrame)
+            {
+                actor.Send(RoundCommand.PracticeCell);
                 return;
             }
             AimFeedback(actor, kb);

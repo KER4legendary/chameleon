@@ -2,67 +2,26 @@ using System;
 
 namespace Chameleon.Minigames.SpaceWar
 {
-    public struct Pilot
+    public static class SpacePattern
     {
-        public float X, Y, Health, Shield, Shot;
-    }
-
-    public struct SpaceFrame
-    {
-        public const int Slots = 5;
-        public int Crew, Attempt;
-        public float Time, Health, MaxHealth, Retry;
-        public Pilot A, B, C, D, E;
-        public Pilot At(int i)
-        {
-            switch (i)
-            {
-                case 0: return A;
-                case 1: return B;
-                case 2: return C;
-                case 3: return D;
-                case 4: return E;
-                default: throw new ArgumentOutOfRangeException(nameof(i));
-            }
-        }
-        internal void Put(int i, Pilot p)
-        {
-            switch (i)
-            {
-                case 0: A = p; break;
-                case 1: B = p; break;
-                case 2: C = p; break;
-                case 3: D = p; break;
-                case 4: E = p; break;
-            }
-        }
-        public bool NeedsFood(BossConfig config)
-        {
-            if (Health <= 0 || Retry > 0) return false;
-            for (int i = 0; i < Slots; ++i)
-                if (Joined(i) && At(i).Health < config.PilotHealth) return true;
-            return false;
-        }
-
-        public bool Joined(int i) => (Crew & (1 << i)) != 0;
-        public float BossX(BossConfig c) => .5f + c.OrbitSpan * (float)Math.Sin(Time * c.OrbitRate);
-        public float BeamX(BossConfig c) => .5f + c.OrbitSpan * (float)Math.Sin((Time - Time % c.BeamPeriod) * c.OrbitRate);
-        public bool Firing(BossConfig c) => Time % c.BeamPeriod >= c.Warning && Time % c.BeamPeriod < c.Warning + c.BeamDuration;
-        public int Latest(BossConfig c) => (int)(Time / c.MeteorGap);
-        public int Earliest(BossConfig c) => Math.Max(0, Latest(c) - (int)(1f / (c.MeteorGap * c.MeteorSpeed)) - 1);
-        public float MeteorY(int i, BossConfig c) => .16f + (Time - i * c.MeteorGap) * c.MeteorSpeed;
-        public float MeteorX(int i) => .05f + ((i * 43 + Attempt * 19) % 91) * .01f;
+        public static float BossX(this GameFrame frame, BossConfig c) => .5f + c.OrbitSpan * (float)Math.Sin(frame.Time * c.OrbitRate);
+        public static float BeamX(this GameFrame frame, BossConfig c) => .5f + c.OrbitSpan * (float)Math.Sin((frame.Time - frame.Time % c.BeamPeriod) * c.OrbitRate);
+        public static bool Firing(this GameFrame frame, BossConfig c) => frame.Time % c.BeamPeriod >= c.Warning && frame.Time % c.BeamPeriod < c.Warning + c.BeamDuration;
+        public static int Latest(this GameFrame frame, BossConfig c) => (int)(frame.Time / c.MeteorGap);
+        public static int Earliest(this GameFrame frame, BossConfig c) => Math.Max(0, frame.Latest(c) - (int)(1f / (c.MeteorGap * c.MeteorSpeed)) - 1);
+        public static float MeteorY(this GameFrame frame, int i, BossConfig c) => .16f + (frame.Time - i * c.MeteorGap) * c.MeteorSpeed;
+        public static float MeteorX(this GameFrame frame, int i) => .05f + ((i * 43 + frame.Attempt * 19) % 91) * .01f;
     }
 
     // One deterministic simulation for the whole crew. Coordinates are fractions of the playfield.
     public sealed class SpaceSession : IMinigameSession
     {
         private struct Control { public float X, Y; public bool Fire; }
-        private readonly Control[] _controls = new Control[SpaceFrame.Slots];
-        private SpaceFrame _frame;
+        private readonly Control[] _controls = new Control[GameFrame.Slots];
+        private GameFrame _frame;
         private BossConfig _config;
         private Action _won, _lost;
-        public SpaceFrame Frame => _frame;
+        public GameFrame Frame => _frame;
 
         public void Start(BossConfig config, Action onWin, Action onLose)
         {
@@ -76,13 +35,13 @@ namespace Chameleon.Minigames.SpaceWar
         private void Restart()
         {
             int crew = _frame.Crew;
-            _frame = new SpaceFrame { Attempt = _frame.Attempt + 1, MaxHealth = _config.Health, Health = _config.Health };
+            _frame = new GameFrame { Attempt = _frame.Attempt + 1, MaxHealth = _config.Health, Health = _config.Health };
             SetCrew(crew);
         }
 
         public void SetCrew(int mask)
         {
-            for (int i = 0; i < SpaceFrame.Slots; ++i)
+            for (int i = 0; i < GameFrame.Slots; ++i)
             {
                 bool joined = (mask & (1 << i)) != 0;
                 if (joined == _frame.Joined(i)) continue;
@@ -112,14 +71,14 @@ namespace Chameleon.Minigames.SpaceWar
 
         public void Input(int slot, float x, float y, bool fire)
         {
-            if (slot < 0 || slot >= SpaceFrame.Slots || !_frame.Joined(slot)) return;
+            if (slot < 0 || slot >= GameFrame.Slots || !_frame.Joined(slot)) return;
             float size = Math.Max(1f, (float)Math.Sqrt(x*x + y*y));
             _controls[slot] = new Control { X = x / size, Y = y / size, Fire = fire };
         }
 
         public void ApplyFoodBoost(float hp)
         {
-            for (int i = 0; i < SpaceFrame.Slots; i++)
+            for (int i = 0; i < GameFrame.Slots; i++)
             {
                 if (!_frame.Joined(i)) continue;
                 Pilot pilot = _frame.At(i);
@@ -152,7 +111,7 @@ namespace Chameleon.Minigames.SpaceWar
             }
             _frame.Time += dt;
             bool alive = false;
-            for (int i = 0; i < SpaceFrame.Slots; i++)
+            for (int i = 0; i < GameFrame.Slots; i++)
             {
                 Pilot p = _frame.At(i);
                 if (!_frame.Joined(i) || p.Health <= 0) continue;

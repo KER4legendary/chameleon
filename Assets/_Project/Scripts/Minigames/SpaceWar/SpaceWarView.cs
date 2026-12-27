@@ -62,7 +62,7 @@ namespace Chameleon.Minigames.SpaceWar
 
         private void OnGUI()
         {
-            if (!_feed || !_feed.Visible || Event.current.type != EventType.Repaint) return;
+            if (!_feed || !_feed.Visible || _feed.Frame.Kind != GameKind.Space || Event.current.type != EventType.Repaint) return;
             if (_font == null) _font = new GUIStyle(GUI.skin.label)
                 { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             var f = _feed.Frame;
@@ -111,7 +111,7 @@ namespace Chameleon.Minigames.SpaceWar
                 float r=c.MeteorRadius*690*.77f;
                 Draw(x-r,y-r,2*r,2*r,new Color(.92f,.65f,.73f),_rock);
             }
-            for (int i=0; i<SpaceFrame.Slots; ++i)
+            for (int i=0; i<GameFrame.Slots; ++i)
             {
                 if (!f.Joined(i)) continue;
                 var p=f.At(i);
@@ -133,7 +133,7 @@ namespace Chameleon.Minigames.SpaceWar
             Draw(716,68,364,690,Grid);
             Text(716,96,364,$"Вылет {f.Attempt}",Mint,26);
             Text(716,142,364,$"Босс    {Mathf.CeilToInt(f.Health)} / {f.MaxHealth:0}",Color.white,19);
-            for(int i=0; i<SpaceFrame.Slots; ++i)
+            for(int i=0; i<GameFrame.Slots; ++i)
             {
                 int y=204+i*42;
                 Text(731,y,108,i==local ? "ВЫ" : $"Пилот {i+1}",f.Joined(i)?Color.white:Color.gray,14);

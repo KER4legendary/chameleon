@@ -2,6 +2,7 @@ using System;
 using Chameleon.Core;
 using Chameleon.Cage;
 using Chameleon.Evidence;
+using Chameleon.Minigames;
 using Chameleon.Minigames.SpaceWar;
 using UnityEditor;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace Chameleon.EditorTools
                 Cell();
                 Evidence(config);
                 Finish(config);
+                TrialChecks.Validate(boss, Check);
                 Flight(boss);
                 Debug.Log($"[Camp] {_count} round rule checks passed.");
             }
@@ -71,7 +73,7 @@ namespace Chameleon.EditorTools
         private static void Cell()
         {
             var seats = new Prisoners();
-            Check(Prisoners.Humans == SpaceFrame.Slots, "input slots");
+            Check(Prisoners.Humans == GameFrame.Slots, "input slots");
             Check(seats.Admit(1UL << 63, true) && seats.Index(1UL << 63) == Prisoners.Humans && seats.Index(0) == -1, "bot and host are distinct");
             seats.Remove(1UL << 63);
             for (int i = 0; i < Prisoners.Bots; ++i)

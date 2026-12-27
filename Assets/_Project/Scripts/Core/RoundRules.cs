@@ -5,7 +5,7 @@ namespace Chameleon.Core
 {
     public enum RoundPhase : byte { Lobby, Scouting, CaseBuilding, Finale, Results }
     public enum RoundResult : byte { None, Arrest, HunterGoal }
-    public enum RoundCommand : byte { Photograph, Submit, Safe, TakeFood, ThrowFood, Key, Bait, Knock, Pilot, Recorder }
+    public enum RoundCommand : byte { Photograph, Submit, Safe, TakeFood, ThrowFood, Key, Bait, Knock, Pilot, Recorder, PracticeCell }
     public enum CampCue : byte { Shutter, Deposit, Key, Food, Siren, Knock, Safe, Launch, Explosion, CabinHinge }
     public enum Response : byte { Miss, Photo, Submitted, Open, WrongCode, Nothing, Food, Healed, Freed, Bait, Locked, Confiscated, Listening, Recorded, Packed }
 

@@ -190,8 +190,9 @@ def scenes():
     body+='--- !u!1660057539'+roots.rstrip()+'\n'+''.join('  - '+u.local(i)+'\n' for i in rootids)
     save('Glade',body)
     body=u.BOOT.split('--- !u!1 &')[0]
-    body+=u.entry(73000,'Space War',(0,0,0),0,1,[u.script('Minigames/SpaceWar/SpaceWarView',
-                    '  _feed: '+config('FlightFeed')+'\n')])
+    feed='  _feed: '+config('FlightFeed')+'\n'
+    body+=u.entry(73000,'Cage trials',(0,0,0),0,1,[u.script('Minigames/SpaceWar/SpaceWarView',feed),
+                    u.script('Minigames/ArcadeView',feed)])
     body+='--- !u!1660057539 &9223372036854775807\nSceneRoots:\n  m_ObjectHideFlags: 0\n  m_Roots:\n  - {fileID: 73001}\n'
     save('Minigame_SpaceWar',body)
 

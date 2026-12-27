@@ -1,5 +1,5 @@
 using UnityEngine;
-using Chameleon.Minigames.SpaceWar;
+using Chameleon.Minigames;
 
 namespace Chameleon.Core
 {
