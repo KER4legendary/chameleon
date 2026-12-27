@@ -159,7 +159,7 @@ namespace Chameleon.Camouflage
 
         internal bool Enter(MaskTarget item)
         {
-            if (!IsServer || !Playing || IsProp || !item || !item.CanCopyShape ||
+            if (!IsServer || !Playing || IsProp || !item || !item.HasShape ||
                 !MaskTargetRegistry.TryResolve(item.TargetId, out var active) || active != item) return false;
             var visit = Charge;
             if (!visit.Begin(item.TargetId, Now)) return false;
@@ -290,16 +290,13 @@ namespace Chameleon.Camouflage
             var visit = Charge;
             if (!_capture.IsFree || Revealed || _capture.RoundOver || _capture.Match.State.Phase == RoundPhase.Lobby ||
                 !MaskTargetRegistry.TryResolve(visit.Target, out var item)) { Finish(false); return; }
-            if (visit.Mode == CamoState.ObjectPeeking && !visit.View.Clear(item, visit.Contact, Config.NearClip))
-            {
-                SetLook(false);
-                return;
-            }
             if (visit.Mode == CamoState.LeavingObject)
             {
                 if (Now >= visit.ChangedAt + Config.ExitSeconds) Finish(true);
             }
             else if (SecondsLeft <= 0) Leave();
+            else if (visit.Mode == CamoState.ObjectPeeking && !visit.View.Clear(item, visit.Contact, Config.NearClip))
+                SetLook(false);
             else if (visit.Mode == CamoState.EnteringObject && Now >= visit.StartedAt + Config.EnterSeconds)
             {
                 visit.Mode = CamoState.ObjectHidden;

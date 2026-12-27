@@ -36,9 +36,7 @@ namespace Chameleon.Camouflage
                 _eyes.Draw(_morph);
                 var visit = _morph.Charge;
                 bool leaving = visit.Mode == CamoState.LeavingObject;
-                float t = leaving ? (float)(_morph.Now - visit.ChangedAt) / _morph.Config.ExitSeconds :
-                    1 - (float)(_morph.Now - visit.StartedAt) / _morph.Config.EnterSeconds;
-                float body = leaving || visit.Mode == CamoState.EnteringObject ? Mathf.SmoothStep(0, 1, t) : 0;
+                float body = visit.Body(_morph.Now, _morph.Config);
                 for (int i = 0; i < _renderers.Length; i++)
                     _renderers[i].forceRenderingOff = _off[i] || body < .025f;
                 _visual.localScale = _scale * Mathf.Max(.01f, body * (1 + .21f * Mathf.Sin(Mathf.PI * body)));

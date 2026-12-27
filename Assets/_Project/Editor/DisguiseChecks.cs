@@ -28,6 +28,11 @@ namespace Chameleon.EditorTools
                 charge.Mode = CamoState.ColorCamouflage;
                 Check(charge.Remaining(10000) == 10, "colour is free");
                 Check(!charge.Begin(0, 9) && charge.Begin(300001, 10), "target required");
+                var interrupted = charge;
+                float scale = interrupted.Body(10.08, config);
+                Check(scale > 0 && scale < 1 && interrupted.Leave(10.08, config) &&
+                    Mathf.Abs(scale - interrupted.Body(10.08, config)) < .0001f &&
+                    interrupted.Body(10.4, config) == 1, "continuous reversal during entrance");
                 var book = new ObjectReservations();
                 var bot = charge;
                 Check(book.TryEnter(0, ref charge) && !book.TryEnter(1UL<<63, ref bot), "one occupant, host ID zero");
@@ -49,6 +54,8 @@ namespace Chameleon.EditorTools
                     "capture clears eyes and colour");
                 Check(book.Occupied(charge.Target), "occupied during observation");
                 Check(charge.Leave(12.5, config) && charge.Remaining(13)==7.5f, "stop once");
+                Check(charge.Body(12.55, config) == 0 && charge.Eyes(12.55, config) > 0 &&
+                    charge.Body(12.8, config) == 1, "retract eyes before displaying the body");
                 var stale = charge;
                 book.Release(0, charge);
                 charge.Stop(13, true);

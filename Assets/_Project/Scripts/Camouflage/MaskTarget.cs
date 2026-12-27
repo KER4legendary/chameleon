@@ -21,7 +21,7 @@ namespace Chameleon.Camouflage
 
         public MeshFilter Shape { get; private set; }
         public MeshRenderer Paint { get; private set; }
-        public bool CanCopyShape => Shape && Shape.sharedMesh && Paint && Paint.sharedMaterial;
+        internal bool HasShape => Shape && Shape.sharedMesh && Paint && Paint.sharedMaterial;
         private Collider _surface;
         internal Collider Surface => _surface;
         internal Collider[] Surfaces { get; private set; }

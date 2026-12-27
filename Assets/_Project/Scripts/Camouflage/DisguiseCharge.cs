@@ -32,6 +32,18 @@ namespace Chameleon.Camouflage
             return true;
         }
 
+        public float Body(double now, CamouflageConfig config)
+        {
+            if (Mode == CamoState.EnteringObject)
+                return 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((float)(now - StartedAt) / config.EnterSeconds));
+            if (Mode != CamoState.LeavingObject) return Target == 0 ? 1 : 0;
+            // Reverse an interrupted entrance at its current scale. On a full exit let the eyes retract first.
+            float from = 1 - Mathf.Clamp01((float)(ChangedAt - StartedAt) / config.EnterSeconds);
+            float delay = Opening * Mathf.Min(config.CloseSeconds, config.ExitSeconds * .5f);
+            float t = Mathf.Clamp01(((float)(now - ChangedAt) - delay) / (config.ExitSeconds - delay));
+            return Mathf.SmoothStep(0, 1, from + (1 - from) * t);
+        }
+
         public float Eyes(double now, CamouflageConfig config)
         {
             if (Target == 0) return 0;

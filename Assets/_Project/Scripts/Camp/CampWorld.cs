@@ -261,8 +261,6 @@ namespace Chameleon.Camp
                 var end = deck + (up ? new Vector3(-1.24f,3.04f,-1.38f) : new Vector3(1.36f,.04f,-7.72f));
                 if (Physics.CheckCapsule(end + Vector3.up*.42f, end + Vector3.up*1.52f,
                     .4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
-                if (_match.Actors.Players.TryGetValue(id, out var actor) && actor.Mask)
-                    actor.Mask.ForceNormal();
                 RideRpc(id, up, deck, end);
                 return;
             }

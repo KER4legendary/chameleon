@@ -74,7 +74,9 @@ namespace Chameleon.UI
             {
                 var cell = new Rect(x - 138, 16, 276, 32);
                 BreathStyle.Panel(cell, BreathStyle.Pine, 11);
-                GUI.Label(cell, _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из {Chameleon.Cage.Prisoners.Capacity}" : $"В клетке   ·   {_status.OccupantName}", _small);
+                string line = _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из {Chameleon.Cage.Prisoners.Capacity}" :
+                    $"В клетке   ·   {_status.OccupantName}";
+                GUI.Label(cell, BreathStyle.Fit(_small, line, cell.width-20), _small);
             }
             string text = Hint();
             if (text != null)
