@@ -21,6 +21,7 @@ Material:
     m_Floats:
     - _Water: 0
     - _Grass: 1
+    - _Wind: 0
     - _Cull: 2
     - _ZWrite: 1
     m_Colors:

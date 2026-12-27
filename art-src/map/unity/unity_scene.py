@@ -160,6 +160,7 @@ Material:
     m_Floats:
     - _Water: {int(name=='Brook')}
     - _Grass: {int(name=='Meadow')}
+    - _Wind: {dict(Foliage=1,Canopy=2,Linens=3,Float=4,Flame=5).get(name,0)}
     - _Cull: 2
     - _ZWrite: 1
     m_Colors:
@@ -186,6 +187,12 @@ def node(group,name,pos=(0,0,0),model=None,angle=0,scale=1,collider=None,mask=No
     go=20000+len(nodes)*20
     parts=[]
     if model:
+        if group in ('Trees','Forest edge','Understory','Shrubs') and model.startswith(('Oak','Birch','Fir','Hazel')):
+            mat='Canopy'
+        if name=='Laundry': mat='Linens'
+        if name=='Campfire': mat='Flame'
+        if name=='Lilies': mat='Float'
+        if name=='Cattails' or group=='Wildflowers': mat='Foliage'
         mesh=assets[model]
         if shadows and bake_shadow:
             sunlight.cast(model,pos,angle,scale)

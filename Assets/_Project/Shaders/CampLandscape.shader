@@ -5,6 +5,7 @@ Shader "Chameleon/URP/Camp Landscape"
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
         [ToggleUI] _Water("Stream", Float) = 0
         [ToggleUI] _Grass("Ground", Float) = 0
+        _Wind("Motion", Float) = 0
         [HideInInspector] _Cull("Cull", Float) = 2
         [HideInInspector] _ZWrite("Depth write", Float) = 1
     }
@@ -29,7 +30,7 @@ Shader "Chameleon/URP/Camp Landscape"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
-                half _Water, _Grass;
+                half _Water, _Grass, _Wind;
             CBUFFER_END
 
             struct Attributes
@@ -52,6 +53,13 @@ Shader "Chameleon/URP/Camp Landscape"
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
                 o.world = TransformObjectToWorld(v.positionOS);
+                float phase = dot(o.world.xz, float2(.88,.58)) + _Time.y*1.65;
+                float breeze = sin(phase) + .36*sin(phase*1.7 + _Time.y);
+                if (_Wind == 1) o.world.xz += float2(.043,.024)*breeze;
+                if (_Wind == 2) o.world.xz += float2(.09,.045)*breeze*saturate(v.positionOS.y*.21);
+                if (_Wind == 3) o.world.z += .11*breeze*saturate(2.35-v.positionOS.y)*step(.35,v.positionOS.y);
+                if (_Wind == 4 || _Water > .5) o.world.y += .018*breeze;
+                if (_Wind == 5) o.world.y += .08*sin(phase*5)*v.paint.a*saturate(v.positionOS.y);
                 o.positionCS = TransformWorldToHClip(o.world);
                 o.normal = TransformObjectToWorldNormal(v.normalOS);
                 o.paint = v.paint;
@@ -89,6 +97,9 @@ Shader "Chameleon/URP/Camp Landscape"
                     float wave = CampNoise(uv * float2(.74, 3.1) + float2(time*.31, time*.42));
                     float swell = CampNoise(uv * float2(.42, 2.6) - float2(0, time*.39));
                     n = normalize(n + half3((wave-.5)*.24,0,(swell-.5)*.32));
+                    half3 sky = lerp(half3(.2,.48,.54), half3(.88,.89,.72),
+                        smoothstep(.47,.67, wave + .19*swell));
+                    albedo = lerp(albedo,sky,.18);
                     albedo += .078*(swell+wave-1) + .32*smoothstep(.78,.93,wave*swell);
                     albedo += half3(.06,.14,.12)*pow(1-saturate(dot(n, GetWorldSpaceNormalizeViewDir(i.world))), 3);
                 }

@@ -1,5 +1,6 @@
 """Height field shared by terrain, river, prop pivots and spawn positions."""
 import math
+import sites
 import numpy as np
 from geometry import Mesh, unit, V, strips, color, rand, pick, turn, sin, cos, pi, tau, hypot
 from unity_scene import node, asset
@@ -87,7 +88,7 @@ def height(x,y):
         if d<3:
             ford=1-smooth((min(abs(x+19),abs(x-11))-.9)/1.8)
             z=z*smooth((d-.6)/2.4)-.64*(1-smooth((d+.72)/1.44))+.22*ford*(1-smooth((d+.7)/.7))
-    return z
+    return sites.pad(x,y,z,smooth)
 
 
 def place(group,name,x,y,model=None,angle=0,scale=1,collider=None,mask=None,r=0,z=None,**kw):
@@ -149,11 +150,17 @@ def ground():
             col=lerp(col,(2.35-roadD+.19*wave+.09*noise)*1.75,'a6774d')
             col=lerp(col,(.63-np.abs(roadD-.84+.08*wave))*1.22,'825635')
             col=lerp(col, (.55-roadD)*1.2,'c1955d')
+            path=sites.trails(x,y,np)
+            col=lerp(col, (.89-path+.12*wave+.066*noise)*1.6,'b18c5a')
+            col=lerp(col, (.42-b+.07*noise)*1.44,'685441')
             col*=(1+.032*noise+.036*wave)[:,None]
             for ox,oy,r in OBSTACLES:
                 if x0-r*3-3<ox<x0+39+3*r and y0-r*3-3<oy<y0+39+3*r:
                     d=((x-ox)**2+(y-oy)**2)/(r*r+.13)
-                    col*=(1-.31*np.exp(-1.65*d))[:,None]
+                    path=sites.trails(x,y,np)
+            col=lerp(col, (.89-path+.12*wave+.066*noise)*1.6,'b18c5a')
+            col=lerp(col, (.42-b+.07*noise)*1.44,'685441')
+            col*=(1-.31*np.exp(-1.65*d))[:,None]
             m=Mesh()
             faces=strips(n,n,False)
             check_ravine_slopes(p,faces,ditch)

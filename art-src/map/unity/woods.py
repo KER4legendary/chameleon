@@ -28,11 +28,18 @@ def tree(kind,index):
     r=.32 if birch else .49
     h=rand(3.2,4.4)
     if kind=='OldOak': r,h=1.36,5.25
+    r*=1+.09*sin(index*3.6)
     wood=BIRCH if birch else BARK
     m.profile((0,0,0),[(-.5,r*1.58),(.12,r*1.48),(.47,r*1.12),(h*.6,r*.81),(h,r*.62)],wood)
     for i in range(6):
         a=tau*i/6+rand(-.25,.25)
         m.beam((cos(a)*r*.64,sin(a)*r*.64,1.12),(cos(a)*r*2.35,sin(a)*r*2.35,-.11),r*.54,wood,.095,6)
+    for i in range(3):
+        a=i*1.1+index
+        m.ball((r*1.26*cos(a),r*1.26*sin(a),.16),(.38*r,.67*r,.23),'628637',7,turn(a),.13)
+    if index%2==0:
+        m.beam((0,0,h*.45),(.95,.11,h*.61),.106,BARK,.036)
+        m.beam((.61,.07,h*.55),(.78,-.2,h*.67),.046,BARK,.012)
     if kind=='Fir':
         for j,(z,radius) in enumerate([(1.35,2.38),(2.93,2.02),(4.33,1.56),(5.63,1.14)]):
             m.profile((0,0,z),[(0,.68*radius),(.25,radius),(.43,.98*radius),
@@ -65,7 +72,10 @@ def tree(kind,index):
 def flora():
     for k,n in [('Birch',3),('Oak',5),('Fir',1)]:
         for j in range(n):
-            asset(k+str(j),tree(k,j))
+            tree_mesh=tree(k,j)
+            for p,n,c,f in tree_mesh.parts:
+                p[:,0]+=p[:,2]*.046*sin(j+1)
+            asset(k+str(j),tree_mesh)
     for i in range(5):
         b=Mesh()
         b.beam((0,0,-.17),(0,0,.7),.12,BARK)
@@ -170,7 +180,7 @@ def banks():
     for i in range(22):
         x,y=-30+rand(-6,6),-20+rand(-6,6)
         if bank(x,y)>-1.42: continue
-        lilies.ball((x,y,-.277),(.54,.44,.067),pick(['95b533','86aa39','8ca731']),10)
+        lilies.ball((x,y,-.277),(.54*(1+.25*sin(i)),.44*(1+.25*sin(i)),.067),pick(['95b533','86aa39','8ca731']),10)
         if i%3==0:
             for j in range(7):
                 a=tau*j/7
