@@ -46,6 +46,7 @@ namespace Chameleon.Camouflage
         internal PropRule Rule => IsProp && MaskTargetRegistry.TryResolve(TargetId, out var item)
             ? Book.Rules[item.RuleIndex] : null;
         internal PropBalance Balance => Rule is PropRule rule ? Book.Classes[(int)rule.Category] : null;
+        internal Transform Visual => _capture.Movement.Stride.Visual;
         internal float Speed => _capture.Movement.Motion.PlanarSpeed;
         internal Vector3 GroundNormal => Floor(out var hit) ? hit.normal : Vector3.up;
         internal bool Floor(out RaycastHit hit) => Physics.Raycast(transform.position + Vector3.up * .145f,
@@ -65,14 +66,14 @@ namespace Chameleon.Camouflage
         internal void RequestAbility()
         {
             if (ControlsMask && IsProp && Rule != null && Rule.Ability != Trick.None)
-                UseAbilityRpc(TargetId);
+                UseAbilityRpc(TargetId, _charge.Value.StartedAt);
         }
 
         [Rpc(SendTo.Server)]
-        private void UseAbilityRpc(ulong target, RpcParams rpc = default)
+        private void UseAbilityRpc(ulong target, double since, RpcParams rpc = default)
         {
             if (rpc.Receive.SenderClientId == OwnerClientId && IsSpawned && IsServer && target == TargetId &&
-                _capture && !_capture.IsBot) Activate();
+                _capture && !_capture.IsBot && since == _charge.Value.StartedAt) Activate();
         }
 
         internal bool Activate()
@@ -108,6 +109,11 @@ namespace Chameleon.Camouflage
         private void AdvanceProp(LocomotionSnapshot motion)
         {
             var use = _action.Value;
+            if (use.Active == Trick.Float && use.ActiveAt(TargetId, Now) && !WaterZone.Pond(transform.position, out _))
+            {
+                use.Until = Now;
+                _action.Value = use;
+            }
             bool rolling = (use.Active == Trick.Wheel || use.Active == Trick.Roll) &&
                 Now < use.Until + Config.PropSettleSeconds;
             if (Blocked || SecondsLeft <= 0 || !MaskTargetRegistry.TryResolve(_charge.Value.Target, out var target) ||
@@ -238,11 +244,10 @@ namespace Chameleon.Camouflage
             if (id == 0) { StopProp(); return; }
             var match = _capture.Match;
             var charge = _charge.Value;
-            if (Blocked || match.State.Phase == RoundPhase.Lobby || !charge.Begin(id, match.Now) ||
+            if (Blocked || _capture.Movement.Riding || match.State.Phase == RoundPhase.Lobby || !charge.Begin(id, match.Now) ||
                 !MaskTargetRegistry.TryResolve(id, out var item) || !item.CanCopyShape ||
                 !item.InReach(_capture.Center, Config.AimDistance)) return;
-            if (!Chameleon.Poacher.CaptureQuery.Visible(_capture.Center, item.ClosestTo(_capture.Center),
-                transform, item.transform)) return;
+            if (!item.VisibleFrom(_capture.Center, transform, Config.AimDistance)) return;
             var rule = Book.Rules[item.RuleIndex];
             charge.SetRate(match.Now, Book.Classes[(int)rule.Category].Resting);
             _action.Value = new PropAction { Target = id, Ready = _cooldowns[(int)rule.Ability] };

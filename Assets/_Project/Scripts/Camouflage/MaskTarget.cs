@@ -47,31 +47,47 @@ namespace Chameleon.Camouflage
                 ? hit.point : _surface.bounds.center;
         }
 
+        // A table can hide the bottom edge of a visible item from a short chameleon.
+        // Test a second point on the actual collider, within the same reach and through no walls.
+        internal bool VisibleFrom(Vector3 origin, Transform actor, float reach)
+        {
+            bool Clear(Vector3 point) => (point-origin).sqrMagnitude <= reach*reach &&
+                Poacher.CaptureQuery.Visible(origin, point, actor, transform);
+            if (Clear(ClosestTo(origin))) return true;
+            if (!_surface.isTrigger || _surface.bounds.max.y <= origin.y) return false;
+            var high = origin;
+            high.y = _surface.bounds.max.y;
+            return Clear(ClosestTo(high));
+        }
+
         private void OnEnable()
         {
             _surface = GetComponent<Collider>();
-            Shape = GetComponent<MeshFilter>();
-            Paint = GetComponent<MeshRenderer>();
-            if (CanCopyShape)
+            Parts = GetComponentsInChildren<MeshFilter>();
+            Renderers = new MeshRenderer[Parts.Length];
+            Shape = null;
+            Paint = null;
+            var combined = new Bounds();
+            for (int i = 0; i < Parts.Length; i++)
             {
-                Parts = GetComponentsInChildren<MeshFilter>();
-                Renderers = new MeshRenderer[Parts.Length];
-                var combined = Shape.sharedMesh.bounds;
-                for (int i = 0; i < Parts.Length; i++)
+                var part = Parts[i];
+                var paint = Renderers[i] = part.GetComponent<MeshRenderer>();
+                if (!part.sharedMesh || !paint || !paint.enabled || !paint.sharedMaterial) continue;
+                Bounds b = part.sharedMesh.bounds;
+                if (!Shape)
                 {
-                    var part = Parts[i];
-                    Renderers[i] = part.GetComponent<MeshRenderer>();
-                    if (!part.sharedMesh || !Renderers[i] || part == Shape) continue;
-                    Bounds b = part.sharedMesh.bounds;
-                    for (int j = 0; j < 8; j++)
-                    {
-                        Vector3 corner = b.center + Vector3.Scale(b.extents,
-                            new Vector3((j&1)==0 ? -1 : 1, (j&2)==0 ? -1 : 1, (j&4)==0 ? -1 : 1));
-                        combined.Encapsulate(transform.InverseTransformPoint(part.transform.TransformPoint(corner)));
-                    }
+                    Shape = part;
+                    Paint = paint;
+                    combined = new Bounds(transform.InverseTransformPoint(part.transform.TransformPoint(b.center)), Vector3.zero);
                 }
-                LocalBounds = combined;
+                for (int j = 0; j < 8; j++)
+                {
+                    Vector3 corner = b.center + Vector3.Scale(b.extents,
+                        new Vector3((j&1)==0 ? -1 : 1, (j&2)==0 ? -1 : 1, (j&4)==0 ? -1 : 1));
+                    combined.Encapsulate(transform.InverseTransformPoint(part.transform.TransformPoint(corner)));
+                }
             }
+            LocalBounds = combined;
             if (Application.isPlaying) MaskTargetRegistry.Add(this);
         }
         private void OnDisable() { if (Application.isPlaying) MaskTargetRegistry.Remove(this); }

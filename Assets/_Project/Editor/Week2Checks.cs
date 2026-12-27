@@ -166,6 +166,7 @@ namespace Chameleon.EditorTools
             var bounds = new Bounds(Vector3.zero, new Vector3(104, 46, 104));
             UnityEngine.AI.NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders,
                 0, new List<NavMeshBuildMarkup>(), sources);
+            sources.RemoveAll(source => source.component is Collider c && c.isTrigger);
             if (NavMesh.GetSettingsCount() == 0) throw new InvalidOperationException("Missing NavMesh agent.");
             var settings = NavMesh.GetSettingsByIndex(0);
             settings.agentRadius = .39f;
@@ -204,6 +205,22 @@ namespace Chameleon.EditorTools
                     float length = CheckPath(a, b, marker.name);
                     if (length > 9) throw new InvalidOperationException("Detour at " + marker.name);
                 }
+                var landmarks = roots.Single(t => t.name == "Landmarks");
+                foreach (Transform site in landmarks)
+                {
+                    if (site.name == "Ramp") continue;
+                    Vector3 approach = site.position;
+                    if (site.name == "Lookout") approach += Vector3.back * 6.7f;
+                    CheckPath(Sample(approach), camp, site.name);
+                }
+                var mine = landmarks.Find("Mine").position;
+                if (CheckPath(Sample(mine + Vector3.back * 5, 1.5f),
+                    Sample(mine + Vector3.forward * 5, 1.5f), "Mine tunnel") > 13)
+                    throw new InvalidOperationException("Mine passage is blocked.");
+                Vector3 deck = landmarks.Find("Lookout").position;
+                if (CheckPath(Sample(deck + Vector3.back * 6.7f),
+                    Sample(deck + new Vector3(0,3,-1)), "Lookout ramp") > 9)
+                    throw new InvalidOperationException("Check the treehouse stairs.");
                 var trail = roots.Single(t => t.name == "MailboxTrail").Cast<Transform>().ToArray();
                 float trailLength = 0;
                 for (int i = 1; i < trail.Length; ++i)

@@ -69,6 +69,8 @@ def tree(kind,index):
     return m
 
 
+from sites import building
+
 def flora():
     for k,n in [('Birch',3),('Oak',5),('Fir',1)]:
         for j in range(n):
@@ -123,7 +125,13 @@ def flora():
     for i in range(260):
         x,y=rand(-52,52),rand(-52,52)
         if hypot(x,y-20)<14 or bank(x,y)<.76 or road_dist(x,y)<2.65 or ravine(x,y)[0]<2.5 or not free(x,y,1.6): continue
-        place('Understory',f'Fern_{i}',x,y,'Hazel'+str(i%5),rand(-180,180),rand(.37,.78),r=.75)
+        # Keep the original distribution stream and obstacle budget for later batches.
+        angle,scale=rand(-180,180),rand(.37,.78)
+        if building(x,y):
+            from land import OBSTACLES
+            OBSTACLES.append((x,y,.75))
+        else:
+            place('Understory',f'Fern_{i}',x,y,'Hazel'+str(i%5),angle,scale,r=.75)
 
 
 def stone(m,p,r,c=None):
@@ -164,8 +172,12 @@ def banks():
             y=creek(x)+pick([-1,1])*rand(1.7,2.15)*hypot(1,5*(creek(x+.1)-creek(x-.1)))
         if not free(x,y,.37) or bank(x,y)<-.6 or abs(x+12)<1.9: continue
         z=height(x,y)
+        # Leave the hut entrance, jetty and mooring clear. Preserve the random stream
+        # so the rest of the existing shoreline and forest do not move.
+        clear = -33.8<x<-28.1 and -17.5<y<-8
+        target = Mesh() if clear else reeds
         if i%2==0:
-            stone(shore,(x,y,z),rand(.31,.98))
+            stone(Mesh() if clear else shore,(x,y,z),rand(.31,.98))
             continue
         for j in range(9):
             b=rand(0,tau)
@@ -173,10 +185,10 @@ def banks():
             h=rand(.68,1.69)
             tip=(u+.29*cos(b),v+.29*sin(b),z+h)
             if j<2:
-                reeds.beam((u,v,z-.35),tip,.036,'788537',n=5)
-                reeds.beam(tip,(tip[0],tip[1],tip[2]+.39),.097,'92472b',n=6)
+                target.beam((u,v,z-.35),tip,.036,'788537',n=5)
+                target.beam(tip,(tip[0],tip[1],tip[2]+.39),.097,'92472b',n=6)
             else:
-                reeds.ball((u,v,z+.32*h),(.127,.096,h*.63),pick(['76922f','91ae37','4c792e']),6,turn(b,.43))
+                target.ball((u,v,z+.32*h),(.127,.096,h*.63),pick(['76922f','91ae37','4c792e']),6,turn(b,.43))
     for i in range(22):
         x,y=-30+rand(-6,6),-20+rand(-6,6)
         if bank(x,y)>-1.42: continue
@@ -199,6 +211,7 @@ def scatter():
                 x,y=tx*26+rand(0,26),ty*26+rand(0,26)
                 if bank(x,y)<.53 or ravine(x,y)[0]<2.42 or road_dist(x,y)<2 or hypot(x,y-20)<11.8 or not free(x,y,.06): continue
                 z=height(x,y)
+                before,size=len(grass.parts),grass.size
                 if i%12==0:
                     for j in range(3):
                         u,v=x+rand(-.39,.39),y+rand(-.38,.38)
@@ -221,6 +234,9 @@ def scatter():
                         c=pick(['a6bc43','b9c84e','749231','94ad3a'])
                         grass.add(ps,fs,[tint(c,.6),tint(c,.6),tint(c,1),tint(c,1),tint(c,1.22)])
                         grass.add(ps,V(fs)[:,::-1],c)
+                if building(x,y):
+                    del grass.parts[before:]
+                    grass.size=size
             place('Wildflowers',f'Meadow_{tx+2}{ty+2}',0,0,grass,z=0,shadows=False)
     m=Mesh()
     for i in range(680):

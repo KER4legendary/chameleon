@@ -220,7 +220,7 @@ namespace Chameleon.EditorTools
                 throw new InvalidOperationException("Check fly perches, rendering and network object.");
             var camouflage = player.GetComponent<CamouflageAim>().Config;
             if (!camouflage || camouflage.CapacitySeconds <= 0 || camouflage.SecondsPerFly <= 0 ||
-                All<MaskTarget>().Any(t => !t.GetComponent<MeshFilter>() || !t.GetComponent<MeshRenderer>()))
+                All<MaskTarget>().Any(t => !t.GetComponentInChildren<MeshFilter>() || !t.GetComponentInChildren<MeshRenderer>()))
                 throw new InvalidOperationException("Invalid disguise budget or missing shape.");
             CabinChecks.Validate();
             var door = All<CabinDoor>().Single();

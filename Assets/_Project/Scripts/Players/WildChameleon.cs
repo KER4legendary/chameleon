@@ -124,8 +124,7 @@ namespace Chameleon.Players
                 float score = Random.value - .29f*Vector3.Distance(target.ClosestTo(_actor.Center), _actor.Center);
                 if (rule.Ability != Trick.None && (_fleeing || _temper == Temper.Bold)) score += .82f;
                 if (rule.Category == PropClass.Natural && _temper == Temper.Cautious) score += .65f;
-                if (score <= best || !Poacher.CaptureQuery.Visible(_actor.Center, target.ClosestTo(_actor.Center),
-                    _actor.transform, target.transform)) continue;
+                if (score <= best || !target.VisibleFrom(_actor.Center, _actor.transform, mask.Config.AimDistance)) continue;
                 best = score;
                 chosen = target;
             }

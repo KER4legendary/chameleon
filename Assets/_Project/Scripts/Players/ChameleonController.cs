@@ -81,15 +81,18 @@ namespace Chameleon.Players
             StopMotion();
         }
 
-        private Vector3 _waypoint, _landing;
+        private Vector3 _approach, _waypoint, _landing;
+        private bool _align;
         private float _ropeSpeed, _ropeTimeout;
-        internal bool Riding => _ropeSpeed > 0;
+        internal bool Riding => _ropeSpeed > 0 && Time.time <= _ropeTimeout;
         internal void StartRide(bool up, Vector3 deck, Vector3 end, float speed)
         {
-            if (!IsOwner || !_motor.enabled || Riding) return;
+            if ((!IsOwner && !IsServer) || !_motor.enabled || Riding) return;
             StopMotion();
-            if (_capture && _capture.Mask) _capture.Mask.CancelMask();
+            if (IsOwner && _capture && _capture.Mask) _capture.Mask.CancelMask();
             _waypoint = deck + (up ? new Vector3(-1.24f,3.08f,-2.46f) : new Vector3(1.36f,3.08f,-2.46f));
+            _align = up;
+            _approach = new Vector3(_waypoint.x, transform.position.y, _waypoint.z);
             _landing = end;
             _ropeSpeed = speed;
             _ropeTimeout = Time.time + 12 / speed;
@@ -97,10 +100,14 @@ namespace Chameleon.Players
 
         private void Ride(float dt)
         {
-            var delta = _waypoint - transform.position;
+            var delta = (_align ? _approach : _waypoint) - transform.position;
             _motor.Move(Vector3.ClampMagnitude(delta, _ropeSpeed * dt));
             _network.Publish(0, false);
-            if (Time.time > _ropeTimeout) _ropeSpeed = 0;
+            if (_align)
+            {
+                _align = (_approach - transform.position).sqrMagnitude > .012f;
+                return;
+            }
             if ((_waypoint - transform.position).sqrMagnitude > .018f) return;
             if (_waypoint == _landing) _ropeSpeed = 0;
             _waypoint = _landing;

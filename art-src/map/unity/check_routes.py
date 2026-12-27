@@ -30,6 +30,7 @@ def check():
         if kind=='4':
             poses[owner]=(vector(block,'m_LocalPosition'),2*asin(vector(block,'m_LocalRotation')[1]),vector(block,'m_LocalScale'))
         else:
+            if 'm_IsTrigger: 1' in block: continue
             boxes.append((owner,vector(block,'m_Center'),vector(block,'m_Size')))
     seats=[poses[key][0] for key,name in names.items() if name=='Seat' or name.startswith('Crew')]
     assert len(seats)==17

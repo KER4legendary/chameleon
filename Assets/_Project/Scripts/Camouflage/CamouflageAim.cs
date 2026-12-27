@@ -46,7 +46,9 @@ namespace Chameleon.Camouflage
             if (range > config.AimDistance) return null;
             // Камера может заглянуть за угол, но рука игрока не проходит сквозь стену.
             if (range > 0f && FirstHit(new Ray(actorCenter, delta / range), range, config.AimMask, actor,
-                    out _, out var visible) && visible != target) return null;
+                    out _, out var visible) && visible != target &&
+                (!target.Surface || !target.Surface.isTrigger || !target.VisibleFrom(actorCenter, actor, config.AimDistance)))
+                return null;
             return target;
         }
 

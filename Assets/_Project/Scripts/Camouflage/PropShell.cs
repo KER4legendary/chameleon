@@ -18,6 +18,8 @@ namespace Chameleon.Camouflage
         private readonly bool[] _hidden;
         private readonly Light _light;
         private MaskTarget _source;
+        private Transform _visual;
+        private Vector3 _restScale;
         private Vector3 _scale, _last, _size, _feet;
         private Quaternion _rotation;
         private float _pace, _stride, _angle, _exit, _exitSeconds;
@@ -43,7 +45,7 @@ namespace Chameleon.Camouflage
         private void Copy(MaskTarget item, ChameleonCamouflage mask)
         {
             _source = item;
-            _rotation = item.transform.rotation;
+            _rotation = Quaternion.FromToRotation(item.transform.up, Vector3.up) * item.transform.rotation;
             _scale = item.CopyScale(mask.Balance, mask.Config.MaxPropSize);
             _size = Vector3.Scale(item.LocalBounds.size, _scale);
             _last = _owner.position;
@@ -69,11 +71,12 @@ namespace Chameleon.Camouflage
                 var b = item.transform.lossyScale;
                 t.localScale = new Vector3(a.x/b.x, a.y/b.y, a.z/b.z);
                 piece.Shape.sharedMesh = part.sharedMesh;
-                piece.Paint.sharedMaterials = surface.sharedMaterials;
+                Material[] materials = surface.sharedMaterials;
+                piece.Paint.sharedMaterials = materials;
                 piece.Block.Clear();
                 surface.GetPropertyBlock(piece.Block);
                 piece.Paint.SetPropertyBlock(piece.Block);
-                for (int j = 0; j < part.sharedMesh.subMeshCount; j++)
+                for (int j = 0; j < materials.Length; j++)
                 {
                     var block = new MaterialPropertyBlock();
                     surface.GetPropertyBlock(block, j);
@@ -82,13 +85,22 @@ namespace Chameleon.Camouflage
             }
             for (int i = item.Parts.Length; i < _pieces.Count; i++) _pieces[i].Paint.enabled = false;
             if (!_root.gameObject.activeSelf)
+            {
+                _visual = mask.Visual;
+                _restScale = _visual.localScale;
                 for (int i = 0; i < _body.Length; ++i)
-                    if (_body[i])
-                    {
-                        _hidden[i] = _body[i].forceRenderingOff;
-                        _body[i].forceRenderingOff = true;
-                    }
+                    if (_body[i]) _hidden[i] = _body[i].forceRenderingOff;
+            }
             _root.gameObject.SetActive(true);
+        }
+
+        // Scale only the visual rig during the overlap. Keep the motor and camera at full size.
+        private void Body(float amount)
+        {
+            bool hidden = amount < .025f;
+            _visual.localScale = _restScale * (hidden ? 1f : amount);
+            for (int i = 0; i < _body.Length; ++i)
+                if (_body[i]) _body[i].forceRenderingOff = hidden || _hidden[i];
         }
 
         internal void Show(MaskTarget item, ChameleonCamouflage mask)
@@ -105,7 +117,8 @@ namespace Chameleon.Camouflage
             _pace = Mathf.MoveTowards(_pace, Mathf.Clamp01(mask.Speed), Time.deltaTime * 6);
             _stride += travel * 9;
             float settle = Mathf.SmoothStep(0, 1, mask.Settle);
-            float gain = .23f + .77f * settle;
+            Body(1f - settle);
+            float gain = .08f + .92f * settle;
             float squash = .23f * Mathf.Sin(Mathf.PI * settle);
             float rock = balance.Sway * Mathf.Sin(_stride) * _pace;
             float lift = 0;
@@ -126,7 +139,8 @@ namespace Chameleon.Camouflage
             if (active && (use.Active == Trick.Wheel || use.Active == Trick.Roll))
             {
                 _angle += travel / Mathf.Max(.12f, _size.y * .5f) * Mathf.Rad2Deg;
-                facing = Quaternion.LookRotation(use.Heading) * Quaternion.Euler(_angle, use.Active == Trick.Wheel ? 90 : 0, 0);
+                facing = Quaternion.LookRotation(use.Heading) * Quaternion.AngleAxis(_angle, Vector3.right) *
+                    Quaternion.Euler(0, use.Active == Trick.Wheel ? 90 : 0, 0);
             }
             if (active && use.Active == Trick.Hop) squash += .31f * Mathf.Cos(f * Mathf.PI * 2) * (1-f);
             if (active && use.Active == Trick.Scatter) mask.Effects.Burst(use.Origin, f, rule.Power);
@@ -189,7 +203,8 @@ namespace Chameleon.Camouflage
             _light.enabled = false;
             _exit += Time.deltaTime / _exitSeconds;
             if (_exit >= 1) return false;
-            float gain = Mathf.SmoothStep(1, .14f, _exit);
+            float gain = Mathf.SmoothStep(1, .08f, _exit);
+            Body(Mathf.SmoothStep(0, 1, _exit));
             _root.localScale = _scale * gain;
             _root.position = _owner.position + Vector3.up * (_size.y*.5f*gain);
             return true;
@@ -199,8 +214,7 @@ namespace Chameleon.Camouflage
         {
             if (!_root || !_root.gameObject.activeSelf) return;
             _root.gameObject.SetActive(false);
-            for (int i = 0; i < _body.Length; ++i)
-                if (_body[i]) _body[i].forceRenderingOff = _hidden[i];
+            if (_visual) Body(1);
             _source = null;
         }
     }

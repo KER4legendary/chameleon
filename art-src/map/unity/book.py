@@ -74,7 +74,7 @@ def bind():
 def world():
     import placement
     fields=placement.fields()
-    for k,names in [('_fixtures',['Wardrobe panel','Letter drawer 0','Letter drawer 1','Letter drawer 2','Sliding sash']),
+    for k,names in [('_fixtures',['Wardrobe panel','Letter drawer 0','Letter drawer 1','Letter drawer 2','Sliding sash','Kitchen shutter']),
                     ('_hands',['Minute','Hour']),('_sites',SITES)]:
         fields+='  '+k+':\n'+''.join('  - '+tr(name)+'\n' for name in names)
     fields+='  _lights:\n'+''.join('  - '+u.local(row[-1]+2)+'\n' for row in u.nodes if row[1] in ('Opaline pendant','Desk lamp'))

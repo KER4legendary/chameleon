@@ -51,3 +51,11 @@ def trails(x,y,np):
             t=np.clip(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1)
             d=np.minimum(d,np.hypot(x-a-dx*t,y-b-dy*t))
     return d
+
+
+def building(x,y):
+    # Avoid plant tufts in the inhabited pads, tunnel cutting and ladder runs.
+    return (any(abs(x-a)<2.78 and abs(y-b)<2.66 for a,b in SITES.values()) or
+            abs(x-32)<3.15 and -2.7<y<10.7 or abs(x+11)<2.3 and -4.85<y<4.2 or
+            abs(x+30)<1.17 and -17.5<y<-10 or
+            any(hypot(x-a,y-b)<2.55 for a,b in [(-19,16),(6,6),(13,-20)]))

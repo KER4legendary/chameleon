@@ -23,7 +23,7 @@ namespace Chameleon.Players
             {
                 Vector3 center = zone.transform.TransformPoint(zone._pond);
                 level = center.y;
-                if (Mathf.Abs(feet.y - level) > .48f) continue;
+                if (feet.y > level + .04f || feet.y < level - .48f) continue;
                 feet.y = level;
                 if (Vector3.Distance(feet, center) <= zone._radius - .95f) return true;
             }

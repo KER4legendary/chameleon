@@ -68,6 +68,8 @@ def cage(go, pos, angle, parts, parent):
     returns = [(x,z,height(x,z)) for x in range(-36,37,6) for z in range(-36,37,6)
                if free(x,z,1.25) and (z>=-8 or bank(x,z)>2) and ravine(x,z)[0]>3
                and hypot(x-7.5,z-22)>8 and not (-5<x<5 and z>=22)]
+    from clearance import relocate
+    returns = relocate(returns)
     traps = [p for group,_,p,*_ in scene.nodes if group=='Traps']
     assert len(returns)>=32 and len(traps)==7
     def vectors(points):

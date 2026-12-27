@@ -69,7 +69,7 @@ namespace Chameleon.Poacher
                 Vector3 point = player.Mask.InspectPoint;
                 float distance = Mathf.Max(0, Vector3.Distance(origin, point) - player.Motor.radius);
                 if (distance > closest || !InCone(actor.forward, point - origin, config.ConeDegrees) ||
-                    !Visible(origin, (player.Mask ? player.Mask.InspectPoint : player.Center), actor, player.transform)) continue;
+                    !Visible(origin, point, actor, player.transform)) continue;
                 closest = distance;
                 disguised = player;
             }
@@ -77,7 +77,7 @@ namespace Chameleon.Poacher
             disguised = null;
             MaskTarget best = null;
             float limit = config.InspectReach;
-            foreach (var col in Physics.OverlapSphere(origin, limit, Layers, Ignore))
+            foreach (var col in Physics.OverlapSphere(origin, limit, Layers, QueryTriggerInteraction.Collide))
             {
                 if (!MaskTargetRegistry.TryGet(col, out var item)) continue;
                 Vector3 point = item.ClosestTo(origin);

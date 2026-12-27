@@ -36,6 +36,6 @@ namespace Chameleon.Camouflage
         [Min(.1f)] public float ReactionPeriod = 1.4f, ReactionSeconds = .45f, Hearing = 9;
         [Min(0)] public float StillThreshold = .07f, RollBrake = 9, SlopeGain = 3;
         [Min(.05f)] public float ExitSeconds = .17f;
-        [Range(.05f,1)] public float Control = .32f;
+        [UnityEngine.Range(.05f,1)] public float Control = .32f;
     }
 }

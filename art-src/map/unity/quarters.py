@@ -67,7 +67,7 @@ def camp():
     m.box((1.22,.911,1.638),(.286,.081,1.214),STEEL)
     for i in range(11):m.box((1.063,.908,1.1+i*.091),(.099,.064,.076),STEEL,rot=turn(0,.71))
     m.put(model('Coil'),(-1.164,.413,1.27),scale=.65)
-    m.put(model('Hammer'),(.394,-.271,1.27),scale=.84)
+
     m.put(model('Tools'),(-.1,-.11,0))
     for i in range(17):
         m.box((1.34*cos(4.2*i),-.79-.347*sin(i),.031),(.173,.06,.021),SAND,rot=turn(i))
@@ -88,14 +88,14 @@ def room():
     # Keep the central rug, door sweep and the four original targets unobstructed.
     m=Mesh()
     table(m,0,0,.918)
-    m.box((.58,0,.936),(.52,.324,.038),SAND)
-    m.ball((.61,0,1.04),(.221,.134,.109),'c47b36')
-    for i in range(3):m.ball((.53+i*.085,0,1.132),(.023,.097,.022),WHITE)
+    m.box((-.474,0,.936),(.52,.324,.038),SAND)
+    m.ball((-.474,0,1.04),(.221,.134,.109),'c47b36')
+    for i in range(3):m.ball((-.563+i*.085,0,1.132),(.023,.097,.022),WHITE)
     for i in range(4):
-        m.profile((.214,0,.924+i*.027),[(0,.089),(.052,.15)],WHITE)
-        m.ball((.213+.063*cos(i),.058*sin(i),1.099),.059,RED if i%2 else GREEN)
-    m.beam((-.19,.28,.916),(-.19,.28,1.17),.081,GREEN)
-    m.beam((-.19,.28,1.1),(-.19,.28,1.284),.042,GREEN)
+        m.profile((-.073,-.1,.924+i*.027),[(0,.089),(.052,.15)],WHITE)
+        m.ball((-.073+.063*cos(i),-.1+.058*sin(i),1.099),.059,RED if i%2 else GREEN)
+    m.beam((-.071,.243,.916),(-.071,.243,1.17),.081,GREEN)
+    m.beam((-.071,.243,1.1),(-.071,.243,1.284),.042,GREEN)
     for j in range(2):
         x=(j-.5)*.41
         m.beam((x,.242,2.14),(x,.242,2.52),.023,WOOD)
@@ -111,8 +111,8 @@ def room():
     m=Mesh()
     for i in range(4):
         m.ball((.12*i-.18,-.21+.182*i,.62),(.363,.068,.058),'bc4732',8,turn(i*.24))
-    m.box((.094,-.764,.664),(.678,.383,.18),SAND,.087,turn(.112))
-    place('Interior','Wool folds',-1.87,25.845,m,z=.30)
+
+    place('Interior','Wool folds',-1.87,26.072,m,z=.30)
     # A roll-up panel never sweeps through the room. A player can stand behind it.
     m=Mesh()
     for s in (-1,1):m.box((s*.501,0,1.159),(.084,.87,2.32),WOOD)
@@ -140,6 +140,23 @@ def room():
     m.box((0,0,0),(.118,1.429,.064),WOOD)
     m.box((0,0,0),(.118,.058,1.191),WOOD)
     place('Interior','Sliding sash',2.647,26.649,m,z=2.094,collider=[((0,0,0),(.098,1.42,1.19))])
+    # A shallow food cupboard over the trunk. The tambour retracts into the top rail.
+    m=Mesh()
+    for h in (0,.432,.871):m.box((0,0,h),(.434,1.165,.056),PINE)
+    for s in (-1,1):m.box((0,s*.556,.436),(.433,.063,.862),WOOD)
+    m.box((.195,0,.433),(.038,1.09,.842),INK)
+    for row in (0,1):
+        for j in range(4):
+            y=(j-1.5)*.24
+            z=row*.432+.046
+            m.beam((0,y,z),(0,y,z+.285),.102,[MINT,RED,WHITE,GREEN][(j+row)%4])
+            m.beam((0,y,z+.285),(0,y,z+.327),.093,GOLD)
+            m.box((-.095,y,z+.158),(.018,.137,.073),SAND)
+    place('Interior','Kitchen shelves',2.354,24.778,m,z=1.547)
+    m=Mesh()
+    for j in range(9):m.box((0,0,.05+j*.095),(.055,1.07,.091),PINE if j%2 else WOOD,.013)
+    m.box((-.037,0,.088),(.066,.306,.054),GOLD)
+    place('Interior','Kitchen shutter',2.101,24.778,m,z=1.552)
     for name,length,c in [('Minute',.221,INK),('Hour',.151,RED)]:
         m=Mesh()
         m.bar((0,0,0),(0,0,length),.026,c)

@@ -15,6 +15,7 @@ namespace Chameleon.Players
         // Heel length, ankle height and toe length measured from the skinned mesh in bind pose.
         [SerializeField] private Vector3 _sole;
         [SerializeField] private Transform _visual;
+        internal Transform Visual => _visual;
         private Vector3 _visualRest, _lastPosition, _transferFrom;
         private Quaternion _visualFacing, _lastRotation, _transferRotation;
         private PlayerCaptureState _previousState;

@@ -1,5 +1,6 @@
 using System;
 using Chameleon.Camouflage;
+using Chameleon.Camp;
 using UnityEditor;
 using UnityEngine;
 
@@ -32,6 +33,33 @@ namespace Chameleon.EditorTools
             charge.Begin(1, 120);
             charge.Stop(120.25);
             Check(charge.Eat(121, 1, 5) && charge.Gained == .25f && charge.Saved == 5, "cap");
+            charge = DisguiseCharge.Full(5);
+            Check(charge.Begin(44, 2), "fresh round");
+            charge.SetRate(2, 1.5f);
+            charge.SetRate(4, .5f);
+            Check(charge.Remaining(5) == 1.5f && charge.StartedAt == 2, "rate change preserves start and spent time");
+            charge.SetRate(3, 5);
+            Check(charge.Remaining(5) == 1.5f, "ignore stale rate");
+            charge.Stop(6);
+            Check(charge.Saved == 1 && charge.Eat(9, 1, 5), "meal after variable drain");
+            var use = new PropAction { Target = 77, Started = 2, Until = 3 };
+            Check(!use.ActiveAt(76, 2) && use.ActiveAt(77, 2) && !use.ActiveAt(77, 3), "ability target and deadline");
+            var slots = new int[8];
+            var peer = new int[8];
+            for (uint round = 1; round <= 1024; round++)
+            {
+                uint a = round, b = round;
+                int count = PropGroup.Shuffle(ref a, slots);
+                Check(PropGroup.Shuffle(ref b, peer) == count && a == b && count >= 7 && count <= 8,
+                    "same draw and group size");
+                int occupied = 0;
+                for (int i = 0; i < slots.Length; ++i)
+                {
+                    Check(slots[i] == peer[i], "same layout on late join");
+                    occupied |= 1 << slots[i];
+                }
+                Check(occupied == 255, "no duplicate slots");
+            }
             Debug.Log("[Camp] Disguise timing and fly recharge checks passed.");
         }
     }

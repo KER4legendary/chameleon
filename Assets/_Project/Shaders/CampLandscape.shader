@@ -129,6 +129,10 @@ Shader "Chameleon/URP/Camp Landscape"
                 // On props alpha marks fire and illuminated glass.
                 half flicker = .93 + .07*sin(time*8.6+i.world.x*2.7) + .035*sin(time*13.4);
                 col = lerp(col, albedo*(1.55*flicker), i.paint.a*(1-_Grass));
+                // Only the two switched glass shades dim. Stove embers stay lit.
+                if (room > .5 && i.paint.a > .2 && _CampTints[3].w == 0 &&
+                    (distance(i.world, _CampPoints[3].xyz) < .49 || distance(i.world, _CampPoints[4].xyz) < .49))
+                    col *= .31;
                 if (_Gesture.x == 7 && i.paint.a > .2)
                     col *= lerp(.28, 1.65, _Gesture.w);
                 float3 fire = i.world - float3(0,1.07,18);

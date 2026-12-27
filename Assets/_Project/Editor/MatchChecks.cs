@@ -36,9 +36,57 @@ namespace Chameleon.EditorTools
                 throw new InvalidOperationException("Check " + owner.name + "." + key);
         }
 
+        private static void CheckWorld(RoundDirector root, Scene scene)
+        {
+            var world = root.GetComponent<CampWorld>();
+            var effects = root.GetComponent<WorldEffects>();
+            Links(world, "_sites", 8);
+            Links(world, "_fixtures", 6);
+            Links(world, "_hands", 2);
+            Links(world, "_lights", 2);
+            Links(effects, "_bits", 10);
+            Links(effects, "_sounds", 19);
+            Link<Material>(effects, "_paint");
+            var book = Link<PropBook>(world, "_book");
+            var targets = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MaskTarget>(true)).ToArray();
+            if (book.Classes.Length != Enum.GetValues(typeof(PropClass)).Length ||
+                book.Classes.Any(c => c.Minimum <= 0 || c.Maximum < c.Minimum || c.Speed <= 0 || c.Moving <= 0 || c.Resting <= 0) ||
+                book.Rules.Any(r => (uint)r.Category >= book.Classes.Length || !Enum.IsDefined(typeof(Tell), r.Reaction) ||
+                    !Enum.IsDefined(typeof(Trick), r.Ability) || (r.Ability != Trick.None &&
+                    (string.IsNullOrEmpty(r.Hint) || r.Cooldown <= 0 || r.Duration <= 0))) ||
+                book.Rules.Select(r => r.Ability).Distinct().Count() != Enum.GetValues(typeof(Trick)).Length)
+                throw new InvalidOperationException("Invalid prop balance or ability.");
+            foreach (var target in targets)
+            {
+                int index = Field(target, "_rule").intValue;
+                if ((uint)index >= book.Rules.Length || book.Rules[index].Name != target.DisplayName)
+                    throw new InvalidOperationException("PropBook label mismatch at " + target.name);
+            }
+            var groups = Field(world, "_groups");
+            var shuffled = new System.Collections.Generic.HashSet<MaskTarget>();
+            for (int i = 0; i < groups.arraySize; i++)
+            {
+                var group = groups.GetArrayElementAtIndex(i);
+                var items = group.FindPropertyRelative("Items");
+                var normals = group.FindPropertyRelative("Normals");
+                if (items.arraySize < 2 || items.arraySize != normals.arraySize)
+                    throw new InvalidOperationException("Check prop slots and ground normals.");
+                for (int j = 0; j < items.arraySize; j++)
+                {
+                    var item = items.GetArrayElementAtIndex(j).objectReferenceValue as MaskTarget;
+                    if (!item || !item.GetComponent<Collider>().isTrigger || !shuffled.Add(item) ||
+                        normals.GetArrayElementAtIndex(j).vector3Value.normalized.y < .9f)
+                        throw new InvalidOperationException("Duplicate, solid or unsafe round prop.");
+                }
+            }
+            if (targets.Length - groups.arraySize < 250 || targets.Length > 300 || shuffled.Count < targets.Length / 4)
+                throw new InvalidOperationException("Check available and shuffled prop counts.");
+        }
+
         internal static void Validate(Scene scene)
         {
             var root = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<RoundDirector>(true)).Single();
+            CheckWorld(root, scene);
             var cell = root.GetComponent<Cell>();
             var client = root.GetComponent<RoundClient>();
             var audio = root.GetComponent<CampSound>();

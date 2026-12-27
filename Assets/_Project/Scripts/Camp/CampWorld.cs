@@ -11,6 +11,7 @@ namespace Chameleon.Camp
     public sealed class PropGroup
     {
         public MaskTarget[] Items;
+        public Vector3[] Normals;
         private Vector3[] _positions;
         private Quaternion[] _angles;
         private float[] _scales;
@@ -54,18 +55,20 @@ namespace Chameleon.Camp
         internal void Apply(ref uint seed)
         {
             int count = Shuffle(ref seed, _order);
+            int omitted = seed != 0 && count < Items.Length ? (int)(Draw(ref seed) % (uint)Items.Length) : -1;
             var tint = new MaterialPropertyBlock();
             for (int i = 0; i < Items.Length; ++i)
             {
                 var item = Items[i];
                 var t = item.transform;
                 int slot = seed == 0 ? i : _order[i];
-                Quaternion rotation = seed == 0 ? _angles[i] : Quaternion.Euler(0, Draw(ref seed) % 360, 0);
+                Quaternion rotation = seed == 0 ? _angles[i] :
+                    Quaternion.FromToRotation(Vector3.up, Normals[slot]) * Quaternion.Euler(0, Draw(ref seed) % 360, 0);
                 t.SetPositionAndRotation(_positions[slot], rotation);
                 t.localScale = Vector3.one * _scales[i] * (seed == 0 ? 1 : .93f + Draw(ref seed) % 15 * .01f);
-                item.gameObject.SetActive(seed == 0 || slot < count);
-                if (!item.Paint) continue;
+                item.gameObject.SetActive(slot != omitted);
                 float mix = (Draw(ref seed) % 8) * .02f;
+                if (!item.Paint) continue;
                 tint.SetColor("_BaseColor", new Color(.86f + mix, 1, 1 - mix));
                 item.Paint.SetPropertyBlock(seed == 0 ? null : tint);
             }
@@ -86,16 +89,19 @@ namespace Chameleon.Camp
         private readonly NetworkVariable<int> _switches = new NetworkVariable<int>();
         private RoundDirector _match;
         private Vector3[] _rest;
-        private BoxCollider _panel;
+        private BoxCollider _panel, _sash;
+        private Vector3 _shutterScale;
         private double _nextChange;
-        private static readonly string[] Names = { "шкаф", "левый ящик", "ящик", "правый ящик", "окно" };
-        private const int Lift = 5, Slide = 6, Lights = 7;
+        private static readonly string[] Names = { "шкаф", "левый ящик", "ящик", "правый ящик", "окно", "кухонный шкаф" };
+        private const int Window = 4, Cupboard = 5, Lift = 6, Slide = 7, Lights = 8;
 
         private void Awake()
         {
             _match = GetComponent<RoundDirector>();
             foreach (var group in _groups) group.Cache();
             _panel = _fixtures[0].GetComponent<BoxCollider>();
+            _sash = _fixtures[Window].GetComponent<BoxCollider>();
+            _shutterScale = _fixtures[Cupboard].localScale;
             _rest = Array.ConvertAll(_fixtures, t => t.position);
         }
 
@@ -144,11 +150,14 @@ namespace Chameleon.Camp
             // The cabinet rolls into its casing. Never move a solid collider through an avatar.
             _panel.enabled = (bits & 1) == 0;
             _fixtures[0].gameObject.SetActive(_panel.enabled);
-            for (int i = 1; i < _fixtures.Length; ++i)
+            for (int i = 1; i <= Window; ++i)
             {
-                Vector3 travel = i == 4 ? Vector3.forward * 1.48f : Vector3.back * .24f;
+                Vector3 travel = i == Window ? Vector3.forward * 1.48f : Vector3.back * .24f;
                 _fixtures[i].position = _rest[i] + ((bits & (1 << i)) != 0 ? travel : Vector3.zero);
             }
+            bool open = (bits & (1 << Cupboard)) != 0;
+            _fixtures[Cupboard].position = _rest[Cupboard] + (open ? Vector3.up * .76f : Vector3.zero);
+            _fixtures[Cupboard].localScale = Vector3.Scale(_shutterScale, new Vector3(1, open ? .11f : 1, 1));
             foreach (var light in _lights) light.enabled = (bits & (1 << Lights)) == 0;
             Physics.SyncTransforms();
         }
@@ -205,19 +214,18 @@ namespace Chameleon.Camp
             if (index == Lift) return "H   Подняться по верёвке";
             if (index == Slide) return "H   Канатный спуск";
             if (!inside) return null;
+            if (index < 0) return "L   Свет";
             string action = (_switches.Value & (1 << index)) == 0 ? "Открыть " : "Закрыть ";
-            return (index >= 0 ? "H   " + action + Names[index] + "    " : "") + "L   Свет";
+            return "H   " + action + Names[index] + "    L   Свет";
         }
 
-        private bool PanelClear()
+        private bool PanelClear(int index)
         {
-            var p = _rest[0] + _panel.center;
-            bool Blocks(CharacterController c)
-            {
-                var d = c.transform.position - p;
-                float r = c.radius + _match.Config.DoorClearance;
-                return Mathf.Abs(d.x) < .46f + r && Mathf.Abs(d.z) < .04f + r;
-            }
+            var box = index == Window ? _sash : _panel;
+            var bounds = new Bounds(_rest[index] + box.center, box.size);
+            if (index == Window) bounds.Encapsulate(new Bounds(bounds.center + Vector3.forward * 1.48f, box.size));
+            bounds.Expand(2 * _match.Config.DoorClearance);
+            bool Blocks(CharacterController c) => c && c.enabled && bounds.Intersects(c.bounds);
             foreach (var actor in _match.Actors.Players.Values)
                 if (actor && actor.IsFree && Blocks(actor.Motor)) return false;
             var hunter = _match.Actors.Hunter;
@@ -230,10 +238,10 @@ namespace Chameleon.Camp
             if (!IsServer || index < 0 || index > Lights || _match.Now < _nextChange || expected != _switches.Value) return;
             ulong id = rpc.Receive.SenderClientId;
             var player = Player(id);
-            if (!player) return;
+            if (!player || player.Riding) return;
             Vector3 p = player.transform.position;
             if (index == Lights ? !InRoom(p) : Nearby(p) != index) return;
-            if (index == 0 && (expected & 1) != 0 && !PanelClear()) return;
+            if ((index == Window || (index == 0 && (expected & 1) != 0)) && !PanelClear(index)) return;
             _nextChange = _match.Now + _match.Config.FurnitureDelay;
             if (index == Lift || index == Slide)
             {
@@ -242,6 +250,8 @@ namespace Chameleon.Camp
                 var end = deck + (up ? new Vector3(-1.24f,3.04f,-1.38f) : new Vector3(1.36f,.04f,-7.72f));
                 if (Physics.CheckCapsule(end + Vector3.up*.42f, end + Vector3.up*1.52f,
                     .4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
+                if (_match.Actors.Players.TryGetValue(id, out var actor) && actor.Mask)
+                    actor.Mask.ForceNormal();
                 RideRpc(id, up, deck, end);
                 return;
             }
@@ -249,10 +259,11 @@ namespace Chameleon.Camp
             _match.DoorSound(p);
         }
 
-        [Rpc(SendTo.Everyone)]
-        private void RideRpc(ulong id, bool up, Vector3 deck, Vector3 end)
+        [Rpc(SendTo.ClientsAndHost)]
+        private void RideRpc(ulong id, bool up, Vector3 deck, Vector3 end, RpcParams rpc = default)
         {
-            if (NetworkManager.LocalClientId != id) return;
+            if (rpc.Receive.SenderClientId != Unity.Netcode.NetworkManager.ServerClientId ||
+                (!IsServer && NetworkManager.LocalClientId != id)) return;
             var player = Player(id);
             if (player) player.StartRide(up, deck, end, _match.Config.RopeSpeed);
         }

@@ -17,11 +17,11 @@ def garden():
             m.box((x+s*.512,.114,.096),(.05,3.04,.201),PINE)
         for j in range(4):
             y=.694*j-.989
-            if i==0: m.put(model('Cabbage'),(x,y,.141),scale=.71)
+
             if i==1:
                 for k in (-1,1):
-                    m.beam((x+k*.216,y,.081),(x+k*.216,y,.28),.026,'fa7926',.091)
-                    for a in range(3):m.ball((x+k*.216+.071*(a-1),y,.366),(.061,.039,.127),GREEN,6,turn(0,(a-1)*.52))
+                    m.beam((x+k*.398,y,.081),(x+k*.398,y,.28),.026,'fa7926',.091)
+                    for a in range(3):m.ball((x+k*.398+.071*(a-1),y,.366),(.061,.039,.127),GREEN,6,turn(0,(a-1)*.52))
             if i==2:
                 m.beam((x,y,.11),(x,y,.867),.021,WOOD)
                 for k in range(5):
@@ -74,7 +74,7 @@ def apiary():
     table(m,0,1.143,.918)
     for i in range(3):
         m.put(model('Hive'),(-1.447,i*1.16-1.179,0),turn(-pi*.43),.824)
-        m.put(model('Honey'),(-.64+.222*i,1.134,.92),scale=.55)
+        m.put(model('Honey'),(-.744+.179*i,1.154,.92),scale=.55)
         for s in (-1,1):
             m.box((1.51+s*.296,.461+i*.093,.48),(.056,.055,.921),PINE)
             m.box((1.51,.461+i*.093,.485+s*.42),(.644,.055,.044),SAND)
@@ -103,7 +103,7 @@ def mill():
     m.put(model('Axe'),(1.639,.778,.534),turn(.52))
     m.put(model('Cart'),(1.66,-2.14,0),turn(.47),.87)
     for i in range(25):m.box((.52+.42*sin(i),.66*cos(i*4),.024),(.146,.041,.046),SAND,rot=turn(i))
-    return m,[((0,1.15,.62),(1.856,.76,1.24)),((-1.28,-.96,.506),(1.59,1.47,1.01)),((1.62,.12,.26),(1.067,2.84,.52))]
+    return m,[((0,1.15,.474),(1.856,.76,.948)),((0,1.11,1.196),(.15,.83,.493)),((-1.28,-.96,.506),(1.59,1.47,1.01)),((1.62,.12,.26),(1.067,2.84,.52))]
 
 
 def fishery():
@@ -116,6 +116,9 @@ def fishery():
     m.put(model('Chair'),(-1.347,.264,0),turn(-.69))
     m.put(model('Net'),(.38,.852,.96))
     lantern(m,1.58,-1.15,1.82)
+    # Door jambs face the pier. Leave a full-width walking line along the centre.
+    for s in (-1,1):
+        m.box((s*1.61,-1.34,1.17),(.442,.12,2.38),PINE)
     for i in range(7):
         m.beam((-.664+i*.199,1.19,1.35),(-.425+i*.199,1.19,2.276),.012,SAND,n=5)
         m.beam((-.617,1.19,1.386+i*.135),(.646,1.19,1.386+i*.135),.012,SAND,n=5)
@@ -206,7 +209,8 @@ def build():
         if make in (apiary,mill,fishery):
             boxes.append(((0,0,2.566),(4,3.52,.158)))
         place('Landmarks',key,x,y,m,collider=boxes)
-    m=Mesh()
+    # The second boat is moored off the west side, outside the pier walking line.
+    place('Pond','Moored skiff',-31.96,-14.603,'cover_boat_01',81,.739,z=-.369,mat='Float')
     # Build the ramp from a single closed beveled slab along local north.
     from math import atan, hypot
     m=Mesh()

@@ -3,16 +3,32 @@ import math
 from random import Random
 import numpy as np
 from collection import model, NAMES
-from geometry import turn
 from land import height, road_dist, free, bank, ravine, place
 from sites import SITES
 from expansion import EVIDENCE_SPOTS
 import unity_scene as u
 
+normals={}
 groups=[]
 used=set()
 footprints=[]
 random=Random(76551)
+
+
+def surface(x,y):
+    # Follow the same diagonal as geometry.strips in the 1/3 m terrain lattice.
+    i,j=math.floor(3*x),math.floor(3*y)
+    a,b=3*x-i,3*y-j
+    if a+b==0:return height(x,y),(0,0,1)
+    z0=height(i/3,j/3)
+    z1=height((i+1)/3,(j+1)/3)
+    if a>b:
+        cut=height((i+1)/3,j/3)
+        dx,dy=cut-z0,z1-cut
+    else:
+        cut=height(i/3,(j+1)/3)
+        dx,dy=z1-cut,cut-z0
+    return z0+dx*a+dy*b,(-3*dx,-3*dy,1)
 
 
 def item(key,x,y,scale=1,yaw=0,z=None,variable=False):
@@ -24,13 +40,16 @@ def item(key,x,y,scale=1,yaw=0,z=None,variable=False):
     mat='Float' if key=='Lily' else 'Foliage' if key in ['Bloom','Reed','Fern'] else 'Paint'
     label=NAMES[key]
     used.add(key)
+    if z is None:z,normal=surface(x,y)
     place('Round props' if variable else 'Collectibles',name+' '+str(len(u.masks)+1),x,y,name,yaw,scale,
           [((lo+hi)*.5,np.maximum(hi-lo,.09))],(label,'OakWood','a86638'),z=z,mat=mat,bake_shadow=False)
     parts=u.nodes[-1][-2]
-    # Aim trigger only. Movement, camera, release, photo and net casts ignore it.
+    # Aim trigger only. Movement, camera, photo and net casts ignore it.
     parts[2]=(65,parts[2][1].replace('m_IsTrigger: 0','m_IsTrigger: 1'))
     footprints.append((x,y,scale*max(np.linalg.norm(p[:,:2],axis=1))))
-    return u.local(u.nodes[-1][-1]+5)
+    ref=u.local(u.nodes[-1][-1]+1+len(parts))
+    if variable:normals[ref]=u.vec(normal)
+    return ref
 
 
 def group(x,y,keys,inner,outer):
@@ -71,28 +90,28 @@ def safe(x,y,r):
 
 def populate():
     for key,x,y,s,z in [
-        ('Kettle',2.08,26.045,.65,1.218),('Pan',2.171,26.439,.49,1.218),
-        ('Boot',-1.144,24.345,.724,.3),('Pillow',-1.875,26.584,.69,1.04),
-        ('Radio',.849,28.07,.613,1.205),('Lamp',-.941,26.692,.661,1.121),
-        ('Toy',1.359,28.14,.596,2.833),('Quilt',-1.83,25.115,.661,1.051),
-        ('Planter',2.14,27.443,.613,1.218),('Mug',-.271,27.75,.433,1.205),
+        ('Kettle',2.084,26.047,.596,1.218),('Pan',1.948,26.435,.47,1.218),
+        ('Boot',-1.144,24.345,.724,.3),('Pillow',-1.875,26.811,.69,1.04),
+        ('Radio',.748,28.18,.543,1.47),('Lamp',-.941,26.692,.661,1.121),
+        ('Toy',1.359,28.14,.596,2.833),('Quilt',-1.812,25.375,.624,.956),
+        ('Planter',2.12,27.464,.515,1.218),('Mug',-.719,27.814,.442,1.205),
         ('Axe',12.867,17.392,.758,1.27),('Bucket',10.162,17.022,.98,None),
-        ('Hammer',11.406,17.398,.72,1.27),('Tools',12.42,16.008,1,None),
-        ('Coil',10.462,18.164,1,None),('Jack',13.218,16.133,1,None),
+        ('Hammer',11.406,17.398,.72,1.27),('Tools',11.804,15.292,.863,None),
+        ('Coil',10.072,18.041,.823,None),('Jack',13.218,16.133,1,None),
         ('Pot',-1.75,16.909,1,None),('Mug',1.18,16.113,.712,None),
         ('Seat',2.159,16.26,1,None),('Potatoes',3.65,17.272,1,None),
-        ('Firewood',-3.417,15.821,1,None),('Flask',-1.354,14.994,1,None),
+        ('Firewood',-3.417,15.821,1,None),('Flask',-1.804,14.694,1,None),
         ('Chair',-3.136,17.795,1,None),('Crate',3.72,15.69,.83,None),
         ('Tin',-1.2,16.504,.93,None),('Milk',-4.882,22.891,1,None),
         ('Basket',-4.883,21.951,1,None),('Drum',-3.89,21.992,.884,None),
-        ('Dummy',-2.27,30.77,.924,None),('Grain',2.353,30.763,.872,None),
-        ('Can',2.302,31.624,.843,None),('Greens',2.252,32.513,.82,None),
+        ('Dummy',-2.685,29.859,.805,None),('Grain',2.353,30.763,.872,None),
+        ('Can',2.163,31.36,.651,None),('Greens',.537,30.077,.574,None),
         ('Straw',1.794,34.07,1,None),('Produce',-1.633,30.059,.846,None),
         ('Cart',31.204,3.027,.894,-1.56),('Helmet',32.94,5.034,.945,-1.56),
-        ('Torch',33.031,2.437,1,-1.56),('Box',31.081,5.75,.852,-1.56),
+        ('Torch',33.031,2.437,1,-1.56),('Box',31.086,5.364,.674,-1.56),
         ('Hive',-25.525,8.925,.8,0),('Smoker',-26.39,11.115,1,.918),
         ('Honey',-27,10.994,1,.918),('Sawdust',21.321,-8.509,1,0),
-        ('Axe',20.441,-5.877,1,.959),('Tools',21.536,-5.953,.723,.959),
+        ('Axe',20.46,-5.87,.86,.959),('Tools',21.561,-5.966,.674,.959),
         ('Pail',-30.526,-15.483,1,.10),('Net',-29.459,-13.21,.744,.10),
         ('Float',-30.48,-12.226,.784,.10),('Basket',-28.843,-9.865,1,0),
         ('Chair',-31.314,-10.475,.82,0),('Fuel',-1.21,-33.145,.89,0),
@@ -104,8 +123,8 @@ def populate():
         item(key,x,y,s,z=z)
     for i in range(4):
         item('Pumpkin',-1.5+i*.032,30.992+i*.694,.872,z=.165)
-        item('Cabbage',-.019,30.995+i*.694,.735,z=.2)
-    for x,y in [(-31.84,-17.451),(-27.492,-15.8),(-34.81,-20.3),(-28,-23.48),(-26.94,-19.307)]:
+        item('Cabbage',-.019,30.995+i*.694,.685,z=.163)
+    for x,y in [(-31.84,-17.451),(-27.492,-15.8),(-34.81,-20.3),(-27.768,-22.356),(-26.94,-19.307)]:
         item('Lily',x,y,.77,z=-.317)
     for x,y in [(-36.36,-16.22),(-24.13,-14.92),(-32.68,-27.486),(-22.84,-21.145)]:
         item('Reed',x,y)
@@ -137,4 +156,8 @@ def populate():
 
 
 def fields():
-    return '  _groups:\n'+''.join('  - Items:\n'+''.join('    - '+v+'\n' for v in group) for group in groups)
+    fields='  _groups:\n'
+    for group in groups:
+        fields+='  - Items:\n'+''.join('    - '+v+'\n' for v in group)
+        fields+='    Normals:\n'+''.join('    - '+normals[v]+'\n' for v in group)
+    return fields

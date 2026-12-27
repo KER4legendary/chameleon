@@ -6,6 +6,7 @@ import unity_scene as u
 
 
 def perches():
+    from clearance import available
     # The first ten spots form a short trail by the five chameleon starts.
     points=[(-26,33),(-22,30),(-31,-10),(-27,-8),(-31,-34),(-27,-31),
             (25,-29),(22,-26),(33,24),(36.76,18.42),
@@ -17,11 +18,11 @@ def perches():
             (-16,-39),(3,-40),(18,-39),(30,-41),(39,-36),(37,-25)]
     found=[]
     for i,(x,y) in enumerate(points):
-        for step in range(129):
+        for step in range(289):
             r=.34*((step+7)//8)
             a=tau*step/8+.27*int(step/8)
             u0,v=x+r*cos(a),y+r*sin(a)
-            if not free(u0,v,.86) or min((hypot(px-u0,py-v) for px,py,pz in found),default=100)<3.15:continue
+            if not available(u0,v,.67) or not free(u0,v,.86) or min((hypot(px-u0,py-v) for px,py,pz in found),default=100)<3.15:continue
             if (v<-8 and bank(u0,v)<1.9) or (5<u0<23 and v>-10 and ravine(u0,v)[0]<2.7):continue
             z=height(u0,v)
             if any(abs(height(u0+dx,v+dy)-z)>.51 for dx,dy in [(1,0),(0,1),(-1,0),(0,-1)]):continue

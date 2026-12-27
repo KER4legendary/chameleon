@@ -157,10 +157,7 @@ def ground():
             for ox,oy,r in OBSTACLES:
                 if x0-r*3-3<ox<x0+39+3*r and y0-r*3-3<oy<y0+39+3*r:
                     d=((x-ox)**2+(y-oy)**2)/(r*r+.13)
-                    path=sites.trails(x,y,np)
-            col=lerp(col, (.89-path+.12*wave+.066*noise)*1.6,'b18c5a')
-            col=lerp(col, (.42-b+.07*noise)*1.44,'685441')
-            col*=(1-.31*np.exp(-1.65*d))[:,None]
+                    col*=(1-.31*np.exp(-1.65*d))[:,None]
             m=Mesh()
             faces=strips(n,n,False)
             check_ravine_slopes(p,faces,ditch)
