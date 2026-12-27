@@ -16,6 +16,8 @@ namespace Chameleon.Core
         [SerializeField] private RoundFeed _feed;
         [SerializeField] private FlightFeed _flight;
         [SerializeField] private Camera _camera;
+        [SerializeField] private Mesh _recorder;
+        [SerializeField] private Material _paint;
         [SerializeField] private string _flightScene;
         internal string FlightScene => _flightScene;
         private RoundDirector _match;
@@ -146,6 +148,7 @@ namespace Chameleon.Core
             ulong id = _match.NetworkManager.LocalClientId;
             actors.Players.TryGetValue(id, out var actor);
             var state = _match.State;
+            if (state.Phase == RoundPhase.CaseBuilding) DrawRecorders();
             var kb = Keyboard.current;
             bool active = !ChameleonInput.Suspended && kb != null;
             bool caged = actor && actor.State == PlayerCaptureState.Caged && !_match.Ended;
@@ -202,6 +205,19 @@ namespace Chameleon.Core
             if (_view.ShowScore && (_match.Now >= _nextScores || _match.Ended && _nextScores != double.MaxValue))
                 Scoreboard();
             _feed.Publish(_view);
+        }
+
+        private void DrawRecorders()
+        {
+            var paint = new RenderParams(_paint);
+            for (int i = 0; i < _match.Scores.Count; ++i)
+            {
+                var file = _match.Scores[i];
+                if (file.Recorder == RecorderState.Packed) continue;
+                float pulse = file.Recorder == RecorderState.Ready ? 1.15f + .12f*Mathf.Sin((float)_match.Now*6) : 1;
+                Vector3 p = file.MicPosition - Vector3.up * _config.MicHeight;
+                Graphics.RenderMesh(paint, _recorder, 0, Matrix4x4.TRS(p, Quaternion.identity, Vector3.one * pulse));
+            }
         }
 
         private float Remaining(double until) => Mathf.Max(0, (float)(until - _match.Now));
@@ -403,13 +419,13 @@ namespace Chameleon.Core
             if (s.Phase == RoundPhase.Finale)
             {
                 _view.Objective = _view.Hunter ? "Не задерживайся в круге наряда" :
-                    _match.Suspicious ? "Удержите охотника в круге 5 с" : "Выставьте приманку в круге";
+                    _match.Suspicious ? $"Удержите охотника в круге {_config.ArrestSeconds:0.#} с" : "Выставьте приманку в круге";
                 target = _match.Zone;
             }
             else if (_view.Hunter)
             {
                 _view.Objective = _match.Guarded ? "У ящика сачок заблокирован" : _view.MailWarning >= 0
-                    ? $"Отойди от ящика   ·   {_view.MailWarning:0} с" : "Лови хамелеонов   ·   +10 за поимку";
+                    ? $"Отойди от ящика   ·   {_view.MailWarning:0} с" : $"Лови хамелеонов   ·   +{_config.CaptureReward} за поимку";
                 if (_view.MailWarning < 0) target = _match.Safe;
             }
             else if (!player.IsFree) _view.Objective = "Жди помощи команды";

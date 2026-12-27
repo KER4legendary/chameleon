@@ -36,6 +36,7 @@ namespace Chameleon.Core
         [Min(1)] public int Journal = 80;
         [Min(1)] public int Photo = 10, CarryPhoto = 25;
         [Min(1)] public int Recording = 40;
+        [Min(.05f)] public float MicHeight = .25f;
         [Min(1)] public float MicRange = 7, MicSeconds = 4, MicCooldown = 25;
         [Min(1)] public float CameraRange = 18;
         [Range(1,45)] public float AimTolerance = 13;

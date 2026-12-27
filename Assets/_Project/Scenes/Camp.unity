@@ -2990,6 +2990,8 @@ MonoBehaviour:
   _flight: {fileID: 11400000, guid: 955e0dea494a52e4a24f43faa4dc7ac1, type: 2}
   _camera: {fileID: 1707069598}
   _flightScene: Minigame_SpaceWar
+  _recorder: {fileID: 4300000, guid: 55daf6a3a9f1505e91ada5799c1ff9ef, type: 2}
+  _paint: {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
 --- !u!114 &20049
 MonoBehaviour:
   m_ObjectHideFlags: 0

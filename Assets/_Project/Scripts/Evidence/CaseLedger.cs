@@ -62,14 +62,16 @@ namespace Chameleon.Evidence
             return value;
         }
 
-        public static void Confiscate(ref Contribution file, ref RoundState round)
+        public static int Confiscate(ref Contribution file, ref RoundState round, double now, RoundConfig config)
         {
-            file.Recorder = RecorderState.Packed;
-            round.Safe += file.Pocket;
+            Pack(ref file, now, config);
+            int seized = file.Pocket;
+            round.Safe += seized;
             file.Pocket = 0;
             file.Food = 0;
             if (file.Key != 0) round.KeyReady = 0;
             file.Key = 0;
+            return seized;
         }
 
         public static bool Open(ref Contribution file, ref RoundState round, int pin, double now, RoundConfig cfg)

@@ -66,6 +66,8 @@ namespace Chameleon.EditorTools
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
             foreach (string key in new[] { "_step", "_twitch", "_music" }) Link<AudioClip>(audio, key);
             Link<FlightFeed>(client, "_flight");
+            Link<Mesh>(client, "_recorder");
+            Link<Material>(client, "_paint");
             Link<Camera>(client, "_camera");
             if (Link<CaptureEvents>(cell, "_events") != Link<CaptureEvents>(root, "_events") ||
                 Link<RoundFeed>(client, "_feed") != Link<RoundFeed>(root.GetComponent<RoundHud>(), "_feed"))

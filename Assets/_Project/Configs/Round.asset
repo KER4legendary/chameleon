@@ -36,6 +36,7 @@ MonoBehaviour:
   Photo: 10
   CarryPhoto: 25
   Recording: 40
+  MicHeight: 0.25
   MicRange: 7
   MicSeconds: 4
   MicCooldown: 25

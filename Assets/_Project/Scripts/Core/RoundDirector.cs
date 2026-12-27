@@ -212,8 +212,7 @@ namespace Chameleon.Core
             }
             int index = Register(id);
             var file = _files[index];
-            int seized = file.Pocket;
-            CaseLedger.Confiscate(ref file, ref state);
+            int seized = CaseLedger.Confiscate(ref file, ref state, Now, _config);
             _state.Value = state;
             _files[index] = file;
             if (Ended) FinishRound();
@@ -228,7 +227,7 @@ namespace Chameleon.Core
             if (index < 0) return;
             var file = _files[index];
             var state = State;
-            CaseLedger.Confiscate(ref file, ref state);
+            CaseLedger.Confiscate(ref file, ref state, Now, _config);
             _state.Value = state;
             if (file.Delivered == 0) _files.RemoveAt(index);
             else _files[index] = file;
@@ -387,7 +386,10 @@ namespace Chameleon.Core
                     if (state.Phase != RoundPhase.CaseBuilding || Now < file.MicReady) return;
                     if (file.Recorder == RecorderState.Packed)
                     {
-                        file.MicPosition = actor.Center;
+                        if (!Physics.Raycast(actor.Center, Vector3.down, out var surface, actor.Motor.height,
+                            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                            surface.collider is CharacterController || Chameleon.Players.WaterZone.Submerged(surface.point)) return;
+                        file.MicPosition = surface.point + Vector3.up * _config.MicHeight;
                         file.MicStart = -1;
                         file.Recorder = RecorderState.Listening;
                         response = Response.Listening;

@@ -122,8 +122,24 @@ def tr(name):
     return u.local(next(row[-1] for row in u.nodes if row[1]==name)+1)
 
 
+def recorder():
+    # A shared, collider-free prop rendered at each authoritative recorder position.
+    m=Mesh()
+    m.box((0,0,.043),(.19,.32,.086),'213840',.021)
+    m.box((0,-.04,.086),(.15,.16,.012),'9eb5b2')
+    m.box((0,-.019,.096),(.11,.07,.012),'1c3439')
+    for s in (-1,1):
+        m.ball((.036*s,-.02,.1),(.021,.021,.005),'66e9d8',10,glow=100)
+        m.box((.055*s,.106,.08),(.045,.065,.028),'c3cbc0')
+    m.ball((0,-.098,.1),(.022,.022,.008),'ff5931',8,glow=185)
+    for i in range(5):
+        m.box((0,.062+i*.017,.094),(.05,.009,.009),'789996')
+    u.asset('Recorder',m)
+
+
 def scripts():
     import insects
+    recorder()
     spots=''.join('  - '+tr('Spot '+label)+'\n' for label,*_ in EVIDENCE_SPOTS)
     fields=f"""  _events: {config('CaptureEvents')}
   _config: {config('Round')}
@@ -144,6 +160,8 @@ def scripts():
   _flight: {config('FlightFeed')}
   _camera: {{fileID: 1707069598}}
   _flightScene: Minigame_SpaceWar
+  _recorder: {u.assets['Recorder']}
+  _paint: {u.material('Paint')}
 """
     def clip(name):
         return u.ref(u.P/'Audio'/(name+'.wav'),8300000,3)

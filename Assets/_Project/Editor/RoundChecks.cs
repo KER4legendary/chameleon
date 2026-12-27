@@ -115,11 +115,15 @@ namespace Chameleon.EditorTools
             CaseLedger.Listen(ref file, false, 8, c);
             Check(!CaseLedger.Listen(ref file, true, 11, c) && CaseLedger.Listen(ref file, true, 15, c), "continuous recording");
             Check(CaseLedger.Pack(ref file, 16, c) == c.Recording && CaseLedger.Pack(ref file, 17, c) == 0, "one recording");
+            var pending = new Contribution { Recorder = RecorderState.Ready };
+            var bag = state;
+            Check(CaseLedger.Confiscate(ref pending, ref bag, 17, c) == c.Recording &&
+                CaseLedger.Confiscate(ref pending, ref bag, 17, c) == 0 && bag.Safe == c.Recording, "uncollected recording seized once");
             int near = 35 + c.Recording;
             Check(!CaseLedger.Submit(ref file, ref state, c.Goal), "cannot submit before scouting ends");
             RoundRules.Step(ref state, c, 20, false, false);
             Check(state.Phase == RoundPhase.CaseBuilding, "scouting ends");
-            CaseLedger.Confiscate(ref file, ref state);
+            CaseLedger.Confiscate(ref file, ref state, 20, c);
             Check(file.Pocket == 0 && state.Safe == near, "confiscation");
             Check(!CaseLedger.Open(ref file, ref state, 1234, 21, c), "wrong code");
             Check(!CaseLedger.Open(ref file, ref state, 409, 22, c), "lockout");
@@ -133,7 +137,7 @@ namespace Chameleon.EditorTools
             var second = new Contribution { Owner = 33, Pocket = c.Goal - state.Total };
             CaseLedger.Submit(ref second, ref state, c.Goal);
             Check(state.Phase == RoundPhase.Finale && state.WinnerId == 33, "golden fly");
-            CaseLedger.Confiscate(ref second, ref state);
+            CaseLedger.Confiscate(ref second, ref state, 31, c);
             Check(state.Total == c.Goal && state.Safe == 0, "delivered evidence survives");
         }
 

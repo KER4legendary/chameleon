@@ -113,14 +113,15 @@ namespace Chameleon.Cage
             if (!IsSpawned || !IsServer || !_events.Hunter) return false;
             Physics.SyncTransforms();
             Vector3 candidate = default;
-            int index = ReturnSites.Pick(_order, i => Safe(_returns[i], motor, out candidate));
+            int index = ReturnSites.Pick(_order, i => IsReturnClear(_returns[i], motor, out candidate));
             feet = candidate;
             return index >= 0;
         }
 
-        private bool Safe(Vector3 site, CharacterController motor, out Vector3 feet)
+        public bool IsReturnClear(Vector3 site, CharacterController motor, out Vector3 feet)
         {
             feet = default;
+            if (!IsServer || !IsSpawned || !_events.Hunter) return false;
             if (!Physics.Raycast(site + Vector3.up, Vector3.down, out var hit, 2f, ~0,
                 QueryTriggerInteraction.Ignore) || !(hit.collider is MeshCollider) ||
                 !hit.collider.name.StartsWith("Soil_", System.StringComparison.Ordinal) ||
