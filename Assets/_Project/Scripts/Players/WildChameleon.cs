@@ -1,19 +1,25 @@
 using Chameleon.Camouflage;
 using Chameleon.Core;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Chameleon.Players
 {
-    // One instance per server-owned non-player avatar. Clients consume the regular
-    // locomotion, disguise, capture, and release snapshots, never AI decisions.
+    // Host-only steering, using the same motor, mask checks and capture state as a guest.
     internal sealed class WildChameleon
     {
+        private enum Temper { Cautious, Explorer, Bold }
+        private readonly Temper _temper;
         private readonly PlayerCapture _actor;
         private readonly NetworkLocomotion _motion;
-        private readonly Collider[] _nearby = new Collider[16];
-        private Vector3 _direction;
-        private double _nextThink, _nextMove, _nextMask, _escapeAt;
+        private readonly PropMotion _trick = new PropMotion();
+        private readonly Collider[] _nearby = new Collider[48];
+        private readonly Vector3[] _corners = new Vector3[64];
+        private readonly NavMeshPath _path = new NavMeshPath();
+        private Vector3 _direction, _progress;
+        private double _nextThink, _nextMove, _nextMask, _escapeAt, _visit, _repath, _stuck, _freeze;
         private float _fall;
+        private int _site, _count, _corner;
         private bool _fleeing;
         private RoundConfig Config => _actor.Match.Config;
 
@@ -21,6 +27,8 @@ namespace Chameleon.Players
         {
             _actor = actor;
             _motion = motion;
+            _temper = (Temper)(actor.ActorId % 3);
+            _site = (int)(actor.ActorId % 8);
         }
 
         public void Tick(double now)
@@ -30,7 +38,9 @@ namespace Chameleon.Players
             if (!_actor.IsFree)
             {
                 _fall = 0;
-                _nextThink = 0;
+                _nextThink = _repath = _freeze = _stuck = 0;
+                _count = 0;
+                _trick.Reset();
                 if (_actor.State != PlayerCaptureState.Caged) return;
                 if (_escapeAt == 0) _escapeAt = now + Config.BotCageSeconds;
                 if (now >= _escapeAt)
@@ -52,22 +62,79 @@ namespace Chameleon.Players
                 _nextThink = now + Config.BotThink;
                 Think(now, match.Actors.Hunter.transform.position);
             }
-            float speed = _actor.Mask.IsProp ? 0 : _fleeing ? Config.BotRun : Config.BotWalk;
+            var mask = _actor.Mask;
+            float speed = mask.IsProp ? movement.WalkSpeed * mask.SpeedMultiplier : _fleeing ? Config.BotRun : Config.BotWalk;
             if (WaterZone.Submerged(t.position)) speed *= movement.WaterMultiplier;
-            if (speed > 0 && _direction.sqrMagnitude > 0)
+            if (_direction.sqrMagnitude > 0)
                 t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(_direction), movement.TurnSpeed * dt);
-            _fall = motor.isGrounded ? -movement.GroundStickSpeed : _fall - movement.Gravity * dt;
+            _fall = motor.isGrounded && _fall <= 0 ? -movement.GroundStickSpeed : _fall - movement.Gravity * dt;
             Vector3 start = t.position;
-            CollisionFlags flags = motor.Move((_direction * speed + Vector3.up * _fall) * dt);
+            Vector3 velocity = _direction * speed;
+            _trick.Drive(mask, _direction, dt, ref velocity, ref _fall);
+            CollisionFlags flags = motor.Move((velocity + Vector3.up * _fall) * dt);
             Vector3 delta = t.position - start;
             delta.y = 0;
             float actual = delta.magnitude / dt;
-            if ((flags & CollisionFlags.Sides) != 0 && actual < speed * .5f)
+            if ((flags & CollisionFlags.Sides) != 0 && actual < speed * .5f && _direction != Vector3.zero)
             {
                 _direction = Quaternion.Euler(0, Random.Range(95f, 265f), 0) * _direction;
                 _nextThink = now + Config.BotThink;
             }
-            _motion.Publish(actual, _fleeing && speed > 0);
+            _motion.Publish(actual, !mask.IsProp && _fleeing && speed > 0);
+        }
+
+        private Vector3 Explore(Vector3 p, double now)
+        {
+            var world = _actor.Match.World;
+            var sites = world.Sites;
+            if (_visit == 0) _visit = now + Config.BotVisit;
+            var goal = sites[_site].position;
+            if (now >= _visit || (goal - p).sqrMagnitude < 3)
+            {
+                _site = (_site + Random.Range(1, sites.Length)) % sites.Length;
+                goal = sites[_site].position;
+                _visit = now + Config.BotVisit * (_temper == Temper.Explorer ? .63f : 1f);
+                _repath = 0;
+            }
+            if (now >= _repath)
+            {
+                _repath = now + Config.BotRepath + Random.value;
+                _count = world.Routes.Path(p, goal, _path) ? _path.GetCornersNonAlloc(_corners) : 0;
+                _corner = 1;
+            }
+            while (_corner < _count && (_corners[_corner]-p).sqrMagnitude < .24f) _corner++;
+            Vector3 heading = (_corner < _count ? _corners[_corner] : goal) - p;
+            heading.y = 0;
+            return heading.normalized;
+        }
+
+        private void ChooseMask(double now)
+        {
+            var mask = _actor.Mask;
+            _nextMask = now + Config.BotMaskSearch;
+            if (!_fleeing && Random.value > Config.BotHideChance) return;
+            int n = Physics.OverlapSphereNonAlloc(_actor.Center, mask.Config.AimDistance,
+                _nearby, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            float best = float.NegativeInfinity;
+            MaskTarget chosen = null;
+            for (int i = 0; i < n; ++i)
+            {
+                if (!MaskTargetRegistry.TryGet(_nearby[i], out var target)) continue;
+                var rule = mask.Book.Rules[target.RuleIndex];
+                float score = Random.value - .29f*Vector3.Distance(target.ClosestTo(_actor.Center), _actor.Center);
+                if (rule.Ability != Trick.None && (_fleeing || _temper == Temper.Bold)) score += .82f;
+                if (rule.Category == PropClass.Natural && _temper == Temper.Cautious) score += .65f;
+                if (score <= best || !Poacher.CaptureQuery.Visible(_actor.Center, target.ClosestTo(_actor.Center),
+                    _actor.transform, target.transform)) continue;
+                best = score;
+                chosen = target;
+            }
+            if (!chosen) return;
+            mask.HideBot(chosen);
+            if (!mask.IsProp) return;
+            _nextMask = now + Config.BotHideCooldown;
+            float chance = Config.BotFreeze + (_temper == Temper.Cautious ? .4f : 0);
+            if (Random.value < chance) _freeze = now + Random.Range(.87f, 3.74f);
         }
 
         private void Think(double now, Vector3 hunter)
@@ -75,44 +142,61 @@ namespace Chameleon.Players
             var p = _actor.transform.position;
             Vector3 away = p - hunter;
             away.y = 0;
-            _fleeing = away.sqrMagnitude < Config.BotAlert * Config.BotAlert;
-            if (_actor.Mask.IsProp) return;
-            if (now >= _nextMask && !_actor.BlocksMask)
+            float alert = Config.BotAlert * (_temper == Temper.Cautious ? 1.22f : 1);
+            _fleeing = away.sqrMagnitude < alert * alert;
+            var mask = _actor.Mask;
+            if (!mask.IsProp && now >= _nextMask && !_actor.BlocksMask) ChooseMask(now);
+            if (mask.IsProp)
             {
-                _nextMask = now + Config.BotMaskSearch;
-                if (_fleeing || Random.value < Config.BotHideChance)
+                if (_freeze > now && away.sqrMagnitude > 4)
                 {
-                    int n = Physics.OverlapSphereNonAlloc(_actor.Center, _actor.Mask.Config.AimDistance,
-                        _nearby, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                    for (int i = 0; i < n; ++i)
-                    {
-                        if (!MaskTargetRegistry.TryGet(_nearby[i], out var target)) continue;
-                        _actor.Mask.HideBot(target);
-                        if (!_actor.Mask.IsProp) continue;
-                        _nextMask = now + Config.BotHideCooldown;
-                        return;
-                    }
+                    _direction = Vector3.zero;
+                    _stuck = 0;
+                    return;
                 }
+                if (mask.Rule.Ability != Trick.None && (_fleeing || _temper == Temper.Bold) &&
+                    Random.value < Config.BotTrick && !mask.Action.LightOn) mask.Activate();
             }
 
-            Vector3 heading = _fleeing ? away.normalized : _direction;
+            var heading = _fleeing ? away.normalized : Explore(p, now);
             if (Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) > Config.BotBoundary)
                 heading = new Vector3(-p.x, 0, -p.z).normalized;
-            if (heading.sqrMagnitude == 0) heading = _actor.transform.forward;
-            heading = Quaternion.Euler(0, Random.Range(-Config.BotTurn, Config.BotTurn), 0) * heading;
-            // Try alternating sides when facing a trunk, a cliff, or water.
-            for (int i = 0; i < 7; ++i)
+            if (_stuck == 0 || (p - _progress).sqrMagnitude > .32f)
             {
-                Vector3 d = Quaternion.Euler(0, (i % 2 == 0 ? 1 : -1) * ((i+1)/2) * 55, 0) * heading;
-                if (Physics.SphereCast(_actor.Center, _actor.Motor.radius, d, out _, Config.BotLookAhead,
-                    ~0, QueryTriggerInteraction.Ignore)) continue;
-                if (!Physics.Raycast(p + d * Config.BotLookAhead + Vector3.up, Vector3.down, out var hit,
-                    2f, ~0, QueryTriggerInteraction.Ignore) || WaterZone.Submerged(hit.point) ||
-                    Vector3.Angle(hit.normal, Vector3.up) > _actor.Motor.slopeLimit) continue;
-                _direction = d;
-                return;
+                _progress = p;
+                _stuck = now + Config.BotStuck;
             }
+            else if (now > _stuck)
+            {
+                heading = Quaternion.Euler(0, Random.Range(117f,243f),0) * _actor.transform.forward;
+                _visit = _repath = _stuck = 0;
+                _count = 0;
+            }
+            if (_fleeing) heading = Quaternion.Euler(0, Random.Range(-Config.BotTurn, Config.BotTurn), 0) * heading;
+            if (heading.sqrMagnitude < .01f) heading = _actor.transform.forward;
+            float best = float.NegativeInfinity;
             _direction = Vector3.zero;
+            for (int i = 0; i < 9; ++i)
+            {
+                float angle = (i%2 == 0 ? 1 : -1) * ((i+1)/2) * 45;
+                Vector3 d = Quaternion.Euler(0, angle, 0) * heading;
+                float reach = Config.BotLookAhead * (i > 4 ? .58f : 1);
+                Vector3 probe = p + d * reach;
+                if (!Physics.Raycast(probe + Vector3.up, Vector3.down, out var hit, 2f, ~0,
+                    QueryTriggerInteraction.Ignore) || hit.collider is CharacterController ||
+                    Mathf.Abs(hit.point.y - p.y) > reach*.84f || Vector3.Angle(hit.normal, Vector3.up) > _actor.Motor.slopeLimit) continue;
+                bool wet = WaterZone.Submerged(hit.point);
+                if (wet && !WaterZone.Submerged(p) && hit.point.y < -.49f && _temper != Temper.Bold) continue;
+                Vector3 destination = hit.point + _actor.Motor.center;
+                if (Physics.SphereCast(_actor.Center, _actor.Motor.radius, destination - _actor.Center,
+                    out _, reach, ~0, QueryTriggerInteraction.Ignore)) continue;
+                float score = Vector3.Dot(d, heading) - (wet ? .29f : 0);
+                if (_fleeing && Physics.Linecast(hunter + Vector3.up, destination, out var cover,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !(cover.collider is CharacterController))
+                    score += .76f;
+                if (score > best) { best = score; _direction = d; }
+                if (!_fleeing && i == 0 && !wet) break;
+            }
         }
     }
 }

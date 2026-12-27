@@ -31,6 +31,14 @@ MonoBehaviour:
   BotMaskSearch: 1.5
   BotHideCooldown: 20
   BotCageSeconds: 35
+  BotRepath: 3
+  BotStuck: 1.65
+  BotVisit: 38
+  BotFreeze: 0.36
+  BotTrick: 0.62
+  FurnitureReach: 1.67
+  FurnitureDelay: 0.32
+  RopeSpeed: 4
   Goal: 400
   Journal: 80
   Photo: 10

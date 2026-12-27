@@ -79,6 +79,7 @@ namespace Chameleon.Camp
         [SerializeField] private Transform[] _fixtures, _hands, _sites;
         [SerializeField] private Light[] _lights;
         [SerializeField] private PropBook _book;
+        internal readonly CampRoutes Routes = new CampRoutes();
         internal PropBook Book => _book;
         internal Transform[] Sites => _sites;
         private readonly NetworkVariable<uint> _seed = new NetworkVariable<uint>();
@@ -100,7 +101,11 @@ namespace Chameleon.Camp
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) ResetWorld();
+            if (IsServer)
+            {
+                ResetWorld();
+                Routes.Build();
+            }
             _seed.OnValueChanged += Arrange;
             _switches.OnValueChanged += Apply;
             Arrange(0, _seed.Value);
@@ -109,6 +114,7 @@ namespace Chameleon.Camp
 
         public override void OnNetworkDespawn()
         {
+            Routes.Clear();
             _seed.OnValueChanged -= Arrange;
             _switches.OnValueChanged -= Apply;
             Arrange(0, 0);
