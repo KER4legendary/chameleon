@@ -92,7 +92,7 @@ namespace Chameleon.UI
                 if (!string.IsNullOrEmpty(_view.Context))
                 {
                     Box(w/2-200, band-39, 400, 34, Ink);
-                    Label(w/2-198, band-36, 396, _view.Context, Leaf, 16, true);
+                    Label(w/2-305, band-36, 610, _view.Context, Leaf, 16, true);
                 }
                 if (_view.Notice != null || _view.Suspicious)
                 {
@@ -126,7 +126,7 @@ namespace Chameleon.UI
             float seconds = _view.MaskSeconds;
             bool snack = _view.MealGain > 0;
             bool guide = _view.FlySide != null;
-            float height = snack || guide ? 102 : 76;
+            float height = snack || guide || _view.Ability != null ? 102 : 76;
             Color accent = seconds <= 1f ? Honey : Leaf;
             Box(16, y, 286, height, Ink);
             Box(16, y, 4, height, accent);
@@ -143,7 +143,8 @@ namespace Chameleon.UI
                 if (amount > 0) Box(x, y+32, (width-4)*amount, 7, accent);
             }
             Label(32, y+43, 265, _view.Mask, Paper, 14);
-            if (snack)
+            if (_view.Ability != null) Label(32, y+68, 261, _view.Ability, Leaf, 13);
+            else if (snack)
                 Label(32, y+68, 248, seconds == _view.MaskLimit ? "Муха съедена   ·   Полный запас" :
                     $"Муха съедена   ·   +{_view.MealGain:0.#} с", Leaf, 14);
             else if (guide)

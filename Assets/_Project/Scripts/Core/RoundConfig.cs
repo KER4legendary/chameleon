@@ -17,6 +17,7 @@ namespace Chameleon.Core
         [Min(1)] public float DoorReach = 2.45f;
         [Min(1)] public float DoorRoomReach = 2.95f;
         [Min(0)] public float DoorClearance = .08f;
+        [Min(.1f)] public float FurnitureReach = 1.67f, FurnitureDelay = .32f, RopeSpeed = 4;
         [Header("Match")]
         [Range(1,10)] public float CountdownSeconds = 3;
         [Min(1)] public int HunterGoal = 250, CaptureReward = 10;

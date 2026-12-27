@@ -166,6 +166,7 @@ namespace Chameleon.Core
             _view.Players = _view.Bots = 0;
             foreach (var avatar in actors.Players.Values)
                 if (avatar.IsBot) ++_view.Bots; else ++_view.Players;
+            _view.Ability = null;
             _view.Recorder = null;
             _view.Mic = default;
             _view.Suspicious = _match.Suspicious;
@@ -199,7 +200,9 @@ namespace Chameleon.Core
             if (active && !ship && !_typing && !_view.ShowScore && _match.Door)
             {
                 string hint = _match.Door.Interact(id, kb.gKey.wasPressedThisFrame);
-                if (hint != null) _view.Context = hint;
+                string nearby = _match.World ? _match.World.Interact(id, kb.hKey.wasPressedThisFrame, kb.lKey.wasPressedThisFrame) : null;
+                if (nearby != null || hint != null)
+                    _view.Context = nearby != null && hint != null ? hint + "    " + nearby : nearby ?? hint;
             }
             Objective(actor);
             if (_view.ShowScore && (_match.Now >= _nextScores || _match.Ended && _nextScores != double.MaxValue))
@@ -358,7 +361,19 @@ namespace Chameleon.Core
                 var charge = mask.Charge;
                 if (charge.Gained > 0 && _match.Now - charge.LastMeal < _config.NoticeSeconds * .5)
                     _view.MealGain = charge.Gained;
-                if (_view.Disguised) _view.Mask = "E   Снять маскировку";
+                if (_view.Disguised && mask.Rule is PropRule rule)
+                {
+                    _view.Mask = $"{mask.Balance.Name}  ·  ×{charge.Rate:0.##}  ·  E снять";
+                    _view.Ability = $"Осталось {mask.SecondsLeft / charge.Rate:0.0} с";
+                    if (rule.Ability != Trick.None)
+                    {
+                        double wait = mask.Action.Ready - _match.Now;
+                        string hint = rule.Ability == Trick.Float && !WaterZone.Pond(actor.transform.position, out _)
+                            ? "Нужен пруд" : rule.Hint;
+                        _view.Ability += wait > 0 ? $"   Q через {wait:0.0} с" : "   Q " + hint;
+                        if (!_typing && !_view.ShowScore && kb.qKey.wasPressedThisFrame) mask.RequestAbility();
+                    }
+                }
                 else if (actor.BlocksMask) _view.Mask = "Маскировка недоступна";
                 else if (_view.MaskSeconds <= 0) _view.Mask = "Найди муху и подойди к ней";
                 else if (_match.Now >= _nextPreview || _view.Mask == null)

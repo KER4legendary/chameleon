@@ -12,7 +12,7 @@ namespace Chameleon.Core
         public int Goal, HunterGoal, Bots, Players, PhotoValue, Potential;
         public float MaskSeconds, MaskLimit, MealGain, FlyMeters;
         public Vector3 FlyScreen;
-        public string Mask, FlySide;
+        public string Mask, FlySide, Ability;
         public bool Disguised;
         public bool Breath, Eyes;
         public bool Hunter, Show, ShowScore, Suspicious, HasPhoto, Rematch;

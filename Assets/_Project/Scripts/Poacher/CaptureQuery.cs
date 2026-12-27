@@ -50,7 +50,7 @@ namespace Chameleon.Poacher
                 Vector3 delta = player.transform.position - actor.position;
                 float distance = delta.magnitude;
                 if (distance > limit || !InCone(actor.forward, delta, config.ConeDegrees) ||
-                    !Visible(origin, player.Center, actor, player.transform)) continue;
+                    !Visible(origin, (player.Mask ? player.Mask.InspectPoint : player.Center), actor, player.transform)) continue;
                 limit = distance;
                 best = player;
             }
@@ -66,9 +66,10 @@ namespace Chameleon.Poacher
             foreach (var player in actors.Players.Values)
             {
                 if (!player || !player.IsSpawned || !player.Mask || !player.Mask.IsProp) continue;
-                float distance = Mathf.Max(0, Vector3.Distance(origin, player.Center) - player.Motor.radius);
-                if (distance > closest || !InCone(actor.forward, player.Center - origin, config.ConeDegrees) ||
-                    !Visible(origin, player.Center, actor, player.transform)) continue;
+                Vector3 point = player.Mask.InspectPoint;
+                float distance = Mathf.Max(0, Vector3.Distance(origin, point) - player.Motor.radius);
+                if (distance > closest || !InCone(actor.forward, point - origin, config.ConeDegrees) ||
+                    !Visible(origin, (player.Mask ? player.Mask.InspectPoint : player.Center), actor, player.transform)) continue;
                 closest = distance;
                 disguised = player;
             }

@@ -20,6 +20,7 @@ namespace Chameleon.Players
         private Transform _movementFrame;
         private Vector3 _horizontalVelocity;
         private float _verticalVelocity;
+        private readonly Chameleon.Camouflage.PropMotion _props = new Chameleon.Camouflage.PropMotion();
 
         public ChameleonConfig Config => _config;
         public LocomotionSnapshot Motion => _network.Motion;
@@ -80,10 +81,37 @@ namespace Chameleon.Players
             StopMotion();
         }
 
+        private Vector3 _waypoint, _landing;
+        private float _ropeSpeed, _ropeTimeout;
+        internal bool Riding => _ropeSpeed > 0;
+        internal void StartRide(bool up, Vector3 deck, Vector3 end, float speed)
+        {
+            if (!IsOwner || !_motor.enabled || Riding) return;
+            StopMotion();
+            if (_capture && _capture.Mask) _capture.Mask.CancelMask();
+            _waypoint = deck + (up ? new Vector3(-1.24f,3.08f,-2.46f) : new Vector3(1.36f,3.08f,-2.46f));
+            _landing = end;
+            _ropeSpeed = speed;
+            _ropeTimeout = Time.time + 12 / speed;
+        }
+
+        private void Ride(float dt)
+        {
+            var delta = _waypoint - transform.position;
+            _motor.Move(Vector3.ClampMagnitude(delta, _ropeSpeed * dt));
+            _network.Publish(0, false);
+            if (Time.time > _ropeTimeout) _ropeSpeed = 0;
+            if ((_waypoint - transform.position).sqrMagnitude > .018f) return;
+            if (_waypoint == _landing) _ropeSpeed = 0;
+            _waypoint = _landing;
+        }
+
         internal void StopMotion()
         {
+            _ropeSpeed = 0;
             _horizontalVelocity = Vector3.zero;
             _verticalVelocity = 0f;
+            _props.Reset();
         }
 
         public static Vector3 CameraRelativeDirection(Vector2 input, float yaw)
@@ -98,6 +126,7 @@ namespace Chameleon.Players
                 return;
 
             var dt = Time.deltaTime;
+            if (Riding) { Ride(dt); return; }
             var direction = CameraRelativeDirection(_input.Move, _movementFrame ? _movementFrame.eulerAngles.y : 0f);
             var sprint = _input.Sprint && (!_hunter || !_hunter.Carrying) && direction.sqrMagnitude > 0f;
             var target = direction * ((sprint ? _config.RunSpeed : _config.WalkSpeed) * CurrentSpeedMultiplier);
@@ -117,6 +146,8 @@ namespace Chameleon.Players
             else
                 _verticalVelocity -= _config.Gravity * dt;
 
+            if (_capture && _capture.Mask)
+                _props.Drive(_capture.Mask, direction, dt, ref _horizontalVelocity, ref _verticalVelocity);
             var before = transform.position;
             _motor.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);
             var delta = transform.position - before;

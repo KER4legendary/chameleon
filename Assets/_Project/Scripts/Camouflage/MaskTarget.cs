@@ -9,6 +9,20 @@ namespace Chameleon.Camouflage
         [SerializeField] private ulong _targetId;
         [SerializeField] private Material _skinMaterial;
         [SerializeField] private string _displayName;
+        [SerializeField] private int _rule;
+        internal int RuleIndex => _rule;
+        internal MeshFilter[] Parts { get; private set; }
+        internal MeshRenderer[] Renderers { get; private set; }
+        internal Bounds LocalBounds { get; private set; }
+        internal Vector3 CopyScale(PropBalance balance, float limit)
+        {
+            Vector3 scale = transform.lossyScale;
+            Vector3 size = Vector3.Scale(LocalBounds.size, scale);
+            float length = Mathf.Max(.001f, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
+            float min = balance?.Minimum ?? 0;
+            float max = Mathf.Max(min, Mathf.Min(balance?.Maximum ?? limit, limit));
+            return scale * (Mathf.Clamp(length, min, max) / length);
+        }
         public ulong TargetId => _targetId;
         public Material SkinMaterial => _skinMaterial;
         public string DisplayName => string.IsNullOrWhiteSpace(_displayName) ? name : _displayName;
@@ -38,6 +52,26 @@ namespace Chameleon.Camouflage
             _surface = GetComponent<Collider>();
             Shape = GetComponent<MeshFilter>();
             Paint = GetComponent<MeshRenderer>();
+            if (CanCopyShape)
+            {
+                Parts = GetComponentsInChildren<MeshFilter>();
+                Renderers = new MeshRenderer[Parts.Length];
+                var combined = Shape.sharedMesh.bounds;
+                for (int i = 0; i < Parts.Length; i++)
+                {
+                    var part = Parts[i];
+                    Renderers[i] = part.GetComponent<MeshRenderer>();
+                    if (!part.sharedMesh || !Renderers[i] || part == Shape) continue;
+                    Bounds b = part.sharedMesh.bounds;
+                    for (int j = 0; j < 8; j++)
+                    {
+                        Vector3 corner = b.center + Vector3.Scale(b.extents,
+                            new Vector3((j&1)==0 ? -1 : 1, (j&2)==0 ? -1 : 1, (j&4)==0 ? -1 : 1));
+                        combined.Encapsulate(transform.InverseTransformPoint(part.transform.TransformPoint(corner)));
+                    }
+                }
+                LocalBounds = combined;
+            }
             if (Application.isPlaying) MaskTargetRegistry.Add(this);
         }
         private void OnDisable() { if (Application.isPlaying) MaskTargetRegistry.Remove(this); }

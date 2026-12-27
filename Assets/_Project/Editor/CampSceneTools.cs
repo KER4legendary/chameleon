@@ -237,7 +237,7 @@ namespace Chameleon.EditorTools
             var network = All<NetworkManager>().Single().NetworkConfig;
             if (director.FindProperty("_room").objectReferenceValue != room ||
                 !room.GetComponent<NetworkObject>() || !room.GetComponent<Chameleon.Core.RoundDirector>() ||
-                !network.ConnectionApproval || network.ProtocolVersion != 13)
+                !network.ConnectionApproval || network.ProtocolVersion != 14)
                 throw new InvalidOperationException("Lobby, protocol or approval callback configuration missing.");
             ValidateVisual(player, director, "_chameleonVisual", 1);
             ValidateVisual(hunter.gameObject, director, "_poacherVisual", 2);
@@ -260,8 +260,8 @@ namespace Chameleon.EditorTools
                 throw new InvalidOperationException("Net is not skinned to the right hand.");
             var ids = new HashSet<ulong>();
             MaskTargetIds.Validate(scene, ids);
-            if (ids.Count != 108)
-                throw new InvalidOperationException($"Expected 108 mask targets, found {ids.Count}.");
+            if (ids.Count < 250 || ids.Count > 300)
+                throw new InvalidOperationException($"Expected 250–300 mask targets, found {ids.Count}.");
             Debug.Log($"[Camp] {meshes.Count} meshes, {ids.Count} unique mask targets, 6 spawns. Chameleon and poacher rigs OK.");
         }
 

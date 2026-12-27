@@ -41,6 +41,8 @@ namespace Chameleon.Core
         private Chameleon.Cage.Cage _cell;
         private LobbySync _room;
         internal Chameleon.Camouflage.FlyHunt Flies { get; private set; }
+        internal Chameleon.Camp.WorldEffects Effects { get; private set; }
+        internal Chameleon.Camp.CampWorld World { get; private set; }
         private Chameleon.Camp.CabinDoor _door;
         internal Chameleon.Camp.CabinDoor Door => _door;
         internal void DoorSound(Vector3 origin) => CueRpc(CampCue.CabinHinge, origin, 0);
@@ -73,6 +75,8 @@ namespace Chameleon.Core
             _files = new NetworkList<Contribution>();
             _cell = GetComponent<Chameleon.Cage.Cage>();
             _room = GetComponent<LobbySync>();
+            Effects = GetComponent<Chameleon.Camp.WorldEffects>();
+            World = GetComponent<Chameleon.Camp.CampWorld>();
             _door = GetComponent<Chameleon.Camp.CabinDoor>();
             Flies = GetComponent<Chameleon.Camouflage.FlyHunt>();
             _parked = _van.position;
@@ -143,6 +147,7 @@ namespace Chameleon.Core
             _caught.Clear();
             _remaining = 0;
             _cell.ResetSeats();
+            if (World) World.ResetWorld();
             if (_door) _door.ResetForLobby();
             if (Flies) Flies.ResetForLobby();
             _files.Clear();
@@ -251,6 +256,7 @@ namespace Chameleon.Core
                 _previousPair = RoundRules.PickIndex(_config.Codes.Length, _previousPair);
                 _previousSafeSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousSafeSpot);
                 _previousClueSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousClueSpot, _previousSafeSpot);
+                if (World) World.Begin();
                 state = RoundRules.Begin(Now, _previousPair, _config, _previousSafeSpot, _previousClueSpot);
             }
             foreach (var actor in _events.Players.Values)

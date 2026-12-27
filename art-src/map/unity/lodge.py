@@ -26,7 +26,8 @@ def shell():
         z=.21+i*.4
         for sign in (-1,1):
             side,face=pick(PLANK),pick(PLANK)
-            m.beam((sign*2.82,-2.54,z),(sign*2.82,4.23,z),.246,side,n=10)
+            spans=[(-2.54,.917),(2.38,4.23)] if sign>0 and 4<=i<=6 else [(-2.54,4.23)]
+            for a,b in spans:m.beam((sign*2.82,a,z),(sign*2.82,b,z),.246,side,n=10)
             m.beam((sign*1.16,-2.24,z),(sign*3.11,-2.24,z),.243,face,n=10)
             m.beam((sign*1.16,-2.34,z),(sign*1.16,-1.16,z),.208,face,n=10)
             for y in [-2.54,4.23]:
@@ -80,7 +81,9 @@ def shell():
     for s in [-1,1]:
         walls.extend([((s*2.82,.88,1.72),(.48,6.73,3.58)),((s*2.0,-2.22,1.74),(2.10,.56,3.54)),
                       ((s*1.085,-1.727,1.74),(.29,1.24,3.54))])
-    walls.extend([((0,-2.08-i*.5,.24-i*.1),(2.29,.50,.12)) for i in range(3)])
+    walls.pop(9)  # east wall, opening behind the curtains
+    walls.extend([((2.82,-.81,1.72),(.48,3.46,3.58)),((2.82,3.305,1.72),(.48,1.85,3.58)),
+                  ((2.82,1.65,.748),(.48,1.46,1.496)),((2.82,1.65,3.12),(.48,1.46,.83))])
     place('Camp','Log cabin',0,25,m,collider=walls,r=3.46)
     from unity_scene import asset
     asset('Cabin Door',leaf(wood))
@@ -245,10 +248,6 @@ def desk():
         m.box((x,0,.24),(.08,.734,.084),BEAM)
     m.box((0,0,.847),(1.95,.906,.116),PINE,.027)
     m.box((0,.332,.594),(1.71,.105,.238),BEAM)
-    for x in (-.556,0,.556):
-        m.box((x,-.306,.702),(.54,.249,.163),BEAM,.016)
-        m.box((x,-.444,.702),(.487,.038,.106),'b17443',.014)
-        m.ball((x,-.482,.702),.038,BRASS)
     # Open journal with hand-ruled pages and a bookmark.
     m.box((0,-.119,.916),(.566,.406,.027),RED,.009)
     for s in (-1,1):
@@ -327,9 +326,7 @@ def supplies():
 def wall_decor():
     # Curtained side window, geranium and brass clock.
     m=Mesh()
-    m.box((0,0,1.786),(1.76,.11,1.51),EDGE)
     for s in (-1,1):
-        for v in (-1,1):m.box((s*.356,-.061,1.794+v*.296),(.644,.101,.509),'ffe5a0',glow=67)
         for j in range(5):
             x=s*(.592+.078*j)
             m.box((x,-.142-.044*(j%2),1.714),(.125,.121,1.622-.05*cos(j)),'b84d37' if j%2==0 else 'df6941')
@@ -356,17 +353,15 @@ def wall_decor():
         m.bar((.383+s*.225,-.139,1.787),(.383+s*.389,-.175,.977),.154,'3b7369')
         m.box((.383+s*.21,-.218,.979),(.139,.033,.194),TEAL)
     for j in range(4):m.ball((.383,-.219,1.108+.166*j),.025,BRASS,8)
-    room('Hunter coat and hat',m,x=-1.87,y=-.559)
+    room('Hunter coat and hat',m,x=-1.95,y=-.65)
     m=Mesh()
     m.profile((0,0,0),[(-.052,.36),(.049,.36),(.065,.302)],BEAM,n=24,rot=FRONT)
     m.beam((0,-.067,0),(0,-.071,0),.296,LINEN,n=24)
     for j in range(12):
         a=j*tau/12
         m.ball((.244*cos(a),-.079,.244*sin(a)),.015,INK,7)
-    m.bar((-.145,-.097,.142),(0,-.097,0),.021,INK)
-    m.bar((0,-.097,0),(.056,-.097,.192),.028,RED)
     m.ball((0,-.113,0),.027,BRASS)
-    room('Brass wall clock',m,x=1.84,y=-.564,z=1.964)
+    room('Brass wall clock',m,x=1.84,y=-.564,z=1.964,angle=180)
     m=Mesh()
     for j in range(3):
         x=(j-1)*.471
@@ -386,6 +381,7 @@ def wall_decor():
 
 
 def furnish():
+    place('Cabin','Porch steps',0,25,collider=[((0,-2.08-i*.5,.24-i*.1),(2.29,.50,.12)) for i in range(3)])
     boards()
     rug()
     bed()

@@ -24,10 +24,11 @@ namespace Chameleon.Camouflage
             {
                 if (_binding != null) Restore();
                 if (_shell == null) _shell = new PropShell(transform, _renderers);
-                _shell.Show(item, _morph.Config.MaxPropSize, _morph.Settle);
+                _shell.Show(item, _morph);
                 AppliedBlend = 1f;
                 return;
             }
+            if (_morph.IsSpawned && _morph.CanExitSmoothly && _shell?.Leaving() == true) return;
             _shell?.Hide();
             if (_morph.IsSpawned && _morph.Revealed)
             {

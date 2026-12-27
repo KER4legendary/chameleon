@@ -297,6 +297,15 @@ def finish():
     node('Session','CampDirector')
     nodes[-1][-2].append(script('UI/CaptureHud', '  _events: '+gameplay.config('CaptureEvents')+'\n'))
     expansion.evidence()
+    import quarters, landmarks, placement
+    quarters.camp()
+    quarters.room()
+    landmarks.build()
+    placement.populate()
+    import book
+    book.bind()
+    assert all(len(o[-2])<=18 for o in nodes)
+    assert 20000+20*len(nodes)<49000
     main=BOOT.split('--- !u!1 &1545761934')[0]
     main+=('--- !u!1 &1707069596'+BOOT.split('--- !u!1 &1707069596')[1]).split('--- !u!1660057539')[0]
     main=main.replace('Assembly-CSharp::Chameleon.Core.GameNetworkUI','Assembly-CSharp::Chameleon.Core.GameNetworkUI\n  _sessionTitle: Лагерь браконьера\n  _menuArt: '+ref(P/'Configs/MenuArt.asset',11400000))
@@ -307,7 +316,7 @@ def finish():
     main=main.replace('x: 0.38268343, y: 0, z: 0, w: 0.92387956','x: 0.34202014, y: 0, z: 0, w: 0.93969262')
     main=main.replace('orthographic: 0','orthographic: 1').replace('orthographic size: 5','orthographic size: 35.6')
     main=main.replace('near clip plane: 0.3','near clip plane: 0.08').replace('ConnectionApproval: 0','ConnectionApproval: 1')
-    main=re.sub(r'ProtocolVersion: [0-9]+','ProtocolVersion: 13',main)
+    main=re.sub(r'ProtocolVersion: [0-9]+','ProtocolVersion: 14',main)
     main=main.replace('AutoSpawnPlayerPrefabClientSide: 1','AutoSpawnPlayerPrefabClientSide: 0')
     main=main.replace('m_Fog: 0','m_Fog: 1').replace('m_FogMode: 3','m_FogMode: 1').replace('m_LinearFogStart: 0','m_LinearFogStart: 104')
     main=main.replace('m_FogColor: {r: 0.5, g: 0.5, b: 0.5','m_FogColor: {r: 1, g: 0.86, b: 0.62')

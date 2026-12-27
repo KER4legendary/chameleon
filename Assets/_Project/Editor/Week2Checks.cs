@@ -79,7 +79,7 @@ namespace Chameleon.EditorTools
             var near = masks.Where(m => Vector2.Distance(new Vector2(m.transform.position.x, m.transform.position.z),
                 new Vector2(0, 20)) <= 12).ToArray();
             var furnishings = near.Where(m => m.transform.parent && m.transform.parent.name == "Cabin").ToArray();
-            if (near.Length != 6 || !near.Any(m => m.name.StartsWith("cover_barrel_")) ||
+            if (near.Length < 6 || !near.Any(m => m.name.StartsWith("cover_barrel_")) ||
                 !near.Any(m => m.name.StartsWith("cover_bush_")) || All<WaterZone>(scene).Length != 1)
                 throw new InvalidOperationException("Camp needs the bush, barrel, cabin surfaces and brook.");
             if (furnishings.Length != 4 || furnishings.Any(m => !m.IsConfigured || !m.GetComponent<BoxCollider>())

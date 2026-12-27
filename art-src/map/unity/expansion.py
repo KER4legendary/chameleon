@@ -45,14 +45,16 @@ def tent(color,trim):
         m.box((sign*.94,-1.89,1.065),(2.99,.16,.17),trim,.04,turn(0,sign*.84))
         for z in [.25,.7,1.15,1.6,2.05]:
             width=(2.39-z)*.78
-            m.box((sign*width/2,-1.78,z),(width,.08,.51),'422f30',.02)
+            m.box((sign*width/2,1.78,z),(width,.08,.51),'422f30',.02)
         m.bar((sign*1.86,-1.88,.03),(.13*sign,-1.88,2.24),.135,BEAM)
-        m.beam((0,-1.84*sign,2.18),(.15,-2.61*sign,.03),.025,'ddbf8a')
-        m.box((.15,-2.61*sign,.056),(.12,.12,.32),IRON)
+        m.beam((0,-1.84*sign,2.18),(2.12*sign,-2.61*sign,.03),.025,'ddbf8a')
+        m.box((2.12*sign,-2.61*sign,.056),(.12,.12,.32),IRON)
         m.box((1.91*sign,0,.026),(.16,3.83,.2),trim)
     m.beam((0,-2.09,2.2),(0,2.09,2.2),.093,BEAM)
     m.box((0,-1.93,1.7),(.26,.26,.4),'ffb84c',.06,glow=190)
     for h in (1.51,1.91):m.box((0,-1.93,h),(.32,.33,.06),IRON)
+    from quarters import tent_kit
+    tent_kit(m,trim)
     return m
 
 
@@ -68,7 +70,8 @@ def add_world():
     place('Evidence','Fridge',-3.98,23.76,f,angle=-12,collider=box_collider(1.2,1.24,2.1))
     for i,(x,z,yaw,base,trim) in enumerate([(-19,16,24,'a44232','edaf63'),(6,6,-29,'387a6d','edd69b'),
                                              (13,-20,42,'bd8736','773727')]):
-        place('Canvas',f'CanvasTent{i+1}',x,z,tent(base,trim),yaw,collider=box_collider(3.84,3.86,2.19))
+        place('Canvas',f'CanvasTent{i+1}',x,z,tent(base,trim),yaw,collider=[
+            ((s*1.384,0,.999),(1.07,3.79,2.1)) for s in (-1,1)]+[((0,1.78,1),(3.8,.17,2.1))])
     m=Mesh()
     for i in range(60):
         a,b=i*tau/60,(i+.72)*tau/60
@@ -138,6 +141,7 @@ def recorder():
 
 
 def scripts():
+    import book, effects
     import insects
     recorder()
     spots=''.join('  - '+tr('Spot '+label)+'\n' for label,*_ in EVIDENCE_SPOTS)
@@ -173,7 +177,7 @@ def scripts():
     return [u.script('Core/RoundDirector',fields),u.script('Core/RoundClient',controls),
             u.script('UI/RoundHud','  _feed: '+config('RoundFeed')+'\n'),u.script('Camp/CampSound',sound),
             u.script('Core/LobbySync',''),
-            u.script('Camp/CabinDoor',f"  _hinge: {tr('Cabin Door')}\n"),insects.script()]
+            u.script('Camp/CabinDoor',f"  _hinge: {tr('Cabin Door')}\n"),insects.script(),book.world(),effects.script()]
 
 
 def scenes():

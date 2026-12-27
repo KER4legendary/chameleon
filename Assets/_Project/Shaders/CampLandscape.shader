@@ -5,6 +5,7 @@ Shader "Chameleon/URP/Camp Landscape"
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
         [ToggleUI] _Water("Stream", Float) = 0
         [ToggleUI] _Grass("Ground", Float) = 0
+        [HideInInspector] _Gesture("Reaction", Vector) = (0,0,0,0)
         _Wind("Motion", Float) = 0
         [HideInInspector] _Cull("Cull", Float) = 2
         [HideInInspector] _ZWrite("Depth write", Float) = 1
@@ -30,6 +31,7 @@ Shader "Chameleon/URP/Camp Landscape"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                float4 _Gesture;
                 half _Water, _Grass, _Wind;
             CBUFFER_END
 
@@ -52,7 +54,13 @@ Shader "Chameleon/URP/Camp Landscape"
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                o.world = TransformObjectToWorld(v.positionOS);
+                float3 p = v.positionOS;
+                if (_Gesture.x == 3 && p.y > .388 && p.y < .54 && abs(p.x) < .20)
+                    p.y += .034 * abs(_Gesture.y);
+                if (_Gesture.x == 6 && p.z < -.116) p.y += .059 * abs(_Gesture.y);
+                if (_Gesture.x == 9 && p.y > .395) p.y += .076 * _Gesture.z * saturate(.5-p.z);
+                if (_Gesture.x == 14 && p.z > .19) p.z += .059 * _Gesture.y;
+                o.world = TransformObjectToWorld(p);
                 float phase = dot(o.world.xz, float2(.88,.58)) + _Time.y*1.65;
                 float breeze = sin(phase) + .36*sin(phase*1.7 + _Time.y);
                 if (_Wind == 1) o.world.xz += float2(.043,.024)*breeze;
@@ -121,6 +129,8 @@ Shader "Chameleon/URP/Camp Landscape"
                 // On props alpha marks fire and illuminated glass.
                 half flicker = .93 + .07*sin(time*8.6+i.world.x*2.7) + .035*sin(time*13.4);
                 col = lerp(col, albedo*(1.55*flicker), i.paint.a*(1-_Grass));
+                if (_Gesture.x == 7 && i.paint.a > .2)
+                    col *= lerp(.28, 1.65, _Gesture.w);
                 float3 fire = i.world - float3(0,1.07,18);
                 col += half3(1,.38,.07) * (.16*flicker / (1 + dot(fire,fire))) * saturate(n.y+.15);
                 #ifndef UNITY_COLORSPACE_GAMMA

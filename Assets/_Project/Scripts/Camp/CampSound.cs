@@ -58,7 +58,7 @@ namespace Chameleon.Camp
             _beats.Clear();
         }
 
-        private void Play(AudioClip clip, Vector3 at, float volume)
+        internal void Play(AudioClip clip, Vector3 at, float volume)
         {
             var source = _pool[_next++ % _pool.Length];
             source.transform.position = at;
@@ -79,7 +79,7 @@ namespace Chameleon.Camp
             else Play(clip, from, .9f);
         }
 
-        private void Foley(ulong id, ChameleonController player, float calm)
+        private void Foley(ulong id, ChameleonController player, float calm, float gain = 1)
         {
             if (!_beats.TryGetValue(id, out var beat)) _beats[id] = beat = new Rhythm();
             // The stride component supplies actual contact transitions. Keep distance for unrigged probes.
@@ -91,7 +91,7 @@ namespace Chameleon.Camp
             {
                 beat.Travel %= _match.Config.StepLength;
                 float volume = (player.Motion.IsRunning ? .57f : .28f) * (1 - .6f * gait.Hidden);
-                Play(_step, player.transform.position, volume);
+                Play(_step, player.transform.position, volume * gain);
             }
             beat.Rustle += Time.deltaTime * (1 - calm);
             if (beat.Rustle >= _match.Config.TwitchInterval)
@@ -136,7 +136,7 @@ namespace Chameleon.Camp
             foreach (var actor in _match.Actors.Players.Values)
             {
                 if (!actor || !actor.IsSpawned) continue;
-                if (actor.IsFree) Foley(actor.ActorId, actor.Movement, actor.Calm);
+                if (actor.IsFree) Foley(actor.ActorId, actor.Movement, actor.Mask.IsProp ? 1 : actor.Calm, actor.Mask.Balance?.Volume ?? 1);
                 if (actor.IsBot || !actor.IsOwner) continue;
                 risk = Mathf.Max(risk, actor.IsFree ? 1 - Vector3.Distance(hunter.Position, actor.Center) /
                     _match.Config.MusicRange : 1);
