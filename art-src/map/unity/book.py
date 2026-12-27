@@ -59,7 +59,7 @@ def rule(label):
     rows=f'  - Name: {label}\n    Sockets:\n'
     side=style in (1,2,3)
     turns=4 if side and label not in ('Печь','Пугало','Игрушечный робот') else 1
-    if label in ('Бочка','Стальная бочка','Пень','Улей','Ящик','Ведро','Кастрюля'):turns=4
+    if label in ('Бочка','Стальная бочка','Пень','Улей','Ящик','Ведро','Кастрюля','Тюк соломы'):turns=4
     for i in range(turns):
         dx,dz=[(0,-1),(1,0),(0,1),(-1,0)][i]
         position=u.vec((x-z*dx,-z*dz,y))
