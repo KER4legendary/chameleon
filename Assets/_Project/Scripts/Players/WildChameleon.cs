@@ -181,7 +181,8 @@ namespace Chameleon.Players
             float alert = Config.BotAlert * (_temper == Temper.Cautious ? 1.22f : 1);
             _fleeing = away.sqrMagnitude < alert * alert;
             var mask = _actor.Mask;
-            if (!mask.IsProp && now >= _nextMask && !_actor.BlocksMask) ChooseMask(now);
+            mask.SetColor(_fleeing || _temper == Temper.Cautious || mask.SecondsLeft <= 0);
+            if (!mask.IsProp && mask.SecondsLeft > 0 && now >= _nextMask && !_actor.BlocksMask) ChooseMask(now);
             if (mask.IsProp) return;
 
             var heading = _fleeing ? away.normalized : Explore(p, now);

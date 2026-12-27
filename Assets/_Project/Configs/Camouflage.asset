@@ -43,3 +43,4 @@ MonoBehaviour:
   EyeShell: {fileID: 4300000, guid: 9322062cc7385fdbaf0d46bddba0cbb1, type: 2}
   EyePupil: {fileID: 4300000, guid: 801d573874305e69b5a74765a9eddcea, type: 2}
   EyeLid: {fileID: 4300000, guid: 30e982b9bcf35fc1afb2167995ff79f6, type: 2}
+  ColorMode: {fileID: 11400000, guid: 958ef0e742cf5d79a21682d9662473ac, type: 2}

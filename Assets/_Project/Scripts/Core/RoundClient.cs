@@ -296,6 +296,7 @@ namespace Chameleon.Core
                 actor.Send(RoundCommand.PracticeCell);
                 return;
             }
+            if (!_view.ShowScore && kb.cKey.wasPressedThisFrame) actor.Mask.ToggleColor();
             AimFeedback(actor, kb);
             if (_view.Round.Phase == RoundPhase.CaseBuilding)
             {
@@ -365,7 +366,7 @@ namespace Chameleon.Core
         {
             var mask = actor.Mask;
             bool available = !mask.IsProp && _view.Round.Phase == RoundPhase.CaseBuilding && _view.Ready <= 0;
-            bool shoot = available && kb.cKey.wasPressedThisFrame;
+            bool shoot = available && kb.xKey.wasPressedThisFrame;
             if (!available) _view.Potential = 0;
             if (mask)
             {
@@ -374,6 +375,8 @@ namespace Chameleon.Core
                 _view.MaskLimit = mask.Config.CapacitySeconds;
                 _view.MaskSeconds = mask.SecondsLeft;
                 _view.Disguised = mask.IsProp;
+                _view.Colored = mask.Colored;
+                _view.Pigment = mask.Tint.To;
                 var charge = mask.Charge;
                 if (charge.Gained > 0 && _match.Now - charge.LastMeal < _config.NoticeSeconds * .5)
                     _view.MealGain = charge.Gained;

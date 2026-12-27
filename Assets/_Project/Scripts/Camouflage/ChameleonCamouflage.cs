@@ -26,6 +26,12 @@ namespace Chameleon.Camouflage
         private ObjectReservations _reservations;
         private bool _requested;
         private double _retry;
+        private readonly NetworkVariable<ColorTransition> _tint = new();
+        private double _sampleAt;
+        private Collider _cover;
+        private Color _average;
+        internal ColorTransition Tint => _tint.Value;
+        internal bool Colored => State == CamoState.ColorCamouflage;
         private readonly NetworkVariable<Vector2> _look = new();
         internal Vector2 Look => _look.Value;
         private double _nextLook;
@@ -81,6 +87,7 @@ namespace Chameleon.Camouflage
             if (IsServer)
             {
                 _charge.Value = DisguiseCharge.Full(Config.CapacitySeconds);
+                _tint.Value = default;
             }
             _charge.OnValueChanged += VisitChanged;
             if (_charge.Value.Target != 0) VisitChanged(default, Charge);
@@ -174,6 +181,7 @@ namespace Chameleon.Camouflage
                 return false;
             }
             _capture.CancelCut();
+            _tint.Value = default;
             _look.Value = visit.View.Clamp(new Vector2(transform.eulerAngles.y, 0));
             _charge.Value = visit;
             return true;
@@ -219,6 +227,8 @@ namespace Chameleon.Camouflage
             }
             visit.Stop(Now, normal);
             _charge.Value = visit;
+            if (visit.Mode == CamoState.ColorCamouflage) SampleColor(true);
+            else _tint.Value = default;
         }
 
         internal void RequestLook(bool held)
@@ -283,6 +293,50 @@ namespace Chameleon.Camouflage
             }
         }
 
+        internal void ToggleColor()
+        {
+            if (ControlsMask && Playing && !IsProp) ColorRpc(!Colored, Charge.Version);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ColorRpc(bool on, uint version, RpcParams rpc = default)
+        {
+            if (Authorized(rpc, version)) SetColor(on);
+        }
+
+        internal void SetColor(bool on)
+        {
+            if (!IsServer || !Playing || IsProp || on == Colored) return;
+            var charge = Charge;
+            charge.Mode = on ? CamoState.ColorCamouflage : CamoState.Normal;
+            _charge.Value = charge;
+            if (on) SampleColor(true);
+            else
+            {
+                var old = Tint.At(Now, Config.ColorMode.Transition);
+                var clear = old;
+                clear.a = 0;
+                _tint.Value = new ColorTransition { From = old, To = clear, Since = Now, EnabledAt = Tint.EnabledAt };
+            }
+        }
+
+        private void SampleColor(bool first)
+        {
+            var cfg = Config.ColorMode;
+            _sampleAt = Now + 1d / cfg.SamplesPerSecond;
+            if (first) _cover = null;
+            Color surface = _capture.Match.World.Palette.Sample(_capture.Center, cfg, ref _cover);
+            _average = first ? surface : Color.Lerp(_average, surface, cfg.Average);
+            var motion = _capture.Movement.Motion;
+            _average.a = cfg.Strength(motion.PlanarSpeed, motion.IsRunning);
+            Color32 next = _average;
+            Color32 last = Tint.To;
+            if (!first && Math.Abs(next.r-last.r)+Math.Abs(next.g-last.g)+Math.Abs(next.b-last.b) < 9 &&
+                next.a == last.a) return;
+            Color current = first ? _average : Tint.At(Now, cfg.Transition);
+            _tint.Value = new ColorTransition { From = current, To = next, Since = Now, EnabledAt = first ? Now : Tint.EnabledAt };
+        }
+
         internal bool EatFly(double now)
         {
             if (!IsServer || !IsSpawned || !InCamp || !_capture.IsFree || _capture.RoundOver ||
@@ -337,8 +391,9 @@ namespace Chameleon.Camouflage
         {
             if (InCamp)
             {
-                if (!IsSpawned || !IsServer || _charge.Value.Target == 0) return;
-                AdvanceVisit();
+                if (!IsSpawned || !IsServer) return;
+                if (Charge.Target != 0) AdvanceVisit();
+                else if (Colored && Now >= _sampleAt) SampleColor(false);
                 return;
             }
             if (!ControlsMask) return;

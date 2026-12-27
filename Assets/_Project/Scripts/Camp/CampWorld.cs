@@ -82,6 +82,7 @@ namespace Chameleon.Camp
         [SerializeField] private Transform[] _fixtures, _hands, _sites;
         [SerializeField] private Light[] _lights;
         [SerializeField] private PropBook _book;
+        internal readonly SurfacePalette Palette = new();
         internal readonly CampRoutes Routes = new CampRoutes();
         internal PropBook Book => _book;
         internal Transform[] Sites => _sites;
@@ -111,6 +112,7 @@ namespace Chameleon.Camp
             {
                 ResetWorld();
                 Routes.Build();
+                Palette.Prepare();
             }
             _seed.OnValueChanged += Arrange;
             _switches.OnValueChanged += Apply;

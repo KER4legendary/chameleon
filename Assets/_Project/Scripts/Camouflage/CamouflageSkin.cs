@@ -13,6 +13,7 @@ namespace Chameleon.Camouflage
         private ChameleonCamouflage _morph;
         private SkinBlendBinding _binding;
         private Material _mask;
+        private bool _color;
         private readonly WatchEyes _eyes = new();
         private Transform _visual;
         private Vector3 _scale;
@@ -47,6 +48,28 @@ namespace Chameleon.Camouflage
                 return;
             }
             RestoreBody();
+            if (_morph.IsSpawned && !_morph.Revealed && _morph.Actor && _morph.Actor.Match &&
+                _morph.Actor.IsFree && !_morph.Actor.RoundOver)
+            {
+                var tint = _morph.Tint;
+                float seconds = _morph.Config.ColorMode.Transition;
+                Color sample = tint.At(_morph.Now, seconds);
+                if (sample.a > .001f)
+                {
+                    if (!_color)
+                    {
+                        Restore();
+                        var paint = _morph.Config.BlendTemplate;
+                        _binding = new SkinBlendBinding(_renderers, paint, paint, _unmaskedMaterials);
+                        _color = true;
+                    }
+                    AppliedBlend = sample.a;
+                    float progress = Mathf.Clamp01((float)(_morph.Now-tint.EnabledAt) / seconds);
+                    _binding.SetPigment(sample, progress, transform.position.y);
+                    return;
+                }
+            }
+            if (_color) Restore();
             if (_morph.IsSpawned && _morph.Revealed)
             {
                 if (_mask || _binding == null)
@@ -84,7 +107,7 @@ namespace Chameleon.Camouflage
         {
             RestoreBody();
             _binding?.Dispose();
-            _binding = null; _mask = null; AppliedBlend = 0f;
+            _binding = null; _color = false; _mask = null; AppliedBlend = 0f;
         }
         private void OnDisable() => Restore();
     }
@@ -164,6 +187,23 @@ namespace Chameleon.Camouflage
             for (int i = 0; i < shader.GetPropertyCount(); i++)
                 if ((shader.GetPropertyFlags(i) & flag) != 0) return shader.GetPropertyName(i);
             return null;
+        }
+
+        public void SetPigment(Color color, float progress, float feet)
+        {
+            foreach (var part in _parts)
+            {
+                if (!part.Renderer) continue;
+                for (int i = 0; i < part.Working.Length; ++i)
+                {
+                    var block = part.Working[i];
+                    if (block == null) continue;
+                    block.SetColor(MaskColor, color);
+                    block.SetFloat(Blend, color.a);
+                    block.SetVector("_Adapt", new Vector4(1, progress, feet, 0));
+                    part.Renderer.SetPropertyBlock(block, i);
+                }
+            }
         }
 
         public void SetBlend(float blend)

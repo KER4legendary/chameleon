@@ -115,7 +115,7 @@ namespace Chameleon.UI
                 if (!_view.Hunter)
                 {
                     string camera = s.Phase != RoundPhase.CaseBuilding ? "Камера выключена" :
-                        _view.Ready > 0 ? $"Камера  {_view.Ready:0.0} с" : "C   Снимок";
+                        _view.Ready > 0 ? $"Камера  {_view.Ready:0.0} с" : "X   Снимок";
                     Label(32, y+75, 265, camera +
                         (local.Key != 0 ? "    •   Ключ" : "") + (local.Food != 0 ? "    •   Еда" : ""), Honey, 14);
                     Label(32, y+101, 265, _view.Recorder ?? "Tab   Вклад команды", Mist, 13);
@@ -131,7 +131,7 @@ namespace Chameleon.UI
                     if (_view.Potential > 0)
                     {
                         Box(w/2-57, h/2+23, 114, 29, Ink);
-                        Label(w/2-57, h/2+23, 114, $"C   +{_view.Potential} очк.", Leaf, 15, true);
+                        Label(w/2-57, h/2+23, 114, $"X   +{_view.Potential} очк.", Leaf, 15, true);
                     }
                 }
                 float band = h-123;
@@ -172,6 +172,13 @@ namespace Chameleon.UI
 
         private float DrawDisguise(float y, float w, float h)
         {
+            Box(16, y, 286, 33, Ink);
+            var pigment = _view.Pigment;
+            pigment.a = 1;
+            Box(28, y+10, 13, 13, _view.Colored ? pigment : Mist);
+            Label(49, y+2, 245, _view.Colored ? "C   Окраска включена   ·   ∞" : "C   Принять цвет поверхности",
+                _view.Colored ? Leaf : Mist, 14);
+            y += 38;
             float seconds = _view.MaskSeconds;
             bool snack = _view.MealGain > 0;
             bool guide = _view.FlySide != null;

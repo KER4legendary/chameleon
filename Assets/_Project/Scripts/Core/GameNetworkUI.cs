@@ -507,12 +507,12 @@ namespace Chameleon.Core
         {
             Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
             Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
-            if (Camp && !_hunter) Text(26, 154, 372, "Маскировка до 5 с    •    Подойди к мухе для +1 с", Leaf);
+            if (Camp && !_hunter) Text(26, 154, 372, "Укрытие 10 с   ·   Муха +1 с   ·   C Окраска", Leaf);
             Text(26, 178, 372, "WASD   Ходьба       Shift   Бег       Мышь   Обзор", Cream);
             Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Маскировка       E   Снять", Cream);
-            Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "ПКМ   Взгляд       Пробел   Дыхание", Cream);
+            Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "ПКМ   Выглянуть     Пробел   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
-                "C Фото   T Запись   R Улики   V Еда   F Помощь   G Дверь", Cream);
+                "X Фото   T Запись   R Улики   V Еда   F Помощь   G Дверь", Cream);
             if (Camp) Text(26, 289, 372, _hunter ? "+10 за поимку   •   250 для победы" :
                 _practice ? "B   Пройти испытание клетки" : "400 в ящик   •   Затем приманка и арест", Leaf);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);

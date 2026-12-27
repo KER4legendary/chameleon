@@ -19,6 +19,10 @@ namespace Chameleon.EditorTools
             var config = ScriptableObject.CreateInstance<CamouflageConfig>();
             try
             {
+                var color = ScriptableObject.CreateInstance<ColorCamouflageConfig>();
+                Check(color.Strength(0, false) == .9f && color.Strength(1, false) == .75f &&
+                    color.Strength(2, true) == .5f, "standing, walking and running");
+                UnityEngine.Object.DestroyImmediate(color);
                 var charge = DisguiseCharge.Full(config.CapacitySeconds);
                 Check(!charge.Eat(9, 1, 10) && charge.Saved == 10, "no waste when full");
                 charge.Mode = CamoState.ColorCamouflage;
