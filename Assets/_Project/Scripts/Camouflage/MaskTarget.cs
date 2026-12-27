@@ -24,6 +24,7 @@ namespace Chameleon.Camouflage
         public bool CanCopyShape => Shape && Shape.sharedMesh && Paint && Paint.sharedMaterial;
         private Collider _surface;
         internal Collider Surface => _surface;
+        internal Collider[] Surfaces { get; private set; }
         internal bool InReach(Vector3 origin, float distance)
         {
             if (!_surface || !_surface.enabled) return false;
@@ -91,6 +92,7 @@ namespace Chameleon.Camouflage
         private void OnEnable()
         {
             _surface = GetComponent<Collider>();
+            Surfaces = GetComponentsInChildren<Collider>();
             Parts = GetComponentsInChildren<MeshFilter>();
             Renderers = new MeshRenderer[Parts.Length];
             Shape = null;
@@ -141,7 +143,8 @@ namespace Chameleon.Camouflage
             if (!Targets.TryGetValue(target.TargetId, out var set))
                 Targets.Add(target.TargetId, set = new HashSet<MaskTarget>());
             set.Add(target);
-            if (target.Surface) Surfaces[target.Surface] = target;
+            foreach (var col in target.Surfaces)
+                if (col.GetComponentInParent<MaskTarget>() == target) Surfaces[col] = target;
             if (set.Count > 1)
                 Debug.LogError($"Duplicate MaskTarget ID {target.TargetId}; ambiguous targets will not resolve.", target);
         }
@@ -150,7 +153,8 @@ namespace Chameleon.Camouflage
         {
             if (!Targets.TryGetValue(target.TargetId, out var set)) return;
             set.Remove(target);
-            if (target.Surface) Surfaces.Remove(target.Surface);
+            foreach (var col in target.Surfaces)
+                if (Surfaces.TryGetValue(col, out var owner) && owner == target) Surfaces.Remove(col);
             if (set.Count == 0) Targets.Remove(target.TargetId);
         }
 

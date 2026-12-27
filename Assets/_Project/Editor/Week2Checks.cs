@@ -131,11 +131,16 @@ namespace Chameleon.EditorTools
             var bots = UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None).Where(p => p.IsSpawned && p.IsBot).ToArray();
             if (bots.Length > Chameleon.Cage.Prisoners.Bots || bots.Any(b => b.NetworkObject.IsPlayerObject))
                 throw new InvalidOperationException("Wild avatar limit or ownership.");
+            var shelters = new System.Collections.Generic.HashSet<ulong>();
             foreach (var actor in players.Where(p => p != selected).Concat(bots))
             {
-                if (actor.Role != PlayerRole.Chameleon || actor.GetComponent<CharacterController>().enabled != actor.IsFree)
-                    throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
                 var mask = actor.GetComponent<ChameleonCamouflage>();
+                bool hidden = mask && mask.TargetId != 0;
+                if (actor.Role != PlayerRole.Chameleon ||
+                    actor.GetComponent<CharacterController>().enabled != (actor.IsFree && !hidden))
+                    throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
+                if (hidden && (!shelters.Add(mask.TargetId) || !MaskTargetRegistry.TryResolve(mask.TargetId, out _)))
+                    throw new InvalidOperationException($"Missing or shared shelter for {actor.ActorId}.");
                 if (!mask || (actor.BlocksMask && ((mask.State != CamoState.Normal && mask.State != CamoState.Revealed) || mask.TargetId != 0)))
                     throw new InvalidOperationException($"Mask mismatch for {actor.ActorId}.");
                 if (actor.IsFree) continue;

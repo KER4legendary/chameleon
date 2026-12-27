@@ -101,14 +101,16 @@ namespace Chameleon.Players
                     _angles = visit.View.Clamp(_angles);
                     mask.AimEyes(_angles);
                 }
-                Aperture = Observation.Aperture(mask.Eyes, looking);
+                // A delayed close acknowledgement must never reopen the view after button-up.
+                float visible = Observation.Aperture(mask.Eyes, looking);
+                Aperture = looking ? visible : Mathf.Min(Aperture, visible);
                 if (mask.State == CamoState.EnteringObject)
                 {
                     Aperture = 1 - Mathf.SmoothStep(0, 1, (float)(mask.Now - visit.StartedAt) / mask.Config.EnterSeconds);
                     PlaceCamera();
                     return;
                 }
-                if (!looking && mask.State == CamoState.ObjectPeeking || ChameleonInput.Suspended ||
+                if (Aperture <= 0 || (!looking && mask.State == CamoState.ObjectPeeking) || ChameleonInput.Suspended ||
                     !MaskTargetRegistry.TryResolve(visit.Target, out var item) ||
                     !visit.View.Clear(item, visit.Contact, mask.Config.NearClip)) Aperture = 0;
                 transform.SetPositionAndRotation(visit.View.Center, Quaternion.Euler(_angles.y, _angles.x, 0));

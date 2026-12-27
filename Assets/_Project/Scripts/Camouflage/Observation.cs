@@ -37,7 +37,7 @@ namespace Chameleon.Camouflage
                 if (horizontal.sqrMagnitude < .35f) horizontal = visit.Entry - center;
                 float distance = (center - visit.Contact).sqrMagnitude;
                 float spacing = Mathf.Max(2*r, socket.Spacing * scale);
-                if (distance >= best || !Clear(item, visit.Contact, center, r + spacing*.5f, near)) continue;
+                if (distance >= best || !Clear(item, visit.Contact, center, r, spacing, near)) continue;
                 visit.View = new Observation
                 {
                     Center = center, Axis = axis, Radius = r, Spacing = spacing, Extension = socket.Extension * scale,
@@ -50,18 +50,28 @@ namespace Chameleon.Camouflage
         }
 
         internal bool Clear(MaskTarget item, Vector3 from, float near) =>
-            Clear(item, from, Center, Radius + Spacing*.5f, near);
+            Clear(item, from, Center, Radius, Spacing, near);
 
-        private static bool Clear(MaskTarget item, Vector3 from, Vector3 to, float size, float near)
+        // Queries run serially on Unity's main thread. A saturated buffer fails closed.
+        private static readonly Collider[] Around = new Collider[32];
+        private static readonly RaycastHit[] Between = new RaycastHit[32];
+
+        private static bool Clear(MaskTarget item, Vector3 from, Vector3 to, float radius, float spacing, float near)
         {
-            // A door may have moved since entry. Also test the near plane and the two eyes.
-            int layers = Physics.DefaultRaycastLayers;
-            var ignore = QueryTriggerInteraction.Ignore;
-            foreach (var col in Physics.OverlapSphere(to, Mathf.Max(size * .55f, near*2), layers, ignore))
-                if (!(col is CharacterController) && !col.transform.IsChildOf(item.transform)) return false;
+            // Cover the swept pair at every yaw without treating the floor under a small prop as a wall.
+            float half = Mathf.Max(radius * 1.08f + spacing * .5f, near * 2.4f);
+            var extent = new Vector3(half, Mathf.Max(radius * 1.1f, near * 1.35f), half);
+            int n = Physics.OverlapBoxNonAlloc(to, extent, Around, Quaternion.identity, Physics.AllLayers,
+                QueryTriggerInteraction.Ignore);
+            if (n == Around.Length) return false;
+            for (int i = 0; i < n; ++i)
+                if (!(Around[i] is CharacterController) && !Around[i].transform.IsChildOf(item.transform)) return false;
             Vector3 delta = to - from;
-            foreach (var hit in Physics.RaycastAll(from, delta, delta.magnitude, layers, ignore))
-                if (!(hit.collider is CharacterController) && !hit.transform.IsChildOf(item.transform)) return false;
+            n = Physics.RaycastNonAlloc(from, delta, Between, delta.magnitude, Physics.AllLayers,
+                QueryTriggerInteraction.Ignore);
+            if (n == Between.Length) return false;
+            for (int i = 0; i < n; ++i)
+                if (!(Between[i].collider is CharacterController) && !Between[i].transform.IsChildOf(item.transform)) return false;
             return true;
         }
     }

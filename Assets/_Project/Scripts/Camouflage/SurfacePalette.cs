@@ -80,9 +80,13 @@ namespace Chameleon.Camouflage
         {
             if (!_palette.TryGetValue(hit.collider, out var part) || !part.Renderer) return fallback;
             Color color = part.Pigment?.Sample(hit, part.Triangle) ?? Color.white;
-            if (part.Material && part.Material.HasProperty(Tint)) color *= part.Material.GetColor(Tint);
-            part.Renderer.GetPropertyBlock(_block);
-            if (_block.HasColor(Tint)) color *= _block.GetColor(Tint);
+            if (part.Material)
+            {
+                part.Renderer.GetPropertyBlock(_block, 0);
+                if (_block.isEmpty) part.Renderer.GetPropertyBlock(_block);
+                if (_block.HasColor(Tint)) color *= _block.GetColor(Tint);
+                else if (part.Material.HasProperty(Tint)) color *= part.Material.GetColor(Tint);
+            }
             color.a = 1;
             return color;
         }

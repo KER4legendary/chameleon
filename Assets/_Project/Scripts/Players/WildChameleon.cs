@@ -127,7 +127,8 @@ namespace Chameleon.Players
             MaskTarget chosen = null;
             for (int i = 0; i < n; ++i)
             {
-                if (!MaskTargetRegistry.TryGet(_nearby[i], out var target)) continue;
+                if (!MaskTargetRegistry.TryGet(_nearby[i], out var target) ||
+                    _actor.Match.Reservations.Occupied(target.TargetId)) continue;
                 float score = Random.value - .29f*Vector3.Distance(target.ClosestTo(_actor.Center), _actor.Center);
                 if (score <= best || !ShelterAccess.Reach(target, _actor.Center, _actor.transform, mask.Config.ObjectReach, out _)) continue;
                 best = score;

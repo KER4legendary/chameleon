@@ -221,12 +221,21 @@ namespace Chameleon.Camp
             return "H   " + action + Names[index] + "    L   Свет";
         }
 
-        private bool PanelClear(int index)
+        private Bounds PanelSweep(int index)
         {
             var box = index == Window ? _sash : _panel;
             var bounds = new Bounds(_rest[index] + box.center, box.size);
             if (index == Window) bounds.Encapsulate(new Bounds(bounds.center + Vector3.forward * 1.48f, box.size));
             bounds.Expand(2 * _match.Config.DoorClearance);
+            return bounds;
+        }
+
+        internal bool Sweeps(Bounds capsule) =>
+            PanelSweep(0).Intersects(capsule) || PanelSweep(Window).Intersects(capsule);
+
+        private bool PanelClear(int index)
+        {
+            var bounds = PanelSweep(index);
             bool Blocks(CharacterController c) => c && c.enabled && bounds.Intersects(c.bounds);
             foreach (var actor in _match.Actors.Players.Values)
                 if (actor && actor.IsFree && Blocks(actor.Motor)) return false;

@@ -17,6 +17,8 @@ namespace Chameleon.Camouflage
             return true;
         }
 
+        public bool Occupied(ulong target) => _visits.ContainsKey(target);
+
         public bool Owns(ulong actor, ulong target, uint version) =>
             _visits.TryGetValue(target, out var current) && current.actor == actor && current.visit.Version == version;
 

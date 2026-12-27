@@ -69,7 +69,9 @@ namespace Chameleon.Camouflage
             foreach (var h in hits)
             {
                 if (actor && h.collider.transform.IsChildOf(actor)) continue;
-                var candidate = h.collider.GetComponentInParent<MaskTarget>();
+                MaskTarget candidate;
+                if (Application.isPlaying) MaskTargetRegistry.TryGet(h.collider, out candidate);
+                else candidate = h.collider.GetComponentInParent<MaskTarget>();
                 if (!candidate && h.collider.isTrigger) continue;
                 first = h; target = candidate; return true;
             }

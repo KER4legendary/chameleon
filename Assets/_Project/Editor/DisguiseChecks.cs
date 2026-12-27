@@ -41,6 +41,13 @@ namespace Chameleon.EditorTools
                 Check(charge.Look(false, 11.25, config) && charge.Eyes(11.41, config)==0, "close eyes");
                 Check(!charge.Look(true, 11.46, config) && charge.Look(true, 11.51, config), "reopen delay");
                 Check(charge.Remaining(9)==10 && charge.Remaining(12.5)==7.5f, "uniform clock");
+                var late = charge;
+                Check(late.Target == charge.Target && late.Remaining(13.45) == charge.Remaining(13.45) &&
+                    late.Eyes(13.45, config) == 1, "late snapshot reproduces charge and gaze");
+                late.Stop(13.45);
+                Check(!late.RestoreColor && late.Mode == CamoState.Normal && late.Eyes(14, config) == 0,
+                    "capture clears eyes and colour");
+                Check(book.Occupied(charge.Target), "occupied during observation");
                 Check(charge.Leave(12.5, config) && charge.Remaining(13)==7.5f, "stop once");
                 var stale = charge;
                 book.Release(0, charge);
@@ -50,6 +57,8 @@ namespace Chameleon.EditorTools
                 book.Release(0, stale);
                 Check(book.Owns(0, charge.Target, charge.Version), "stale exit cannot evict current owner");
                 book.Clear();
+                Check(!book.Occupied(charge.Target) && DisguiseCharge.Full(config.CapacitySeconds).Saved == 10,
+                    "new round resets visits and budget");
                 Check(book.TryEnter(1UL<<63, ref bot), "bot after reset");
                 Check(charge.Remaining(107.49)>0 && charge.Remaining(107.5)==0, "deadline");
                 charge.Stop(109);

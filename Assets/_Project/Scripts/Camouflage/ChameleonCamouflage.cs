@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Chameleon.Camouflage
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(CamouflageAim), typeof(CharacterController))]
+    [DefaultExecutionOrder(-20), DisallowMultipleComponent, RequireComponent(typeof(CamouflageAim), typeof(CharacterController))]
     public sealed class ChameleonCamouflage : NetworkBehaviour, ICamouflage, ILocomotionModifier
     {
         // Camp uses a server-owned charge. Boot and Glade retain their isolated tint exercises.
@@ -24,6 +24,7 @@ namespace Chameleon.Camouflage
         private string _reason;
         private double _reasonUntil;
         private ObjectReservations _reservations;
+        private readonly ShelterAccess.Crowd _crowd = new();
         private bool _requested;
         private double _retry;
         private readonly NetworkVariable<ColorTransition> _tint = new();
@@ -100,6 +101,7 @@ namespace Chameleon.Camouflage
             _charge.OnValueChanged -= VisitChanged;
             _reservations?.Release(_capture.ActorId, Charge);
             _reservations = null;
+            _crowd.Restore(_motor, true);
             _requested = false;
             _aim.PrimaryPressed -= OnPrimary;
             _aim.CancelPressed -= CancelMask;
@@ -163,7 +165,18 @@ namespace Chameleon.Camouflage
             if (!visit.Begin(item.TargetId, Now)) return false;
             Physics.SyncTransforms();
             visit.Entry = transform.position;
-            if (!ShelterAccess.Reach(item, _capture.Center, transform, Config.ObjectReach, out visit.Contact) ||
+            if (!ShelterAccess.Reach(item, _capture.Center, transform, Config.ObjectReach, out visit.Contact))
+            {
+                if (!_capture.IsBot) DeniedRpc(false);
+                return false;
+            }
+            _reservations = _capture.Match.Reservations;
+            if (_reservations.Occupied(item.TargetId))
+            {
+                if (!_capture.IsBot) DeniedRpc(true);
+                return false;
+            }
+            if (!ShelterAccess.Stable(_capture, visit.Entry) ||
                 !ShelterAccess.FindExit(_capture, visit, out visit.Exit))
             {
                 if (!_capture.IsBot) DeniedRpc(false);
@@ -174,7 +187,6 @@ namespace Chameleon.Camouflage
                 if (!_capture.IsBot) DeniedRpc(false);
                 return false;
             }
-            _reservations = _capture.Match.Reservations;
             if (!_reservations.TryEnter(_capture.ActorId, ref visit))
             {
                 if (!_capture.IsBot) DeniedRpc(true);
@@ -194,11 +206,13 @@ namespace Chameleon.Camouflage
             _requested = false;
             _retry = 0;
             if (!_capture || !_capture.IsFree) return;
+            _crowd.Restore(_motor, true);
             _capture.Movement.StopMotion();
             _motor.enabled = false;
             transform.position = after.Target == 0 ? after.Exit : after.Entry;
             if (after.Target != 0) return;
             _motor.enabled = true;
+            _crowd.Separate(_motor);
             _capture.PublishExit();
         }
 
@@ -391,6 +405,7 @@ namespace Chameleon.Camouflage
         {
             if (InCamp)
             {
+                _crowd.Restore(_motor, !_motor.enabled);
                 if (!IsSpawned || !IsServer) return;
                 if (Charge.Target != 0) AdvanceVisit();
                 else if (Colored && Now >= _sampleAt) SampleColor(false);
