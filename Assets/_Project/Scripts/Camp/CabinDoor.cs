@@ -79,7 +79,7 @@ namespace Chameleon.Camp
             Vector3 position;
             if (actors.Players.TryGetValue(sender, out var actor))
             {
-                if (!actor || !actor.IsSpawned || !actor.IsFree) return false;
+                if (!actor || !actor.IsSpawned || !actor.IsFree || actor.Mask.IsProp) return false;
                 position = actor.transform.position;
             }
             else

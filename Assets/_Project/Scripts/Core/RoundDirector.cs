@@ -41,6 +41,7 @@ namespace Chameleon.Core
         private Chameleon.Cage.Cage _cell;
         private LobbySync _room;
         internal Chameleon.Camouflage.FlyHunt Flies { get; private set; }
+        internal Camouflage.ObjectReservations Reservations { get; } = new();
         internal Chameleon.Camp.WorldEffects Effects { get; private set; }
         internal Chameleon.Camp.CampWorld World { get; private set; }
         private Chameleon.Camp.CabinDoor _door;
@@ -125,6 +126,7 @@ namespace Chameleon.Core
 
         public override void OnNetworkDespawn()
         {
+            ClearMasks();
             if (_scenes != null && _scenes.VerifySceneBeforeLoading == _campFilter)
                 _scenes.VerifySceneBeforeLoading = _previousFilter;
             _scenes = null;
@@ -143,6 +145,7 @@ namespace Chameleon.Core
         internal void ResetForLobby()
         {
             if (!IsServer || !IsSpawned) return;
+            ClearMasks();
             StopGame();
             _caught.Clear();
             _remaining = 0;
@@ -271,8 +274,17 @@ namespace Chameleon.Core
             AdvanceGame();
         }
 
+        private void ClearMasks()
+        {
+            if (IsServer)
+                foreach (var actor in _events.Players.Values)
+                    if (actor && actor.IsSpawned && actor.Mask) actor.Mask.ForceNormal();
+            Reservations.Clear();
+        }
+
         private void FinishRound()
         {
+            ClearMasks();
             CueRpc(CampCue.Siren, _zone.position, 0);
             StopGame();
             _flight.Value = default;
@@ -369,7 +381,7 @@ namespace Chameleon.Core
                 }
                 return;
             }
-            if (!actor.IsFree) return;
+            if (!actor.IsFree || actor.Mask.IsProp) return;
             if (action == RoundCommand.PracticeCell)
             {
                 if (_room && _room.Practice && _events.Hunter && !_events.Hunter.NetworkObject.IsPlayerObject &&

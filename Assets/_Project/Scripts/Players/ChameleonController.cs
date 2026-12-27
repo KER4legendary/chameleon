@@ -20,7 +20,7 @@ namespace Chameleon.Players
         private Transform _movementFrame;
         private Vector3 _horizontalVelocity;
         private float _verticalVelocity;
-        private readonly Chameleon.Camouflage.PropMotion _props = new Chameleon.Camouflage.PropMotion();
+        internal PlayerCapture Capture => _capture;
 
         public ChameleonConfig Config => _config;
         public LocomotionSnapshot Motion => _network.Motion;
@@ -118,7 +118,6 @@ namespace Chameleon.Players
             _ropeSpeed = 0;
             _horizontalVelocity = Vector3.zero;
             _verticalVelocity = 0f;
-            _props.Reset();
         }
 
         public static Vector3 CameraRelativeDirection(Vector2 input, float yaw)
@@ -129,7 +128,7 @@ namespace Chameleon.Players
 
         private void Update()
         {
-            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
+            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.Mask && _capture.Mask.IsProp) || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
                 return;
 
             var dt = Time.deltaTime;
@@ -153,8 +152,6 @@ namespace Chameleon.Players
             else
                 _verticalVelocity -= _config.Gravity * dt;
 
-            if (_capture && _capture.Mask)
-                _props.Drive(_capture.Mask, direction, dt, ref _horizontalVelocity, ref _verticalVelocity);
             var before = transform.position;
             _motor.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);
             var delta = transform.position - before;

@@ -17,7 +17,6 @@ namespace Chameleon.Poacher
         private CharacterController _motor;
         private NetSwing _swing;
         private MaskTarget _inspecting;
-        private PlayerCapture _inspectedCopy;
         private readonly NetworkVariable<double> _started = new NetworkVariable<double>();
         private readonly NetworkVariable<double> _swingReady = new NetworkVariable<double>();
         private readonly NetworkVariable<double> _inspectReady = new NetworkVariable<double>();
@@ -106,7 +105,6 @@ namespace Chameleon.Poacher
         {
             _action = CaptureAction.None;
             _inspecting = null;
-            _inspectedCopy = null;
         }
 
         private void StartAction(CaptureAction action)
@@ -195,17 +193,12 @@ namespace Chameleon.Poacher
             if (_action == CaptureAction.Inspect)
             {
                 if (!input.HoldEyesHeld || !_inspecting ||
-                    CaptureQuery.Inspect(transform, Origin, _config, _events, out var copy) != _inspecting ||
-                    copy != _inspectedCopy)
+                    CaptureQuery.Inspect(transform, Origin, _config) != _inspecting)
                     ResetAction();
                 else if (Now - _started.Value >= Duration)
                 {
-                    if (_inspectedCopy) _inspectedCopy.ServerInspect(_inspecting, true);
-                    else
-                    {
-                        foreach (var player in _events.Players.Values)
-                            if (player) player.ServerInspect(_inspecting);
-                    }
+                    foreach (var player in _events.Players.Values)
+                        if (player) player.ServerInspect(_inspecting);
                     _inspectReady.Value = Now + _config.InspectCooldown;
                     ResetAction();
                 }
@@ -215,7 +208,7 @@ namespace Chameleon.Poacher
                 StartAction(CaptureAction.Swing);
             else if (input.HoldEyesHeld && Now >= _inspectReady.Value)
             {
-                _inspecting = CaptureQuery.Inspect(transform, Origin, _config, _events, out _inspectedCopy);
+                _inspecting = CaptureQuery.Inspect(transform, Origin, _config);
                 if (_inspecting) StartAction(CaptureAction.Inspect);
             }
         }

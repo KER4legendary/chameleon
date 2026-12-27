@@ -12,12 +12,11 @@ namespace Chameleon.Players
         private readonly Temper _temper;
         private readonly PlayerCapture _actor;
         private readonly NetworkLocomotion _motion;
-        private readonly PropMotion _trick = new PropMotion();
         private readonly Collider[] _nearby = new Collider[48];
         private readonly Vector3[] _corners = new Vector3[64];
         private readonly NavMeshPath _path = new NavMeshPath();
         private Vector3 _direction, _progress;
-        private double _nextThink, _nextMove, _nextMask, _escapeAt, _visit, _repath, _stuck, _freeze;
+        private double _nextThink, _nextMove, _nextMask, _escapeAt, _visit, _repath, _stuck, _observe;
         private float _fall;
         private int _site, _count, _corner;
         private bool _fleeing;
@@ -38,9 +37,8 @@ namespace Chameleon.Players
             if (!_actor.IsFree)
             {
                 _fall = 0;
-                _nextThink = _repath = _freeze = _stuck = 0;
+                _nextThink = _repath = _observe = _stuck = 0;
                 _count = 0;
-                _trick.Reset();
                 if (_actor.State != PlayerCaptureState.Caged) return;
                 if (_escapeAt == 0) _escapeAt = now + Config.BotCageSeconds;
                 if (now >= _escapeAt)
@@ -57,20 +55,30 @@ namespace Chameleon.Players
             var t = _actor.transform;
             var motor = _actor.Motor;
             var movement = _actor.Movement.Config;
+            var mask = _actor.Mask;
+            if (mask.IsProp)
+            {
+                _fall = 0;
+                if (now >= _nextThink)
+                {
+                    _nextThink = now + Config.BotThink;
+                    Observe(now);
+                }
+                return;
+            }
             if (now >= _nextThink)
             {
                 _nextThink = now + Config.BotThink;
                 Think(now, match.Actors.Hunter.transform.position);
             }
-            var mask = _actor.Mask;
-            float speed = mask.IsProp ? movement.WalkSpeed * mask.SpeedMultiplier : _fleeing ? Config.BotRun : Config.BotWalk;
+            if (mask.IsProp) return;
+            float speed = _fleeing ? Config.BotRun : Config.BotWalk;
             if (WaterZone.Submerged(t.position)) speed *= movement.WaterMultiplier;
             if (_direction.sqrMagnitude > 0)
                 t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(_direction), movement.TurnSpeed * dt);
             _fall = motor.isGrounded && _fall <= 0 ? -movement.GroundStickSpeed : _fall - movement.Gravity * dt;
             Vector3 start = t.position;
             Vector3 velocity = _direction * speed;
-            _trick.Drive(mask, _direction, dt, ref velocity, ref _fall);
             CollisionFlags flags = motor.Move((velocity + Vector3.up * _fall) * dt);
             Vector3 delta = t.position - start;
             delta.y = 0;
@@ -80,7 +88,7 @@ namespace Chameleon.Players
                 _direction = Quaternion.Euler(0, Random.Range(95f, 265f), 0) * _direction;
                 _nextThink = now + Config.BotThink;
             }
-            _motion.Publish(actual, !mask.IsProp && _fleeing && speed > 0);
+            _motion.Publish(actual, _fleeing && speed > 0);
         }
 
         private Vector3 Explore(Vector3 p, double now)
@@ -113,27 +121,56 @@ namespace Chameleon.Players
             var mask = _actor.Mask;
             _nextMask = now + Config.BotMaskSearch;
             if (!_fleeing && Random.value > Config.BotHideChance) return;
-            int n = Physics.OverlapSphereNonAlloc(_actor.Center, mask.Config.AimDistance,
+            int n = Physics.OverlapSphereNonAlloc(_actor.Center, mask.Config.ObjectReach,
                 _nearby, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
             float best = float.NegativeInfinity;
             MaskTarget chosen = null;
             for (int i = 0; i < n; ++i)
             {
                 if (!MaskTargetRegistry.TryGet(_nearby[i], out var target)) continue;
-                var rule = mask.Book.Rules[target.RuleIndex];
                 float score = Random.value - .29f*Vector3.Distance(target.ClosestTo(_actor.Center), _actor.Center);
-                if (rule.Ability != Trick.None && (_fleeing || _temper == Temper.Bold)) score += .82f;
-                if (rule.Category == PropClass.Natural && _temper == Temper.Cautious) score += .65f;
-                if (score <= best || !target.VisibleFrom(_actor.Center, _actor.transform, mask.Config.AimDistance)) continue;
+                if (score <= best || !ShelterAccess.Reach(target, _actor.Center, _actor.transform, mask.Config.ObjectReach, out _)) continue;
                 best = score;
                 chosen = target;
             }
             if (!chosen) return;
-            mask.HideBot(chosen);
-            if (!mask.IsProp) return;
+            if (!mask.Enter(chosen)) return;
             _nextMask = now + Config.BotHideCooldown;
-            float chance = Config.BotFreeze + (_temper == Temper.Cautious ? .4f : 0);
-            if (Random.value < chance) _freeze = now + Random.Range(.87f, 3.74f);
+            _observe = now + (_temper == Temper.Cautious ? 3 : 1) * Config.BotThink;
+            _stuck = _repath = 0;
+        }
+
+        private void Observe(double now)
+        {
+            var mask = _actor.Mask;
+            var hunter = _actor.Match.Actors.Hunter;
+            if (mask.State == CamoState.ObjectHidden)
+            {
+                // A close footstep or swing can prompt a look. No bearing or pursuit through cover.
+                bool noise = (hunter.Movement.Motion.PlanarSpeed > .1f || hunter.Action == CaptureAction.Swing) &&
+                    (hunter.Position - mask.Charge.Contact).sqrMagnitude < Config.BotAlert * Config.BotAlert;
+                float chance = Config.BotPeekChance * (_temper == Temper.Cautious ? .4f : _temper == Temper.Bold ? 1.5f : 1);
+                if (now >= _observe && (noise || Random.value < chance))
+                {
+                    mask.SetLook(true);
+                    _observe = now + mask.Config.BotPeekSeconds;
+                }
+            }
+            else if (mask.State == CamoState.ObjectPeeking)
+            {
+                if (now >= _observe)
+                {
+                    mask.SetLook(false);
+                    _observe = now + Config.BotThink * 3;
+                    if (_temper == Temper.Explorer && Random.value < Config.BotHideChance) mask.Leave();
+                    return;
+                }
+                Vector3 point = mask.Charge.Contact;
+                if (mask.Eyes < .8f || !Poacher.CaptureQuery.Visible(point, hunter.Position, _actor.transform, hunter.transform)) return;
+                var angle = Quaternion.LookRotation(hunter.Position - point).eulerAngles;
+                mask.AimEyes(new Vector2(angle.y, Mathf.DeltaAngle(0, angle.x)));
+                if (_temper == Temper.Cautious) mask.SetLook(false);
+            }
         }
 
         private void Think(double now, Vector3 hunter)
@@ -145,17 +182,7 @@ namespace Chameleon.Players
             _fleeing = away.sqrMagnitude < alert * alert;
             var mask = _actor.Mask;
             if (!mask.IsProp && now >= _nextMask && !_actor.BlocksMask) ChooseMask(now);
-            if (mask.IsProp)
-            {
-                if (_freeze > now && away.sqrMagnitude > 4)
-                {
-                    _direction = Vector3.zero;
-                    _stuck = 0;
-                    return;
-                }
-                if (mask.Rule.Ability != Trick.None && (_fleeing || _temper == Temper.Bold) &&
-                    Random.value < Config.BotTrick && !mask.Action.LightOn) mask.Activate();
-            }
+            if (mask.IsProp) return;
 
             var heading = _fleeing ? away.normalized : Explore(p, now);
             if (Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) > Config.BotBoundary)

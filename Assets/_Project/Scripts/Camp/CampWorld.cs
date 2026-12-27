@@ -174,7 +174,7 @@ namespace Chameleon.Camp
         {
             if (!IsSpawned || _match.Ended || _match.State.Phase == RoundPhase.Lobby) return null;
             if (_match.Actors.Players.TryGetValue(id, out var actor))
-                return actor && actor.IsSpawned && actor.IsFree && !actor.IsBot ? actor.Movement : null;
+                return actor && actor.IsSpawned && actor.IsFree && !actor.Mask.IsProp && !actor.IsBot ? actor.Movement : null;
             var hunter = _match.Actors.Hunter;
             return hunter && hunter.IsSpawned && hunter.NetworkObject.IsPlayerObject && hunter.OwnerClientId == id
                 ? hunter.Movement : null;

@@ -166,7 +166,8 @@ namespace Chameleon.Core
             _view.Players = _view.Bots = 0;
             foreach (var avatar in actors.Players.Values)
                 if (avatar.IsBot) ++_view.Bots; else ++_view.Players;
-            _view.Ability = null;
+            _view.Disguised = false;
+            _view.Shelter = null;
             _view.Recorder = null;
             _view.Mic = default;
             _view.Suspicious = _match.Suspicious;
@@ -253,6 +254,12 @@ namespace Chameleon.Core
 
         private void Explore(PlayerCapture actor, Keyboard kb)
         {
+            if (actor.Mask.IsProp)
+            {
+                _typing = false;
+                AimFeedback(actor, kb);
+                return;
+            }
             Vector3 p = actor.transform.position;
             bool use = kb.rKey.wasPressedThisFrame;
             bool nearSafe = _match.Reach(actor, _match.Safe, _config.Reach);
@@ -348,7 +355,7 @@ namespace Chameleon.Core
         private void AimFeedback(PlayerCapture actor, Keyboard kb)
         {
             var mask = actor.Mask;
-            bool available = _view.Round.Phase == RoundPhase.CaseBuilding && _view.Ready <= 0;
+            bool available = !mask.IsProp && _view.Round.Phase == RoundPhase.CaseBuilding && _view.Ready <= 0;
             bool shoot = available && kb.cKey.wasPressedThisFrame;
             if (!available) _view.Potential = 0;
             if (mask)
@@ -361,25 +368,19 @@ namespace Chameleon.Core
                 var charge = mask.Charge;
                 if (charge.Gained > 0 && _match.Now - charge.LastMeal < _config.NoticeSeconds * .5)
                     _view.MealGain = charge.Gained;
-                if (_view.Disguised && mask.Rule is PropRule rule)
+                if (_view.Disguised)
                 {
-                    _view.Mask = $"{mask.Balance.Name}  ·  ×{charge.Rate:0.##}  ·  E снять";
-                    _view.Ability = $"Осталось {mask.SecondsLeft / charge.Rate:0.0} с";
-                    if (rule.Ability != Trick.None)
-                    {
-                        double wait = mask.Action.Ready - _match.Now;
-                        string hint = rule.Ability == Trick.Float && !WaterZone.Pond(actor.transform.position, out _)
-                            ? "Нужен пруд" : rule.Hint;
-                        _view.Ability += wait > 0 ? $"   Q через {wait:0.0} с" : "   Q " + hint;
-                        if (!_typing && !_view.ShowScore && kb.qKey.wasPressedThisFrame) mask.RequestAbility();
-                    }
+                    _view.Shelter = MaskTargetRegistry.TryResolve(mask.TargetId, out var item) ? item.DisplayName : "Укрытие";
+                    _view.Mask = "ПКМ   Выглянуть     E / ЛКМ   Выйти";
+                    _view.Eyes = mask.State == CamoState.ObjectPeeking;
                 }
+                else if (mask.Refusal != null) _view.Mask = mask.Refusal;
                 else if (actor.BlocksMask) _view.Mask = "Маскировка недоступна";
-                else if (_view.MaskSeconds <= 0) _view.Mask = "Найди муху и подойди к ней";
                 else if (_match.Now >= _nextPreview || _view.Mask == null)
                 {
-                    var item = CamouflageAim.Pick(_camera, actor.transform, actor.Center, mask.Config);
-                    _view.Mask = item ? "ЛКМ   Стать предметом · " + item.DisplayName : "ЛКМ   Наведись на предмет";
+                    var item = CamouflageAim.Pick(_camera, actor.transform, actor.Center, mask.Config, true);
+                    _view.Mask = _view.MaskSeconds <= 0 ? (item ? item.DisplayName + " · Нужна муха" : "Найди муху и подойди к ней") :
+                        item ? "ЛКМ · Занять укрытие · " + item.DisplayName : "ЛКМ · Наведи прицел на укрытие";
                 }
                 if (!_view.Disguised && _view.MaskSeconds < _view.MaskLimit && _match.Flies &&
                     _match.Flies.Nearest(actor.Center, out var fly))

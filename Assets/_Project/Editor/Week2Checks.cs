@@ -136,7 +136,7 @@ namespace Chameleon.EditorTools
                 if (actor.Role != PlayerRole.Chameleon || actor.GetComponent<CharacterController>().enabled != actor.IsFree)
                     throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
                 var mask = actor.GetComponent<ChameleonCamouflage>();
-                if (!mask || (actor.BlocksMask && (mask.State != CamoState.Normal || mask.TargetId != 0)))
+                if (!mask || (actor.BlocksMask && ((mask.State != CamoState.Normal && mask.State != CamoState.Revealed) || mask.TargetId != 0)))
                     throw new InvalidOperationException($"Mask mismatch for {actor.ActorId}.");
                 if (actor.IsFree) continue;
                 bool inCell = actor.State == PlayerCaptureState.Caged;

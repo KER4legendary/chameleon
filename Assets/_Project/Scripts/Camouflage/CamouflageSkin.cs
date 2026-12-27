@@ -13,23 +13,38 @@ namespace Chameleon.Camouflage
         private ChameleonCamouflage _morph;
         private SkinBlendBinding _binding;
         private Material _mask;
-        private PropShell _shell;
+        private Transform _visual;
+        private Vector3 _scale;
+        private bool[] _off;
         public float AppliedBlend { get; private set; }
 
         private void Awake() => _morph = GetComponent<ChameleonCamouflage>();
         private void LateUpdate()
         {
-            if (_morph.IsSpawned && _morph.IsProp &&
-                MaskTargetRegistry.TryResolve(_morph.TargetId, out var item) && item.CanCopyShape)
+            if (_morph.IsProp)
             {
                 if (_binding != null) Restore();
-                if (_shell == null) _shell = new PropShell(transform, _renderers);
-                _shell.Show(item, _morph);
-                AppliedBlend = 1f;
+                if (!_visual)
+                {
+                    _visual = _morph.Visual;
+                    _scale = _visual.localScale;
+                    _off ??= new bool[_renderers.Length];
+                    for (int i = 0; i < _off.Length; i++) _off[i] = _renderers[i].forceRenderingOff;
+                }
+                var visit = _morph.Charge;
+                bool leaving = visit.Mode == CamoState.LeavingObject;
+                float t = leaving ? (float)(_morph.Now - visit.ChangedAt) / _morph.Config.ExitSeconds :
+                    1 - (float)(_morph.Now - visit.StartedAt) / _morph.Config.EnterSeconds;
+                float body = leaving || visit.Mode == CamoState.EnteringObject ? Mathf.SmoothStep(0, 1, t) : 0;
+                for (int i = 0; i < _renderers.Length; i++)
+                    _renderers[i].forceRenderingOff = _off[i] || body < .025f;
+                _visual.localScale = _scale * Mathf.Max(.01f, body * (1 + .21f * Mathf.Sin(Mathf.PI * body)));
+                var foot = leaving ? visit.Exit : visit.Entry;
+                _visual.position += Vector3.Lerp(visit.Contact, foot, body) - transform.position;
+                AppliedBlend = 1 - body;
                 return;
             }
-            if (_morph.IsSpawned && _morph.CanExitSmoothly && _shell?.Leaving() == true) return;
-            _shell?.Hide();
+            RestoreBody();
             if (_morph.IsSpawned && _morph.Revealed)
             {
                 if (_mask || _binding == null)
@@ -54,9 +69,18 @@ namespace Chameleon.Camouflage
             _binding.SetBlend(AppliedBlend);
         }
 
+        private void RestoreBody()
+        {
+            if (!_visual) return;
+            _visual.localScale = _scale;
+            for (int i = 0; i < _renderers.Length; i++)
+                if (_renderers[i]) _renderers[i].forceRenderingOff = _off[i];
+            _visual = null;
+        }
+
         private void Restore()
         {
-            _shell?.Hide();
+            RestoreBody();
             _binding?.Dispose();
             _binding = null; _mask = null; AppliedBlend = 0f;
         }

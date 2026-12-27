@@ -14,15 +14,6 @@ namespace Chameleon.Camouflage
         internal MeshFilter[] Parts { get; private set; }
         internal MeshRenderer[] Renderers { get; private set; }
         internal Bounds LocalBounds { get; private set; }
-        internal Vector3 CopyScale(PropBalance balance, float limit)
-        {
-            Vector3 scale = transform.lossyScale;
-            Vector3 size = Vector3.Scale(LocalBounds.size, scale);
-            float length = Mathf.Max(.001f, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
-            float min = balance?.Minimum ?? 0;
-            float max = Mathf.Max(min, Mathf.Min(balance?.Maximum ?? limit, limit));
-            return scale * (Mathf.Clamp(length, min, max) / length);
-        }
         public ulong TargetId => _targetId;
         public Material SkinMaterial => _skinMaterial;
         public string DisplayName => string.IsNullOrWhiteSpace(_displayName) ? name : _displayName;
@@ -49,15 +40,17 @@ namespace Chameleon.Camouflage
 
         // A table can hide the bottom edge of a visible item from a short chameleon.
         // Test a second point on the actual collider, within the same reach and through no walls.
-        internal bool VisibleFrom(Vector3 origin, Transform actor, float reach)
+        internal bool ContactFrom(Vector3 origin, Transform actor, float reach, out Vector3 contact)
         {
             bool Clear(Vector3 point) => (point-origin).sqrMagnitude <= reach*reach &&
                 Poacher.CaptureQuery.Visible(origin, point, actor, transform);
-            if (Clear(ClosestTo(origin))) return true;
+            contact = ClosestTo(origin);
+            if (Clear(contact)) return true;
             if (!_surface.isTrigger || _surface.bounds.max.y <= origin.y) return false;
             var high = origin;
             high.y = _surface.bounds.max.y;
-            return Clear(ClosestTo(high));
+            contact = ClosestTo(high);
+            return Clear(contact);
         }
 
         private void OnEnable()

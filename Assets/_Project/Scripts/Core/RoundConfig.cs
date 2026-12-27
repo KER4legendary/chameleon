@@ -33,7 +33,7 @@ namespace Chameleon.Core
         [Range(0,1)] public float BotHideChance = .35f;
         [Min(1)] public float BotMaskSearch = 1.5f, BotHideCooldown = 20, BotCageSeconds = 35;
         [Min(.1f)] public float BotRepath = 3, BotStuck = 1.65f, BotVisit = 38;
-        [Range(0,1)] public float BotFreeze = .36f, BotTrick = .62f;
+        [Range(0,1)] public float BotPeekChance = .36f;
         [Header("Case")]
         [Min(1)] public int Goal = 400;
         [Min(1)] public int Journal = 80;

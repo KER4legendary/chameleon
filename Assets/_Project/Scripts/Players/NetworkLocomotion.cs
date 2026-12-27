@@ -13,7 +13,9 @@ namespace Chameleon.Players
 
         private PlayerCapture _capture;
         internal bool CurrentVersion => !_capture || _capture.ReleaseVersion == _motion.Value.ReleaseVersion;
-        private bool CanMove => (!_capture || _capture.IsFree) && CurrentVersion;
+        private uint Visit => _capture && _capture.Mask ? _capture.Mask.Charge.Version : 0;
+        private bool CanMove => (!_capture || _capture.IsFree && (!_capture.Mask || !_capture.Mask.IsProp)) &&
+            CurrentVersion && Visit == _motion.Value.VisitVersion;
         public LocomotionSnapshot Motion => CanMove && (!_capture || !_capture.RoundOver) ? _motion.Value : default;
 
         private void Awake()
@@ -28,6 +30,7 @@ namespace Chameleon.Players
                 return;
             var next = new LocomotionSnapshot
             {
+                VisitVersion = Visit,
                 Position = transform.position,
                 Yaw = transform.eulerAngles.y,
                 ReleaseVersion = _capture ? _capture.ReleaseVersion : 0,

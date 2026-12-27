@@ -20,7 +20,26 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967291
   _blendTemplate: {fileID: 2100000, guid: 6dee6b12d00df614486bce96cc74b749, type: 2}
-  CapacitySeconds: 5
+  CapacitySeconds: 10
   SecondsPerFly: 1
-  MaxPropSize: 1.8
-  PropSettleSeconds: 0.2
+  ObjectReach: 1.5
+  EnterSeconds: 0.22
+  ExitSeconds: 0.26
+  ExitSearch: 1.25
+  MaxLevelChange: 0.36
+  MapLimit: 49
+  OpenSeconds: 0.25
+  CloseSeconds: 0.15
+  ReopenDelay: 0.25
+  PeekFov: 73
+  NearClip: 0.025
+  LookInterval: 0.08
+  EyeResponse: 15
+  BlinkPeriod: 3.3
+  BlinkDuration: 0.16
+  AlertRadius: 4
+  GlanceDegrees: 4
+  ColorSeconds: 0.42
+  SampleInterval: 0.18
+  SurfaceReach: 0.8
+  BotPeekSeconds: 1.35

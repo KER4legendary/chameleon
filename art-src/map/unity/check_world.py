@@ -83,14 +83,15 @@ def check():
     art={re.search('guid: (.*)',p.read_text())[1]:p.with_suffix('') for p in (P/'Art/Camp').glob('*.asset.meta')}
     ids=set(re.findall(r'^--- !u!\d+ &(\d+)',scene,re.M))
     assert set(re.findall(r'\{fileID: (-?\d+)\}',scene)) <= ids|{'0'}
-    assert 'ProtocolVersion: 14' in scene
+    assert 'ProtocolVersion: 15' in scene
     for key,count in dict(_bits=10,_sounds=19,_spots=50,_returns=76,_traps=7,_sites=8,
                           _fixtures=6,_lights=2,_hands=2,_evidenceSpots=6).items():
         assert field(scene,key).count('  - {')==count,key
     labels=re.findall('  - Name: (.*)',book.split('  Rules:')[1])
     assert len(set(labels))==len(labels)
-    for key,n in [('Category',5),('Ability',9),('Reaction',16)]:
-        assert set(map(int,re.findall('    '+key+r': (\d+)',book)))==set(range(n)),key
+    assert len(labels)==85 and book.count('    Sockets:')==85
+    assert 'Ability:' not in book and 'Reaction:' not in book
+    assert book.count('    - Position:')==book.count('      Direction:')>=85
     solids=[]
     props={}
     masks={}
@@ -144,7 +145,7 @@ def check():
             assert abs(z-p[2])<.001 and np.allclose(n,xyz('n: '+normal,'n'),atol=.0002),name
             assert ref not in reserved
             reserved[ref]=radius
-    assert 250<=len(masks)-len(groups)<=len(masks)<=300 and len(reserved)==84
+    assert len(masks)==298 and len(groups)==13 and len(reserved)==84
     seen=[]
     for ref,(name,p,lo,hi,r,v) in props.items():
         for other,pos,a,b,d,key in seen:
@@ -173,14 +174,14 @@ def check():
     # From a chameleon's chest, a table can block the bottom of a target.
     # Check that a ray to the upper near edge of each elevated trigger is clear at a real approach.
     probes={'Kettle':(1.45,27.086,.68), 'Lamp':(.31,26.692,.68), 'Quilt':(-.562,25.375,.68),
-            'Mug':(-.437,26.588,.68), 'Smoker':(-25.152,11.115,.38),
+            'Mug':(-.437,26.588,.68), 'Smoker':(-25.152,11.115,.64),
             'Honey':(-26.306,12.033,.38), 'Tools':(22.445,-5.085,.38)}
     for key,origin in probes.items():
         name,p,lo,hi,_,_=next(obj for obj in seen if obj[0].split()[1]==key and np.linalg.norm(obj[1]-origin)<3)
         origin=np.asarray(origin)
         dest=np.clip(origin,lo,hi)
         dest[2]=hi[2]
-        assert np.linalg.norm(dest-origin)<3,name
+        assert np.linalg.norm(dest-origin)<1.5,name
         for other,pos,e,rot in solids:
             if np.linalg.norm(pos-origin)>8:continue
             base=(origin-pos)@rot

@@ -124,14 +124,12 @@ namespace Chameleon.Core
             return true;
         }
 
-        internal void ServerInspect(MaskTarget target, bool inspectingCopy = false)
+        internal void PublishExit() => _movement.Publish(0, false);
+
+        internal void ServerInspect(MaskTarget target)
         {
-            if (!IsServer || !IsSpawned || !IsFree || !_mask || _mask.State != CamoState.Hidden ||
-                _mask.TargetId != target.TargetId) return;
-            // In Camp the hunter must track the actual copy. Checking the original
-            // only reveals nearby, material-based camouflage in the test scenes.
-            if (inspectingCopy != _mask.IsProp) return;
-            if (!inspectingCopy && !target.InReach(Center, _mask.Config.AimDistance)) return;
+            if (!IsServer || !IsSpawned || !IsFree || !_mask || !target || _mask.TargetId != target.TargetId) return;
+            if (!_mask.IsProp && (_mask.State != CamoState.Hidden || !target.InReach(Center, _mask.Config.AimDistance))) return;
             _revealUntil.Value = Now + _config.RevealSeconds;
         }
 
@@ -178,18 +176,18 @@ namespace Chameleon.Core
         private void CutRpc(bool held, RpcParams rpc = default)
         {
             if (!IsServer || rpc.Receive.SenderClientId != OwnerClientId || IsBot || _hunter) return;
-            _held = held && IsFree;
+            _held = held && IsFree && !_mask.IsProp;
             if (!_held) CancelCut();
         }
 
-        private void CancelCut()
+        internal void CancelCut()
         {
             _cutStarted.Value = -1;
             _cutVictim = LobbyState.Nobody;
             _held = false;
         }
 
-        private bool CanCut(PoacherController hunter) => IsFree && hunter && hunter.Carrying &&
+        private bool CanCut(PoacherController hunter) => IsFree && !_mask.IsProp && hunter && hunter.Carrying &&
             CaptureQuery.InCone(-hunter.transform.forward, transform.position - hunter.transform.position, _config.CutArc) &&
             Vector3.Distance(Center, hunter.CarryAnchor.position) <= _config.CutReach &&
             CaptureQuery.Visible(Center, hunter.CarryAnchor.position, transform, hunter.transform);
@@ -219,7 +217,7 @@ namespace Chameleon.Core
             if (IsBot) { _bot?.Tick(Now); return; }
             if (IsServer && _held) UpdateCut();
             if (!IsOwner || _player.LocalInput == null) return;
-            bool held = IsFree && _player.LocalInput.InteractHeld;
+            bool held = IsFree && !_mask.IsProp && _player.LocalInput.InteractHeld;
             if (_sent != held)
             {
                 _sent = held;

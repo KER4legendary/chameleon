@@ -12,733 +12,1334 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bc0c1aa6ec05abd991facbce2a46920, type: 3}
   m_Name: PropBook
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.PropBook
-  Classes:
-  - Name: Маленький
-    Speed: 0.74
-    Moving: 1.42
-    Resting: 1.31
-    Minimum: 0.445
-    Maximum: 0.74
-    Sway: 3
-    Volume: 0.6
-  - Name: Средний
-    Speed: 1
-    Moving: 1
-    Resting: 1
-    Minimum: 0.46
-    Maximum: 1.37
-    Sway: 3
-    Volume: 0.92
-  - Name: Большой
-    Speed: 0.61
-    Moving: 0.81
-    Resting: 0.76
-    Minimum: 0.79
-    Maximum: 1.8
-    Sway: 6
-    Volume: 1.25
-  - Name: Природный
-    Speed: 0.94
-    Moving: 1.21
-    Resting: 0.61
-    Minimum: 0.48
-    Maximum: 1.8
-    Sway: 8
-    Volume: 1.18
-  - Name: Особый
-    Speed: 0.87
-    Moving: 1.13
-    Resting: 1
-    Minimum: 0.46
-    Maximum: 1.8
-    Sway: 4
-    Volume: 1
   Rules:
   - Name: Пень
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.81, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.24, y: 0.81, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.81, z: 0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.24, y: 0.81, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.104
+      Spacing: 0.2236
+      Extension: 0.1612
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Бревно
-    Category: 4
-    Reaction: 0
-    Ability: 8
-    Hint: Перекат
-    Cooldown: 7
-    Duration: 1.82
-    Power: 4.14
+    Sockets:
+    - Position: {x: 0.36, y: 0.85, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.098
+      Spacing: 0.2107
+      Extension: 0.1519
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Поленница
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.62, z: -0.54}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Бочка
-    Category: 2
-    Reaction: 1
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.52, z: -0.51}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.51, y: 1.52, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 1.52, z: 0.51}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.51, y: 1.52, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.112
+      Spacing: 0.2408
+      Extension: 0.1736
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Тачка
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0.34, y: 1.19, z: -0.37}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.095
+      Spacing: 0.20425
+      Extension: 0.14725
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Телега
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.52, z: -1}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 1, y: 1.52, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 0, y: 1.52, z: 1}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: -1, y: 1.52, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.106
+      Spacing: 0.2279
+      Extension: 0.1643
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
   - Name: Лодка
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.91, z: -0.77}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.099
+      Spacing: 0.21285
+      Extension: 0.15345
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Валун
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1, z: -1.7}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 1.7, y: 1, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 0, y: 1, z: 1.7}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: -1.7, y: 1, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.11
+      Spacing: 0.2365
+      Extension: 0.1705
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
   - Name: Грибы
-    Category: 4
-    Reaction: 4
-    Ability: 6
-    Hint: Прыжок
-    Cooldown: 4
-    Duration: 0.58
-    Power: 3.56
+    Sockets:
+    - Position: {x: 0, y: 0.62, z: -0.84}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0.84, y: 0.62, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0, y: 0.62, z: 0.84}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: -0.84, y: 0.62, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
   - Name: Стог
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.18, z: -1.5}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 1.5, y: 1.18, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: 0, y: 1.18, z: 1.5}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
+    - Position: {x: -1.5, y: 1.18, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.117
+      Spacing: 0.25155
+      Extension: 0.18135
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
   - Name: Берёза
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.84, z: -0.29}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0.29, y: 0.84, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0, y: 0.84, z: 0.29}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: -0.29, y: 0.84, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
   - Name: Ель
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.76, z: -0.38}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0.38, y: 0.76, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0, y: 0.76, z: 0.38}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: -0.38, y: 0.76, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.096
+      Spacing: 0.2064
+      Extension: 0.1488
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
   - Name: Дерево
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.91, z: -0.4}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0.4, y: 0.91, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: 0, y: 0.91, z: 0.4}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
+    - Position: {x: -0.4, y: 0.91, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.102
+      Spacing: 0.2193
+      Extension: 0.1581
+      Turn: 79
+      HeightLimit: 1.62
+      Style: 2
   - Name: Куст
-    Category: 3
-    Reaction: 12
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.08, z: -1.12}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 1.12, y: 1.08, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 1.08, z: 1.12}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -1.12, y: 1.08, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.1
+      Spacing: 0.215
+      Extension: 0.155
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
   - Name: Плед
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.6, z: -0.49}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Печь
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.23, z: -0.52}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.083
+      Spacing: 0.17845
+      Extension: 0.12865
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
   - Name: Табурет
-    Category: 1
-    Reaction: 10
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.58, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.072
+      Spacing: 0.1548
+      Extension: 0.1116
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Сундук
-    Category: 2
-    Reaction: 9
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: -0.22, y: 0.85, z: -0.27}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.09
+      Spacing: 0.1935
+      Extension: 0.1395
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Чайник
-    Category: 1
-    Reaction: 3
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.48, z: -0.093}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Кастрюля
-    Category: 1
-    Reaction: 11
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.46, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.21, y: 0.46, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.46, z: 0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.21, y: 0.46, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Сапог
-    Category: 0
-    Reaction: 6
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.49, z: 0.056}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Подушка
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.26, z: -0.04}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Радио
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: -0.075, y: 0.4, z: -0.067}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.064
+      Spacing: 0.1376
+      Extension: 0.0992
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Настольная лампа
-    Category: 4
-    Reaction: 7
-    Ability: 3
-    Hint: Переключить свет
-    Cooldown: 0.68
-    Duration: 5
-    Power: 3.8
+    Sockets:
+    - Position: {x: 0, y: 0.67, z: -0.05}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.069
+      Spacing: 0.14835
+      Extension: 0.10695
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Игрушечный робот
-    Category: 4
-    Reaction: 0
-    Ability: 7
-    Hint: Писк
-    Cooldown: 4
-    Duration: 0.53
-    Power: 1
+    Sockets:
+    - Position: {x: 0, y: 0.7, z: -0.14}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
   - Name: Свёрнутый плед
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.53, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Горшок
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Кружка
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Топор
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: -0.21, y: 0.13, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.059
+      Spacing: 0.12685
+      Extension: 0.09145
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Ведро
-    Category: 4
-    Reaction: 2
-    Ability: 2
-    Hint: Громкий звон
-    Cooldown: 6
-    Duration: 0.58
-    Power: 1
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.245}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.245, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.5, z: 0.245}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.245, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Молоток
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: -0.22, y: 0.14, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.056
+      Spacing: 0.1204
+      Extension: 0.0868
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Ящик инструментов
-    Category: 1
-    Reaction: 9
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.42, z: -0.19}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Катушка провода
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.55, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.072
+      Spacing: 0.1548
+      Extension: 0.1116
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Домкрат
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.45, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.059
+      Spacing: 0.12685
+      Extension: 0.09145
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Котелок
-    Category: 1
-    Reaction: 11
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.46, z: -0.23}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Складной стул
-    Category: 2
-    Reaction: 10
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.05, z: 0.28}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.074
+      Spacing: 0.1591
+      Extension: 0.1147
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Мешок картошки
-    Category: 1
-    Reaction: 5
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.74, z: -0.11}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Связка дров
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.56, z: -0.1}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Термос
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.57, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.052
+      Spacing: 0.1118
+      Extension: 0.0806
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Стул
-    Category: 2
-    Reaction: 10
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.04, z: 0.28}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Ящик
-    Category: 2
-    Reaction: 9
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.25, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.5, z: 0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.25, y: 0.5, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.081
+      Spacing: 0.17415
+      Extension: 0.12555
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Консервы
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.34, z: -0.03}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.057
+      Spacing: 0.12255
+      Extension: 0.08835
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Бидон
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.72, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.072
+      Spacing: 0.1548
+      Extension: 0.1116
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Корзина
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.48, z: -0.28}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Стальная бочка
-    Category: 2
-    Reaction: 1
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.03, z: -0.31}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.31, y: 1.03, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 1.03, z: 0.31}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.31, y: 1.03, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.092
+      Spacing: 0.1978
+      Extension: 0.1426
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Пугало
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.42, z: -0.21}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.071
+      Spacing: 0.15265
+      Extension: 0.11005
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 2
   - Name: Мешок зерна
-    Category: 1
-    Reaction: 5
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.7, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Лейка
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.45, z: -0.18}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.067
+      Spacing: 0.14405
+      Extension: 0.10385
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Корзина овощей
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.53, z: -0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.075
+      Spacing: 0.16125
+      Extension: 0.11625
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Тюк соломы
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.64, z: -0.21}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Ящик овощей
-    Category: 2
-    Reaction: 9
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.51, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Вагонетка
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.8, z: -0.25}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Каска
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.41, z: -0.09}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.075
+      Spacing: 0.16125
+      Extension: 0.11625
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Фонарь
-    Category: 4
-    Reaction: 7
-    Ability: 3
-    Hint: Переключить свет
-    Cooldown: 0.68
-    Duration: 5
-    Power: 3.8
+    Sockets:
+    - Position: {x: 0, y: 0.56, z: -0.114}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.061
+      Spacing: 0.13115
+      Extension: 0.09455
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Коробка
-    Category: 1
-    Reaction: 9
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.5, z: -0.14}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.076
+      Spacing: 0.1634
+      Extension: 0.1178
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Улей
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.96, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0.24, y: 0.96, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: 0, y: 0.96, z: 0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
+    - Position: {x: -0.24, y: 0.96, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.087
+      Spacing: 0.18705
+      Extension: 0.13485
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Дымарь
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.59, z: -0.067}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Банка мёда
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.37, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.062
+      Spacing: 0.1333
+      Extension: 0.0961
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Опилки
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.35, z: -0.1}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.08
+      Spacing: 0.172
+      Extension: 0.124
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Рыболовное ведро
-    Category: 4
-    Reaction: 2
-    Ability: 2
-    Hint: Громкий звон
-    Cooldown: 6
-    Duration: 0.58
-    Power: 1
+    Sockets:
+    - Position: {x: 0, y: 0.51, z: -0.24}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.077
+      Spacing: 0.16555
+      Extension: 0.11935
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Сеть
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.49, z: 0.08}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Поплавок
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.63, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.049
+      Spacing: 0.10535
+      Extension: 0.07595
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Канистра
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.63, z: -0.04}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.066
+      Spacing: 0.1419
+      Extension: 0.1023
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Покрышка
-    Category: 4
-    Reaction: 15
-    Ability: 1
-    Hint: Укатиться
-    Cooldown: 6
-    Duration: 1.52
-    Power: 5.3
+    Sockets:
+    - Position: {x: 0, y: 0.285, z: -0.092}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.062
+      Spacing: 0.1333
+      Extension: 0.0961
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Баллон
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 1.02, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Аккумулятор
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.36, z: -0.09}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Дорожный конус
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.56, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.058
+      Spacing: 0.1247
+      Extension: 0.0899
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Поддон
-    Category: 2
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.21, z: -0.31}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.079
+      Spacing: 0.16985
+      Extension: 0.12245
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Рюкзак
-    Category: 1
-    Reaction: 14
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.67, z: -0.206}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.073
+      Spacing: 0.15695
+      Extension: 0.11315
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Походный фонарь
-    Category: 4
-    Reaction: 7
-    Ability: 3
-    Hint: Переключить свет
-    Cooldown: 0.68
-    Duration: 5
-    Power: 3.8
+    Sockets:
+    - Position: {x: 0, y: 0.65, z: -0.13}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.062
+      Spacing: 0.1333
+      Extension: 0.0961
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Чемодан
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.52, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.073
+      Spacing: 0.15695
+      Extension: 0.11315
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Тыква
-    Category: 1
-    Reaction: 8
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0.14, y: 0.56, z: -0.13}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.069
+      Spacing: 0.14835
+      Extension: 0.10695
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Капуста
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.57, z: -0.06}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.073
+      Spacing: 0.15695
+      Extension: 0.11315
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Кувшинка
-    Category: 4
-    Reaction: 0
-    Ability: 5
-    Hint: Плыть по пруду
-    Cooldown: 6
-    Duration: 3
-    Power: 0.82
+    Sockets:
+    - Position: {x: -0.21, y: 0.07, z: -0.12}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.07
+      Spacing: 0.1505
+      Extension: 0.1085
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Камыш
-    Category: 3
-    Reaction: 12
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.83, z: -0.18}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0.18, y: 0.83, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 0.83, z: 0.18}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -0.18, y: 0.83, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.078
+      Spacing: 0.1677
+      Extension: 0.1209
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
   - Name: Спальный мешок
-    Category: 1
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.31, z: 0.52}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.082
+      Spacing: 0.1763
+      Extension: 0.1271
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Белый гриб
-    Category: 4
-    Reaction: 4
-    Ability: 6
-    Hint: Прыжок
-    Cooldown: 4
-    Duration: 0.58
-    Power: 3.56
+    Sockets:
+    - Position: {x: 0, y: 0.32, z: -0.22}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0.22, y: 0.32, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0, y: 0.32, z: 0.22}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: -0.22, y: 0.32, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
   - Name: Мухомор
-    Category: 4
-    Reaction: 4
-    Ability: 6
-    Hint: Прыжок
-    Cooldown: 4
-    Duration: 0.58
-    Power: 3.56
+    Sockets:
+    - Position: {x: 0, y: 0.32, z: -0.22}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0.22, y: 0.32, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: 0, y: 0.32, z: 0.22}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
+    - Position: {x: -0.22, y: 0.32, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.065
+      Spacing: 0.13975
+      Extension: 0.10075
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 3
   - Name: Цветок
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.65, z: -0.14}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0.14, y: 0.65, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 0.65, z: 0.14}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -0.14, y: 0.65, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.06
+      Spacing: 0.129
+      Extension: 0.093
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
   - Name: Папоротник
-    Category: 3
-    Reaction: 12
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.39, z: -0.27}
+      Direction: {x: 0, y: 0, z: -1}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0.27, y: 0.39, z: 0}
+      Direction: {x: 1, y: 0, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: 0, y: 0.39, z: 0.27}
+      Direction: {x: 0, y: 0, z: 1}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
+    - Position: {x: -0.27, y: 0.39, z: 0}
+      Direction: {x: -1, y: 0, z: 0}
+      Radius: 0.068
+      Spacing: 0.1462
+      Extension: 0.1054
+      Turn: 79
+      HeightLimit: 2.45
+      Style: 1
   - Name: Шишка
-    Category: 0
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.37, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.055
+      Spacing: 0.11825
+      Extension: 0.08525
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0
   - Name: Куча листьев
-    Category: 4
-    Reaction: 13
-    Ability: 4
-    Hint: Рассыпаться
-    Cooldown: 6
-    Duration: 1.3
-    Power: 1.7
+    Sockets:
+    - Position: {x: 0, y: 0.33, z: -0.08}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.08
+      Spacing: 0.172
+      Extension: 0.124
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Кочка
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.34, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.076
+      Spacing: 0.1634
+      Extension: 0.1178
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Куча веток
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
+    Sockets:
+    - Position: {x: 0, y: 0.14, z: -0.04}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.075
+      Spacing: 0.16125
+      Extension: 0.11625
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 4
   - Name: Коряга
-    Category: 3
-    Reaction: 0
-    Ability: 0
-    Hint:
-    Cooldown: 1
-    Duration: 1
-    Power: 0
-  ReactionPeriod: 1.4
-  ReactionSeconds: 0.45
-  Hearing: 9
-  StillThreshold: 0.07
-  RollBrake: 9
-  SlopeGain: 3
-  ExitSeconds: 0.17
-  Control: 0.32
+    Sockets:
+    - Position: {x: 0.09, y: 0.35, z: 0}
+      Direction: {x: 0, y: 1, z: 0}
+      Radius: 0.076
+      Spacing: 0.1634
+      Extension: 0.1178
+      Turn: 155
+      HeightLimit: 2.45
+      Style: 0

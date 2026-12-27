@@ -49,13 +49,11 @@ namespace Chameleon.EditorTools
             Link<Material>(effects, "_paint");
             var book = Link<PropBook>(world, "_book");
             var targets = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MaskTarget>(true)).ToArray();
-            if (book.Classes.Length != Enum.GetValues(typeof(PropClass)).Length ||
-                book.Classes.Any(c => c.Minimum <= 0 || c.Maximum < c.Minimum || c.Speed <= 0 || c.Moving <= 0 || c.Resting <= 0) ||
-                book.Rules.Any(r => (uint)r.Category >= book.Classes.Length || !Enum.IsDefined(typeof(Tell), r.Reaction) ||
-                    !Enum.IsDefined(typeof(Trick), r.Ability) || (r.Ability != Trick.None &&
-                    (string.IsNullOrEmpty(r.Hint) || r.Cooldown <= 0 || r.Duration <= 0))) ||
-                book.Rules.Select(r => r.Ability).Distinct().Count() != Enum.GetValues(typeof(Trick)).Length)
-                throw new InvalidOperationException("Invalid prop balance or ability.");
+            if (targets.Length != 298 || book.Rules.Length != 85 ||
+                book.Rules.Any(r => r.Sockets == null || r.Sockets.Length == 0 ||
+                    r.Sockets.Any(s => s.Direction.sqrMagnitude < .9f || s.Radius <= 0 ||
+                        s.Spacing < 2*s.Radius || s.Extension <= 0 || s.HeightLimit < s.Position.y)))
+                throw new InvalidOperationException("Invalid shelter catalogue or observation points.");
             foreach (var target in targets)
             {
                 int index = Field(target, "_rule").intValue;

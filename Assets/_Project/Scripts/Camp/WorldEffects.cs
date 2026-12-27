@@ -34,18 +34,6 @@ namespace Chameleon.Camp
 
         internal void Sound(int index, Vector3 p, float volume) => _audio.Play(_sounds[index], p, volume);
 
-        internal void Burst(Vector3 at, float phase, float power)
-        {
-            if (phase <= 0 || phase >= 1) return;
-            for (int i = 0; i < 17; i++)
-            {
-                float a = i * 2.4f;
-                Vector3 p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (power * phase * (.53f + i*.027f));
-                p.y = .07f + phase * (1 - phase) * (2 + i%5);
-                Draw(3, at + p, Quaternion.Euler(i*41, phase*680 + i*31, phase*260), 1.37f - phase);
-            }
-        }
-
         private void Wake(ChameleonController player, float time)
         {
             if (!player || player.Motion.PlanarSpeed < .16f) return;
@@ -67,7 +55,7 @@ namespace Chameleon.Camp
             float time = (float)_match.Now;
             if (hunter) Wake(hunter.Movement, time);
             foreach (var actor in _match.Actors.Players.Values)
-                if (actor && actor.IsFree) Wake(actor.Movement, time);
+                if (actor && actor.IsFree && !actor.Mask.IsProp) Wake(actor.Movement, time);
             if (_match.Now >= _nextSound)
             {
                 _nextSound = _match.Now + .93;

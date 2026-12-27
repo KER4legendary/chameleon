@@ -34,8 +34,7 @@ MonoBehaviour:
   BotRepath: 3
   BotStuck: 1.65
   BotVisit: 38
-  BotFreeze: 0.36
-  BotTrick: 0.62
+  BotPeekChance: 0.36
   FurnitureReach: 1.67
   FurnitureDelay: 0.32
   RopeSpeed: 4
