@@ -13,6 +13,7 @@ namespace Chameleon.Camouflage
         private ChameleonCamouflage _morph;
         private SkinBlendBinding _binding;
         private Material _mask;
+        private readonly WatchEyes _eyes = new();
         private Transform _visual;
         private Vector3 _scale;
         private bool[] _off;
@@ -31,6 +32,7 @@ namespace Chameleon.Camouflage
                     _off ??= new bool[_renderers.Length];
                     for (int i = 0; i < _off.Length; i++) _off[i] = _renderers[i].forceRenderingOff;
                 }
+                _eyes.Draw(_morph);
                 var visit = _morph.Charge;
                 bool leaving = visit.Mode == CamoState.LeavingObject;
                 float t = leaving ? (float)(_morph.Now - visit.ChangedAt) / _morph.Config.ExitSeconds :

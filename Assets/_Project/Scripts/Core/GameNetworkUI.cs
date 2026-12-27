@@ -287,6 +287,8 @@ namespace Chameleon.Core
             float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f, 1.65f);
             if (scale <= 0f) return;
             var previous = GUI.matrix;
+            int oldDepth = GUI.depth;
+            GUI.depth = -20;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             GUI.BeginGroup(new Rect(38f, (Screen.height / scale - height) / 2f, width, height));
             Fill(new Rect(0, 0, width, height), Ink);
@@ -298,6 +300,7 @@ namespace Chameleon.Core
             else if (_joined) Pause();
             else Connecting();
             GUI.EndGroup();
+            GUI.depth = oldDepth;
             GUI.matrix = previous;
         }
 

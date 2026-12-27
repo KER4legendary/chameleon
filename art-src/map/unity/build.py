@@ -21,3 +21,5 @@ if __name__ == '__main__':
     grow()
     ground()
     finish()
+    from eyes import generate
+    generate()

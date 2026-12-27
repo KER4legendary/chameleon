@@ -10,6 +10,7 @@ namespace Chameleon.Core
         public RoundState Round;
         public Contribution Local;
         public int Goal, HunterGoal, Bots, Players, PhotoValue, Potential;
+        public float Aperture = 1;
         public float MaskSeconds, MaskLimit, MealGain, FlyMeters;
         public Vector3 FlyScreen;
         public string Mask, FlySide, Shelter;

@@ -31,10 +31,7 @@ namespace Chameleon.Camouflage
         [Min(.01f)] public float BlinkDuration = 0.16f;
         [Min(.01f)] public float AlertRadius = 4f;
         [Min(.01f)] public float GlanceDegrees = 4f;
-        [Header("Colour")]
-        [Min(.01f)] public float ColorSeconds = 0.42f;
-        [Min(.01f)] public float SampleInterval = 0.18f;
-        [Min(.01f)] public float SurfaceReach = 0.8f;
+        public Mesh EyeShell, EyePupil, EyeLid;
         [Min(.01f)] public float BotPeekSeconds = 1.35f;
         [SerializeField] private Material _blendTemplate;
         public Material BlendTemplate => _blendTemplate;

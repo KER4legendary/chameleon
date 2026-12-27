@@ -165,7 +165,7 @@ namespace Chameleon.Players
                     if (_temper == Temper.Explorer && Random.value < Config.BotHideChance) mask.Leave();
                     return;
                 }
-                Vector3 point = mask.Charge.Contact;
+                Vector3 point = mask.Charge.View.Center;
                 if (mask.Eyes < .8f || !Poacher.CaptureQuery.Visible(point, hunter.Position, _actor.transform, hunter.transform)) return;
                 var angle = Quaternion.LookRotation(hunter.Position - point).eulerAngles;
                 mask.AimEyes(new Vector2(angle.y, Mathf.DeltaAngle(0, angle.x)));

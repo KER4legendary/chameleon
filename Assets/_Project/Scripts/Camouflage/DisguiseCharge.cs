@@ -13,7 +13,7 @@ namespace Chameleon.Camouflage
         public float Saved, Gained, Opening;
         public Vector3 Entry, Exit, Contact;
         public bool RestoreColor;
-        public int Socket;
+        public Observation View;
 
         public static DisguiseCharge Full(float seconds) => new DisguiseCharge { Saved = Mathf.Max(0, seconds) };
 

@@ -16,6 +16,7 @@ namespace Chameleon.Core
         [SerializeField] private RoundFeed _feed;
         [SerializeField] private FlightFeed _flight;
         [SerializeField] private Camera _camera;
+        private ChameleonOrbitCamera _orbit;
         [SerializeField] private Mesh _recorder;
         [SerializeField] private Material _paint;
         [SerializeField] private string _flightScene;
@@ -38,6 +39,7 @@ namespace Chameleon.Core
         private void Awake() => _match = GetComponent<RoundDirector>();
         private void OnEnable()
         {
+            _orbit = _camera.GetComponent<ChameleonOrbitCamera>();
             _match.Feedback += Notice;
             _match.Closed += Close;
             _match.Sound += Animate;
@@ -157,6 +159,7 @@ namespace Chameleon.Core
             bool ship = caged && slot >= 0 && _match.Flight.Joined(slot) && active && !kb.tabKey.isPressed;
             _view.Round = state;
             _view.Hunter = !actor;
+            _view.Aperture = _orbit && actor && actor.IsFree ? _orbit.Aperture : 1;
             _view.Show = !ChameleonInput.Suspended && !ship;
             _view.ShowScore = _match.Ended || (active && kb.tabKey.isPressed && !caged);
             _view.Goal = _config.Goal;
@@ -196,7 +199,7 @@ namespace Chameleon.Core
                 ControlShip(actor, slot, ship);
                 if (active && kb.rKey.wasPressedThisFrame) actor.Send(RoundCommand.Knock);
             }
-            if (!_match.Ended && actor && actor.IsFree && active) Explore(actor, kb);
+            if (!_match.Ended && actor && actor.IsFree && (active || actor.Mask.IsProp)) Explore(actor, kb);
             else { _typing = false; _view.Mask = null; _view.Potential = 0; }
             if (active && !ship && !_typing && !_view.ShowScore && _match.Door)
             {
@@ -205,7 +208,13 @@ namespace Chameleon.Core
                 if (nearby != null || hint != null)
                     _view.Context = nearby != null && hint != null ? hint + "    " + nearby : nearby ?? hint;
             }
-            Objective(actor);
+            if (_view.Disguised)
+            {
+                _view.HasPhoto = _view.Suspicious = false;
+                _view.Suspect = Vector3.zero;
+                _view.Context = _view.Objective = null;
+            }
+            else Objective(actor);
             if (_view.ShowScore && (_match.Now >= _nextScores || _match.Ended && _nextScores != double.MaxValue))
                 Scoreboard();
             _feed.Publish(_view);

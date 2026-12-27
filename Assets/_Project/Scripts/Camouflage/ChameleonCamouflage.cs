@@ -162,6 +162,11 @@ namespace Chameleon.Camouflage
                 if (!_capture.IsBot) DeniedRpc(false);
                 return false;
             }
+            if (!Observation.Select(item, Book, ref visit, Config.NearClip))
+            {
+                if (!_capture.IsBot) DeniedRpc(false);
+                return false;
+            }
             _reservations = _capture.Match.Reservations;
             if (!_reservations.TryEnter(_capture.ActorId, ref visit))
             {
@@ -169,7 +174,7 @@ namespace Chameleon.Camouflage
                 return false;
             }
             _capture.CancelCut();
-            _look.Value = new Vector2(transform.eulerAngles.y, 0);
+            _look.Value = visit.View.Clamp(new Vector2(transform.eulerAngles.y, 0));
             _charge.Value = visit;
             return true;
         }
@@ -236,6 +241,8 @@ namespace Chameleon.Camouflage
         {
             var visit = Charge;
             if (!IsServer || !Playing || !IsProp || !visit.Look(open, Now, Config)) return;
+            if (open && (!MaskTargetRegistry.TryResolve(visit.Target, out var item) ||
+                !visit.View.Clear(item, visit.Contact, Config.NearClip))) return;
             Commit(visit);
         }
 
@@ -243,7 +250,7 @@ namespace Chameleon.Camouflage
         {
             if (State != CamoState.ObjectPeeking || Now < _nextLook) return;
             _nextLook = Now + Config.LookInterval;
-            if (_capture.IsBot && IsServer) _look.Value = angles;
+            if (_capture.IsBot && IsServer) _look.Value = Charge.View.Clamp(angles);
             else if (ControlsMask) GazeRpc(angles, Charge.Version);
         }
 
@@ -251,14 +258,19 @@ namespace Chameleon.Camouflage
         private void GazeRpc(Vector2 angles, uint version, RpcParams rpc = default)
         {
             if (Authorized(rpc, version) && State == CamoState.ObjectPeeking &&
-                Mathf.Abs(angles.x) <= 720 && Mathf.Abs(angles.y) <= 90) _look.Value = angles;
+                Mathf.Abs(angles.x) <= 720 && Mathf.Abs(angles.y) <= 90) _look.Value = Charge.View.Clamp(angles);
         }
 
         private void AdvanceVisit()
         {
             var visit = Charge;
             if (!_capture.IsFree || Revealed || _capture.RoundOver || _capture.Match.State.Phase == RoundPhase.Lobby ||
-                !MaskTargetRegistry.TryResolve(visit.Target, out _)) { Finish(false); return; }
+                !MaskTargetRegistry.TryResolve(visit.Target, out var item)) { Finish(false); return; }
+            if (visit.Mode == CamoState.ObjectPeeking && !visit.View.Clear(item, visit.Contact, Config.NearClip))
+            {
+                SetLook(false);
+                return;
+            }
             if (visit.Mode == CamoState.LeavingObject)
             {
                 if (Now >= visit.ChangedAt + Config.ExitSeconds) Finish(true);

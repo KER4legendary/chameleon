@@ -36,9 +36,42 @@ namespace Chameleon.UI
             GUI.Label(new Rect(x, y, width, height), text, _style);
         }
 
+        private Texture2D _lid;
+        private void OnDestroy() { if (_lid) Destroy(_lid); }
+
+        private void DrawLids(float aperture)
+        {
+            if (!_lid)
+            {
+                const int n = 256;
+                _lid = new Texture2D(n, n, TextureFormat.RGBA32, false)
+                    { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int x = 0; x < n; x++)
+                for (int y = 0; y < n; y++)
+                {
+                    float edge = 2f*x/(n-1)-1;
+                    float t = y/(n-1f) + .28f*edge*edge;
+                    Color c = Color.Lerp(new Color(.068f,.128f,.15f), new Color(.015f,.04f,.072f), t);
+                    c.a = Mathf.SmoothStep(0, 1, t/.065f);
+                    _lid.SetPixel(x, y, c);
+                }
+                _lid.Apply(false,true);
+            }
+            int depth = GUI.depth;
+            GUI.depth = -3;
+            float w = Screen.width, h = Screen.height;
+            float height = h * Mathf.Lerp(.55f, -.3f, aperture);
+            Box(0,0,w,h,new Color(.016f,.038f,.065f,1-aperture));
+            GUI.DrawTexture(new Rect(0,height-h,w,h),_lid);
+            GUI.DrawTextureWithTexCoords(new Rect(0,h-height,w,h),_lid,new Rect(0,1,1,-1));
+            GUI.depth = depth;
+        }
+
         private void OnGUI()
         {
-            if (_view == null || !_view.Show || Event.current.type != EventType.Repaint) return;
+            if (_view == null || Event.current.type != EventType.Repaint) return;
+            if (_view.Aperture < 1) DrawLids(_view.Aperture);
+            if (!_view.Show) return;
             if (_style == null) _style = new GUIStyle(GUI.skin.label)
                 { fontStyle = FontStyle.Bold, padding = new RectOffset(), wordWrap = false };
             float scale = Mathf.Min(Screen.width / 1120f, Screen.height / 650f, 1.45f);
@@ -50,6 +83,22 @@ namespace Chameleon.UI
             float w = Screen.width / scale, h = Screen.height / scale;
             var s = _view.Round;
             if (_view.ShowScore) Board(w, h);
+            else if (_view.Disguised)
+            {
+                float y = h - 132;
+                Box(w/2-216, y, 432, 112, Ink);
+                Label(w/2-209, y+5, 418, _view.Shelter + $"    ·    {_view.MaskSeconds:0.0} с", Paper, 21, true);
+                for (int i = 0; i < 10; ++i)
+                {
+                    float x = w/2-190+38*i;
+                    Box(x, y+42, 34, 7, Mist * .3f);
+                    Box(x, y+42, 34*Mathf.Clamp01(10*_view.MaskSeconds/_view.MaskLimit-i), 7,
+                        _view.MaskSeconds <= 1 ? Honey : Leaf);
+                }
+                Label(w/2-210, y+55, 420, _view.Eyes ? "Глаза видны охотнику" : "Удерживай ПКМ, чтобы выглянуть",
+                    _view.Eyes ? Honey : Leaf, 16, true);
+                Label(w/2-210, y+79, 420, "E  /  ЛКМ     Выйти из укрытия", Mist, 14, true);
+            }
             else
             {
                 float y = Mathf.Max(63, 54/scale);

@@ -30,6 +30,8 @@ namespace Chameleon.EditorTools
                 Check(!charge.Begin(300002, 11) && charge.Target == 300001, "switch cannot reset clock");
                 Check(!charge.Eat(11, 1, 10), "cannot extend active camouflage");
                 Check(!charge.Look(true, 10, config) && charge.Eyes(10, config)==0, "blind during entry");
+                Check(Observation.Aperture(.4f, true)==0 && Observation.Aperture(1,true)==1 &&
+                    Observation.Aperture(.7f,false)==0, "eyes precede view on opening and outlast it on closing");
                 charge.Mode = CamoState.ObjectHidden;
                 Check(charge.Look(true, 11, config) && charge.Eyes(11.25, config)==1, "manual peek");
                 Check(charge.Look(false, 11.25, config) && charge.Eyes(11.41, config)==0, "close eyes");

@@ -53,6 +53,41 @@ namespace Chameleon.Camouflage
             return Clear(contact);
         }
 
+        private Vector3[] _sockets;
+
+        // Authored local points are projected onto the individual variant (logs, trees, rocks).
+        // Cache in local space so a new round can freely rotate, move and scale this item.
+        internal Vector3[] SocketPositions(EyeSocket[] sockets)
+        {
+            if (_sockets != null) return _sockets;
+            _sockets = new Vector3[sockets.Length];
+            Vector3[] vertices = Shape.sharedMesh.isReadable ? Shape.sharedMesh.vertices : null;
+            for (int i = 0; i < sockets.Length; i++)
+            {
+                var socket = sockets[i];
+                Vector3 axis = socket.Direction.normalized;
+                Vector3 point = socket.Position;
+                float distance = float.NegativeInfinity;
+                float closest = float.MaxValue;
+                Vector3 fallback = LocalBounds.ClosestPoint(point);
+                if (vertices != null)
+                {
+                    foreach (var v in vertices)
+                    {
+                        Vector3 local = transform.InverseTransformPoint(Shape.transform.TransformPoint(v));
+                        Vector3 delta = local - point;
+                        if (delta.sqrMagnitude < closest) { fallback = local; closest = delta.sqrMagnitude; }
+                        float depth = Vector3.Dot(delta, axis);
+                        if (depth > Mathf.Max(.21f, socket.Extension * 2) && socket.Style != PeekStyle.Side) continue;
+                        if (Vector3.ProjectOnPlane(delta, axis).sqrMagnitude < socket.Spacing * socket.Spacing)
+                            distance = Mathf.Max(distance, depth);
+                    }
+                }
+                _sockets[i] = float.IsNegativeInfinity(distance) ? fallback : point + axis*distance;
+            }
+            return _sockets;
+        }
+
         private void OnEnable()
         {
             _surface = GetComponent<Collider>();

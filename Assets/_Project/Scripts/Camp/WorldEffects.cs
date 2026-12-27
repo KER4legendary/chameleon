@@ -25,6 +25,13 @@ namespace Chameleon.Camp
             _camera = Camera.main;
         }
 
+        internal void DrawEye(Mesh mesh, Vector3 position, Quaternion rotation, float scale)
+        {
+            if (!mesh || scale < .001f || _camera && (_camera.transform.position-position).sqrMagnitude > 32*32) return;
+            var draw = new RenderParams(_paint) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };
+            Graphics.RenderMesh(draw, mesh, 0, Matrix4x4.TRS(position, rotation, Vector3.one * scale));
+        }
+
         internal void Draw(int bit, Vector3 pos, Quaternion rot, float size)
         {
             if (size <= .001f || (_camera && (_camera.transform.position - pos).sqrMagnitude > 32*32)) return;
