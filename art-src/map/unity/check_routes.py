@@ -33,10 +33,20 @@ def check():
             if 'm_IsTrigger: 1' in block: continue
             boxes.append((owner,vector(block,'m_Center'),vector(block,'m_Size')))
     seats=[poses[key][0] for key,name in names.items() if name=='Seat' or name.startswith('Crew')]
-    assert len(seats)==17
+    assert len(seats)==5
     for i,seat in enumerate(seats):
         assert abs(seat[0])<1.4 and abs(seat[2])<1.4 and 0<seat[1]<2
         assert all(np.linalg.norm(np.subtract(seat,prev))>1 for prev in seats[:i])
+    # Reserve room for a hunter plus clearance around every side, including rotated corners.
+    cage=next(key for key,name in names.items() if name=='Iron cage')
+    (x0,_,z0),yaw,_=poses[cage]
+    for owner,(cx,cy,cz),(w,h,d) in boxes:
+        if not names[owner].startswith('Crate_'):continue
+        (x,_,z),a,(sx,_,sz)=poses[owner]
+        dx=cos(yaw)*(x-x0)-sin(yaw)*(z-z0)
+        dz=sin(yaw)*(x-x0)+cos(yaw)*(z-z0)
+        gap=np.hypot(max(0,abs(dx)-1.8),max(0,abs(dz)-1.77))-np.hypot(w*sx,d*sz)*.5
+        assert gap>1.0,(names[owner],gap)
     # Include solid boxes near the camp at ground height, expanded by hunter radius.
     x,z=np.mgrid[-13:14:.1,7:33:.1]
     wall=np.zeros(x.shape,bool)

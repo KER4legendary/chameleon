@@ -25,7 +25,6 @@ namespace Chameleon.EditorTools
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.FirstOrDefault() != "Assets/_Project/Scenes/BreathGame.unity" ||
                 !scenes.Contains("Assets/_Project/Scenes/Camp.unity") ||
-                !scenes.Contains("Assets/_Project/Scenes/Minigame_SpaceWar.unity") ||
                 scenes.Any(path => !File.Exists(path)))
                 throw new BuildFailedException("Check the startup scene and enabled scenes in Build Settings.");
 

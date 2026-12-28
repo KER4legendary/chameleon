@@ -9,11 +9,16 @@ namespace Chameleon.Poacher
         private const int Layers = Physics.DefaultRaycastLayers;
         private const QueryTriggerInteraction Ignore = QueryTriggerInteraction.Ignore;
 
+        private static readonly RaycastHit[] Obstacles = new RaycastHit[32];
+
         internal static bool Visible(Vector3 from, Vector3 to, Transform actor, Transform target)
         {
             Vector3 delta = to - from;
-            foreach (var hit in Physics.RaycastAll(from, delta, delta.magnitude, Layers, Ignore))
+            int count = Physics.RaycastNonAlloc(from, delta, Obstacles, delta.magnitude, Layers, Ignore);
+            if (count == Obstacles.Length) return false;
+            for (int i = 0; i < count; ++i)
             {
+                var hit = Obstacles[i];
                 if (hit.transform.IsChildOf(actor) || hit.transform.IsChildOf(target)) continue;
                 return false;
             }
@@ -27,55 +32,63 @@ namespace Chameleon.Poacher
                 Vector3.Dot(forward, delta.normalized) >= Mathf.Cos(coneDegrees * .5f * Mathf.Deg2Rad);
         }
 
-        internal static PlayerCapture Catch(Transform actor, Vector3 origin, PoacherConfig config, CaptureEvents events)
+        internal static PlayerCapture Catch(Transform actor, Vector3 origin, PoacherConfig config, CaptureEvents events, Vector3 aim = default)
         {
             Physics.SyncTransforms();
             PlayerCapture best = null;
             float limit = config.Reach;
-            // A hidden actor has no capsule. Use the original collider (including tiny triggers)
-            // throughout entry, observation and exit. Large props are reachable from their near face.
+            // Always test from the eye as well as the hand. A chest-height ray alone can
+            // catch a player through the bottom of a window the camera cannot see through.
             foreach (var player in events.Players.Values)
             {
-                if (!player || !player.CanBeCaught || !player.Mask.IsProp ||
-                    !MaskTargetRegistry.TryResolve(player.Mask.TargetId, out var item)) continue;
-                if (!InReach(item, actor, origin, limit, config.ConeDegrees, out float distance)) continue;
+                if (!player || !player.CanBeCaught || !player.Mask) continue;
+                float distance;
+                if (player.Mask.IsProp)
+                {
+                    if (!MaskTargetRegistry.TryResolve(player.Mask.TargetId, out var item) ||
+                        !InReach(item, actor, origin, limit, config, aim, out distance)) continue;
+                }
+                else
+                {
+                    distance = Vector3.Distance(player.transform.position, actor.position);
+                    var forward = Facing(actor, aim);
+                    var delta = player.Center - origin;
+                    var closest = origin + forward * Mathf.Clamp(Vector3.Dot(delta, forward), 0, limit);
+                    var motor = player.Motor;
+                    float half = Mathf.Max(0, .5f * motor.height - motor.radius);
+                    var axis = player.Center + Vector3.up * Mathf.Clamp(closest.y - player.Center.y, -half, half);
+                    if (distance > limit || !InCone(forward, delta, config.ConeDegrees) ||
+                        Vector3.Distance(closest, axis) > config.CastRadius + motor.radius ||
+                        !Visible(origin, player.Center, actor, player.transform) ||
+                        !InView(actor, player.Center, player.transform, config, aim)) continue;
+                }
                 limit = distance;
                 best = player;
             }
-            // SphereCast misses colliders already inside the starting sphere.
-            foreach (var col in Physics.OverlapSphere(origin, config.CastRadius, Layers, Ignore))
-                Consider(col, actor, origin, config, events, ref best, ref limit);
-            foreach (var hit in Physics.SphereCastAll(origin, config.CastRadius, actor.forward, config.Reach, Layers, Ignore))
-                Consider(hit.collider, actor, origin, config, events, ref best, ref limit);
             return best;
         }
 
-        private static void Consider(Collider candidate, Transform actor, Vector3 origin, PoacherConfig config,
-                                     CaptureEvents events, ref PlayerCapture best, ref float limit)
+        private static Vector3 Facing(Transform actor, Vector3 aim) =>
+            aim == Vector3.zero ? actor.forward : Vector3.ProjectOnPlane(aim, Vector3.up).normalized;
+
+        private static bool InView(Transform actor, Vector3 point, Transform target, PoacherConfig config, Vector3 aim)
         {
-            if (!(candidate is CharacterController)) return;
-            foreach (var player in events.Players.Values)
-            {
-                if (!player || player.Mask.IsProp || player.Motor != candidate || !player.CanBeCaught) continue;
-                Vector3 delta = player.transform.position - actor.position;
-                float distance = delta.magnitude;
-                if (distance > limit || !InCone(actor.forward, delta, config.ConeDegrees) ||
-                    !Visible(origin, player.Center, actor, player.transform)) continue;
-                limit = distance;
-                best = player;
-            }
+            if (aim == Vector3.zero) return true;
+            Vector3 eye = actor.position + Vector3.up * config.PivotHeight;
+            return Vector3.Dot(aim, (point - eye).normalized) >= Mathf.Cos(.5f * config.ConeDegrees * Mathf.Deg2Rad)
+                && Visible(eye, point, actor, target);
         }
 
         private static bool InReach(MaskTarget item, Transform actor, Vector3 origin, float limit,
-            float cone, out float distance)
+            PoacherConfig config, Vector3 aim, out float distance)
         {
             distance = 0;
             if (!item.ContactFrom(origin, actor, limit, out var point)) return false;
             distance = Vector3.Distance(origin, point);
-            return InCone(actor.forward, point - origin, cone);
+            return InCone(Facing(actor, aim), point - origin, config.ConeDegrees) && InView(actor, point, item.transform, config, aim);
         }
 
-        internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config)
+        internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config, Vector3 aim)
         {
             // Select the very same surface whether occupied or empty. Resolve the occupant only on completion.
             MaskTarget best = null;
@@ -83,36 +96,11 @@ namespace Chameleon.Poacher
             foreach (var col in Physics.OverlapSphere(origin, limit, Layers, QueryTriggerInteraction.Collide))
             {
                 if (!MaskTargetRegistry.TryGet(col, out var item) ||
-                    !InReach(item, actor, origin, limit, config.ConeDegrees, out float distance)) continue;
+                    !InReach(item, actor, origin, limit, config, aim, out float distance)) continue;
                 limit = distance;
                 best = item;
             }
             return best;
-        }
-
-        // Prefer a clear spot behind the carrier. Never teleport across a wall or onto a roof.
-        internal static bool FindDrop(Transform actor, Vector3 origin, CharacterController victim, float distance, out Vector3 position)
-        {
-            const int directions = 16;
-            float clearance = victim.skinWidth * 2;
-            float rise = origin.y - actor.position.y;
-            for (int ring = 0; ring < 2; ring++)
-            for (int i = 0; i < directions; i++)
-            {
-                Vector3 heading = Quaternion.Euler(0, i * (360f / directions), 0) * -actor.forward;
-                Vector3 start = origin + heading * (distance * (ring == 0 ? 1f : .65f));
-                if (!Physics.Raycast(start, Vector3.down, out var ground, rise + distance, Layers, Ignore) ||
-                    ground.collider is CharacterController || Vector3.Angle(ground.normal, Vector3.up) > victim.slopeLimit ||
-                    ground.point.y - actor.position.y > victim.stepOffset) continue;
-                Vector3 foot = ground.point + Vector3.up * (clearance + victim.radius * (1f / ground.normal.y - 1f));
-                if (!Visible(origin, foot + victim.center, actor, victim.transform) ||
-                    Physics.CheckCapsule(foot + Vector3.up * victim.radius, foot + Vector3.up * (victim.height - victim.radius),
-                                         victim.radius, Layers, Ignore)) continue;
-                position = foot;
-                return true;
-            }
-            position = default;
-            return false;
         }
     }
 }

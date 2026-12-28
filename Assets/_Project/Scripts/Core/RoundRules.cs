@@ -4,10 +4,10 @@ using Unity.Netcode;
 namespace Chameleon.Core
 {
     public enum RoundPhase : byte { Lobby, Scouting, CaseBuilding, Finale, Results }
-    public enum RoundResult : byte { None, Arrest, HunterGoal }
-    public enum RoundCommand : byte { Photograph, Submit, Safe, TakeFood, ThrowFood, Key, Bait, Knock, Pilot, Recorder, PracticeCell }
+    public enum RoundResult : byte { None, Arrest, HunterGoal, AllCaged }
+    public enum RoundCommand : byte { Photograph, Submit, Safe, Key, Bait }
     public enum CampCue : byte { Shutter, Deposit, Key, Food, Siren, Knock, Safe, Launch, Explosion, CabinHinge }
-    public enum Response : byte { Miss, Photo, Submitted, Open, WrongCode, Nothing, Food, Healed, Freed, Bait, Locked, Confiscated, Listening, Recorded, Packed }
+    public enum Response : byte { Miss, Photo, Submitted, Open, WrongCode, Freed, Bait, Confiscated, KeyUnavailable }
 
     public struct RoundState : INetworkSerializeByMemcpy, IEquatable<RoundState>
     {
@@ -59,9 +59,14 @@ namespace Chameleon.Core
             state.MailboxSince >= 0 && now - state.MailboxSince >= cfg.MailboxGrace;
 
         public static bool ScoreCapture(ref RoundState state, double now, RoundConfig cfg,
-            System.Collections.Generic.HashSet<ulong> captives, ulong victim)
+            System.Collections.Generic.HashSet<ulong> captives, ulong victim, bool bot = false)
         {
             if (state.Phase == RoundPhase.Lobby || state.Phase == RoundPhase.Results || !captives.Add(victim)) return false;
+            if (bot)
+            {
+                state.HunterScore -= cfg.BotCapturePenalty;
+                return true;
+            }
             state.HunterScore += cfg.CaptureReward;
             if (state.HunterScore >= cfg.HunterGoal)
             {
@@ -70,6 +75,16 @@ namespace Chameleon.Core
                 state.Finish = now;
             }
             return true;
+        }
+
+        // A key needs a free teammate. Without this terminal state a full cage would last forever.
+        public static void CheckCage(ref RoundState state, double now, int players, int prisoners)
+        {
+            if (players <= 0 || prisoners != players || state.Phase == RoundPhase.Lobby ||
+                state.Phase == RoundPhase.Results) return;
+            state.Phase = RoundPhase.Results;
+            state.Result = RoundResult.AllCaged;
+            state.Finish = now;
         }
 
         public static void Step(ref RoundState state, RoundConfig cfg, double now, bool inZone, bool atMail)

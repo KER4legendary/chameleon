@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Chameleon.Camouflage;
 using Chameleon.Core;
 using Chameleon.Players;
 using Unity.Netcode;
@@ -22,6 +23,62 @@ namespace Chameleon.EditorTools
             return match;
         }
 
+        [MenuItem("Chameleon/Camp/Check live view")]
+        public static void CheckView()
+        {
+            var camera = Camera.main;
+            var orbit = camera ? camera.GetComponent<ChameleonOrbitCamera>() : null;
+            var player = orbit ? orbit.Target : null;
+            if (!player || !player.IsSpawned || !player.IsOwner || !player.NetworkObject.IsPlayerObject ||
+                !player.Capture || !player.Capture.Match)
+                throw new InvalidOperationException("Начните тренировку или сетевой раунд в Camp.");
+            if (orbit.FirstPerson != (player.Hunter != null))
+                throw new InvalidOperationException("Режим камеры не соответствует роли.");
+            if (player.Hunter)
+            {
+                var art = player.Capture.Match.Effects;
+                var config = player.Hunter.Config;
+                var eye = player.transform.position + Vector3.up * config.PivotHeight;
+                if (!art || !art.Glove || !art.HandNet || !art.Paint ||
+                    Vector3.Distance(camera.transform.position, eye) > .01f ||
+                    !Mathf.Approximately(camera.nearClipPlane, config.NearPlane) ||
+                    !Mathf.Approximately(camera.fieldOfView, config.FirstPersonFov) ||
+                    player.GetComponentsInChildren<Renderer>().Any(r =>
+                        r.enabled && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly))
+                    throw new InvalidOperationException("Проверьте позицию глаз, видимость тела и снаряжение охотника.");
+            }
+            else if (!(player.Stamina >= 0 && player.Stamina <= 1))
+                throw new InvalidOperationException("Выносливость вне допустимых границ.");
+            foreach (var actor in Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None))
+            {
+                if (!actor.IsSpawned || !actor.Mask) continue;
+                if (!actor.NetworkObject.IsPlayerObject)
+                    throw new InvalidOperationException("Обнаружен неигровой хамелеон.");
+                var mask = actor.Mask;
+                if (!mask.IsProp) continue;
+                var visit = mask.Charge;
+                if (visit.Pigment.a != 255 || visit.LocalNormal.sqrMagnitude < .99f ||
+                    visit.Posture > 2 || !(mask.Eyes >= 0 && mask.Eyes <= 1) || actor.Motor.enabled)
+                    throw new InvalidOperationException($"Некорректная маскировка игрока {actor.ActorId}.");
+                if (mask.State == CamoState.ObjectHidden || mask.State == CamoState.ObjectPeeking)
+                {
+                    var skin = actor.GetComponent<CamouflageSkin>();
+                    var rig = actor.GetComponent<ChameleonRig>();
+                    var body = mask.Visual.GetComponentInChildren<SkinnedMeshRenderer>();
+                    if (!skin || skin.AppliedBlend < .99f || !rig || rig.EyeL.localScale.y > .1f ||
+                        rig.EyeR.localScale.y > .1f || !body || body.forceRenderingOff != actor.IsOwner ||
+                        !MaskTargetRegistry.TryResolve(visit.Target, out var item))
+                        throw new InvalidOperationException($"Проверьте тело, глаза и цвет игрока {actor.ActorId}.");
+                    var contact = item.transform.TransformPoint(visit.LocalContact);
+                    if (Vector3.Distance(mask.Visual.position, contact) > visit.BodyScale * .45f)
+                        throw new InvalidOperationException($"Игрок {actor.ActorId} отделился от поверхности.");
+                }
+                Debug.Log($"[Camp] Игрок {actor.ActorId}, предмет {visit.Target}, поза {visit.Posture}, " +
+                    $"цвет {visit.Pigment}, глаза {mask.Eyes:F2}.");
+            }
+            Debug.Log("[Camp] Камера, роль и состояние маскировки проверены.");
+        }
+
         [MenuItem("Chameleon/Camp/Check live returns")]
         public static void CheckReturns()
         {
@@ -39,7 +96,7 @@ namespace Chameleon.EditorTools
                 if (WaterZone.Submerged(feet)) throw new InvalidOperationException("Точка в воде.");
                 free.Add(site);
             }
-            if (free.Count < Chameleon.Cage.Prisoners.Humans)
+            if (free.Count < Chameleon.Cage.Prisoners.Capacity)
                 throw new InvalidOperationException("Мало свободных мест для группы.");
             for (int i = 0; i < traps.arraySize; ++i)
                 if (cell.IsReturnClear(traps.GetArrayElementAtIndex(i).vector3Value, motor, out _))
@@ -70,13 +127,12 @@ namespace Chameleon.EditorTools
             var match = Host();
             var manager = NetworkManager.Singleton;
             int clients = manager.ConnectedClientsIds.Count - 1;
-            var bots = Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None).Where(p => p.IsBot).ToArray();
-            if (bots.Length == 0 || clients < 2)
-                throw new InvalidOperationException("Дождитесь появления ботов и подключения хотя бы двух гостей.");
-            match.StartCoroutine(Measure(match, manager, bots, clients));
+            if (clients < 2)
+                throw new InvalidOperationException("Подключите хотя бы двух гостей.");
+            match.StartCoroutine(Measure(match, manager, clients));
         }
 
-        private static IEnumerator Measure(RoundDirector match, NetworkManager manager, PlayerCapture[] bots, int clients)
+        private static IEnumerator Measure(RoundDirector match, NetworkManager manager, int clients)
         {
             double start = Time.realtimeSinceStartupAsDouble;
             var samples = new List<float>(16384);
@@ -92,10 +148,10 @@ namespace Chameleon.EditorTools
                 samples.Add(Time.unscaledDeltaTime * 1000);
                 yield return null;
             }
-            if (samples.Count == 0 || bots.Any(b => !b || !b.IsSpawned)) yield break;
+            if (samples.Count == 0) yield break;
             samples.Sort();
             float p95 = samples[Mathf.CeilToInt(.95f * samples.Count) - 1];
-            Debug.Log($"[Camp] {bots.Length} ботов, {clients} гостей, {samples.Count} кадров. " +
+            Debug.Log($"[Camp] {clients} гостей, {samples.Count} кадров. " +
                 $"Среднее {samples.Average():F2} мс, p95 {p95:F2} мс, максимум {samples[samples.Count - 1]:F2} мс.");
         }
     }

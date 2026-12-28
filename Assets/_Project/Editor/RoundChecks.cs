@@ -2,8 +2,6 @@ using System;
 using Chameleon.Core;
 using Chameleon.Cage;
 using Chameleon.Evidence;
-using Chameleon.Minigames;
-using Chameleon.Minigames.SpaceWar;
 using UnityEditor;
 using UnityEngine;
 
@@ -23,21 +21,17 @@ namespace Chameleon.EditorTools
         {
             _count = 0;
             var config = ScriptableObject.CreateInstance<RoundConfig>();
-            var boss = ScriptableObject.CreateInstance<BossConfig>();
             try
             {
                 Placement(config);
                 Cell();
                 Evidence(config);
                 Finish(config);
-                TrialChecks.Validate(boss, Check);
-                Flight(boss);
                 Debug.Log($"[Camp] {_count} round rule checks passed.");
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(config);
-                UnityEngine.Object.DestroyImmediate(boss);
             }
         }
 
@@ -73,17 +67,11 @@ namespace Chameleon.EditorTools
         private static void Cell()
         {
             var seats = new Prisoners();
-            Check(Prisoners.Humans == GameFrame.Slots, "input slots");
-            Check(seats.Admit(1UL << 63, true) && seats.Index(1UL << 63) == Prisoners.Humans && seats.Index(0) == -1, "bot and host are distinct");
-            seats.Remove(1UL << 63);
-            for (int i = 0; i < Prisoners.Bots; ++i)
-                Check(seats.Admit((ulong)i + 100, true) && seats.At(Prisoners.Humans + i) == (ulong)i + 100, "bot seats");
-            Check(!seats.Admit(200, true), "player seats reserved");
-            for (int i = 0; i < Prisoners.Humans; ++i)
-                Check(seats.Admit((ulong)i, false) && seats.Index((ulong)i) == i, "player seats");
-            Check(!seats.Admit(10, false) && !seats.Admit(0, false), "capacity and duplicates");
+            for (int i = 0; i < Prisoners.Capacity; ++i)
+                Check(seats.Admit((ulong)i) && seats.Index((ulong)i) == i, "player seats");
+            Check(!seats.Admit(10) && !seats.Admit(0), "capacity and duplicates");
             seats.Remove(0);
-            Check(seats.Admit(12, false) && seats.Index(12) == 0 && seats.Index(4) == 4, "replace host, stable slots");
+            Check(seats.Admit(12) && seats.Index(12) == 0 && seats.Index(4) == 4, "replace host, stable slots");
             var order = new int[10];
             Check(ReturnSites.Pick(order, i => false) == -1, "no unsafe fallback");
             int visited = 0;
@@ -109,21 +97,11 @@ namespace Chameleon.EditorTools
             Check(!CaseLedger.Photograph(ref file, 2, normal, .1, c), "cooldown");
             Check(!CaseLedger.Photograph(ref file, 1, normal, 6, c) && file.Pocket == 25, "no replay or repricing");
             Check(CaseLedger.Photograph(ref file, 2, normal, 6, c), "new shot");
-            file.Recorder = RecorderState.Listening;
-            file.MicStart = -1;
-            CaseLedger.Listen(ref file, true, 6, c);
-            CaseLedger.Listen(ref file, false, 8, c);
-            Check(!CaseLedger.Listen(ref file, true, 11, c) && CaseLedger.Listen(ref file, true, 15, c), "continuous recording");
-            Check(CaseLedger.Pack(ref file, 16, c) == c.Recording && CaseLedger.Pack(ref file, 17, c) == 0, "one recording");
-            var pending = new Contribution { Recorder = RecorderState.Ready };
-            var bag = state;
-            Check(CaseLedger.Confiscate(ref pending, ref bag, 17, c) == c.Recording &&
-                CaseLedger.Confiscate(ref pending, ref bag, 17, c) == 0 && bag.Safe == c.Recording, "uncollected recording seized once");
-            int near = 35 + c.Recording;
+            int near = 35;
             Check(!CaseLedger.Submit(ref file, ref state, c.Goal), "cannot submit before scouting ends");
             RoundRules.Step(ref state, c, 20, false, false);
             Check(state.Phase == RoundPhase.CaseBuilding, "scouting ends");
-            CaseLedger.Confiscate(ref file, ref state, 20, c);
+            CaseLedger.Confiscate(ref file, ref state);
             Check(file.Pocket == 0 && state.Safe == near, "confiscation");
             Check(!CaseLedger.Open(ref file, ref state, 1234, 21, c), "wrong code");
             Check(!CaseLedger.Open(ref file, ref state, 409, 22, c), "lockout");
@@ -131,13 +109,21 @@ namespace Chameleon.EditorTools
             Check(file.Key == 1 && file.Pocket == c.Journal + near && state.Safe == 0, "recover case");
             CaseLedger.Open(ref file, ref state, 409, 30, c);
             Check(file.Pocket == c.Journal + near, "journal once");
+            var duplicate = new Contribution { Owner = 42 };
+            Check(CaseLedger.Open(ref duplicate, ref state, 409, 30, c) && duplicate.Key == 0,
+                "no second key during cooldown");
+            var lost = file;
+            var alternate = state;
+            CaseLedger.Confiscate(ref lost, ref alternate);
+            Check(lost.Key == 0 && CaseLedger.Open(ref duplicate, ref alternate, 409, 34, c) &&
+                duplicate.Key == 1, "key returns to safe when its carrier is caught");
             Check(CaseLedger.Submit(ref file, ref state, c.Goal), "submit");
             Check(!CaseLedger.Submit(ref file, ref state, c.Goal), "no duplicate");
             Check(file.Delivered == state.Total && file.Pocket == 0, "personal score");
             var second = new Contribution { Owner = 33, Pocket = c.Goal - state.Total };
             CaseLedger.Submit(ref second, ref state, c.Goal);
             Check(state.Phase == RoundPhase.Finale && state.WinnerId == 33, "golden fly");
-            CaseLedger.Confiscate(ref second, ref state, 31, c);
+            CaseLedger.Confiscate(ref second, ref state);
             Check(state.Total == c.Goal && state.Safe == 0, "delivered evidence survives");
         }
 
@@ -162,6 +148,17 @@ namespace Chameleon.EditorTools
             state = RoundRules.Begin(0, 0, c);
             RoundRules.Step(ref state, c, 9999, false, false);
             Check(state.Result == RoundResult.None, "no timeout");
+            RoundRules.CheckCage(ref state, 9999, 0, 0);
+            RoundRules.CheckCage(ref state, 9999, 2, 1);
+            Check(state.Result == RoundResult.None, "practice or rescuer still free");
+            RoundRules.CheckCage(ref state, 9999, 2, 2);
+            Check(state.Result == RoundResult.AllCaged && state.Phase == RoundPhase.Results, "last player seated");
+            state = RoundRules.Begin(0, 0, c);
+            c.BotCapturePenalty = 7;
+            Check(RoundRules.ScoreCapture(ref state, 1, c, captives, 9, true) &&
+                state.HunterScore == -7 && !RoundRules.ScoreCapture(ref state, 1, c, captives, 9, true),
+                "no reward and only one penalty for a non-player");
+            state = RoundRules.Begin(0, 0, c);
             for (int i = 1; i <= 25; ++i)
             {
                 Check(RoundRules.ScoreCapture(ref state, 10000+i, c, captives, 0) && state.HunterScore == 10*i, "capture");
@@ -172,47 +169,6 @@ namespace Chameleon.EditorTools
             Check(state.Result == RoundResult.HunterGoal && !RoundRules.ScoreCapture(ref state, 11000, c, captives, 0), "hunter terminal");
             state = RoundRules.Begin(11001, 0, c);
             Check(state.HunterScore == 0 && state.Total == 0 && state.Result == RoundResult.None, "new round");
-        }
-
-        private static void Flight(BossConfig c)
-        {
-            int wins = 0, losses = 0;
-            using (var game = new SpaceSession())
-            {
-                game.Start(c, () => ++wins, () => ++losses);
-                game.SetCrew(1);
-                game.Input(0, 1, 1, false);
-                game.Step();
-                Check(game.Frame.A.X > .5f && game.Frame.A.Y > .8f, "pilot moves");
-                game.SetCrew(5);
-                Check(game.Frame.MaxHealth == c.Health + c.ExtraHealth && game.Frame.Joined(2), "co-op");
-                game.SetCrew(4);
-                Check(game.Frame.C.Health > 0 && game.Frame.A.Health == 0, "stable seats");
-                game.SetCrew(0);
-                game.Step();
-                Check(wins == 0 && losses == 0, "empty crew");
-                c.OrbitSpan = 0;
-                c.PilotHealth = 1;
-                c.Recovery = .1f;
-                c.Warning = .2f;
-                game.Start(c, () => ++wins, () => ++losses);
-                game.SetCrew(1);
-                for (int i = 0; i < c.TickRate * 2; ++i) game.Step();
-                Check(losses == 1 && game.Frame.Retry > 0, "loss and delay");
-                for (int i = 0; i < c.TickRate * 5 && game.Frame.Attempt == 1; ++i) game.Step();
-                Check(game.Frame.Attempt == 2 && game.Frame.A.Health > 0, "retry without disconnect");
-                c.PilotHealth = 5;
-                c.Health = 2;
-                game.Start(c, () => ++wins, () => ++losses);
-                game.SetCrew(1);
-                for (int i = 0; i < c.TickRate / 4; ++i) game.Step();
-                Check(game.Frame.A.Health < c.PilotHealth, "beam damage");
-                game.ApplyFoodBoost(50);
-                Check(game.Frame.A.Health == c.PilotHealth, "food cap");
-                game.Input(0, 0, 0, true);
-                for (int i = 0; i < c.TickRate * 2; ++i) game.Step();
-                Check(wins == 1 && game.Frame.Health == 0, "victory once");
-            }
         }
     }
 }

@@ -66,6 +66,9 @@ namespace Chameleon.EditorTools
                     "_thighL", "_thighR", "_shinL", "_shinR", "_armL", "_armR", "_footL", "_footR" })
                     if (!((Transform)Reference(stride, key)).IsChildOf(visual))
                         throw new InvalidOperationException("Unbound joint " + key + " on " + actor.name);
+                if (!((Transform)Reference(stride, "_elbowL")).Find("arm_L_hand") ||
+                    !((Transform)Reference(stride, "_elbowR")).Find("arm_R_hand"))
+                    throw new InvalidOperationException("Missing hand anchors on " + actor.name);
                 var sole = new SerializedObject(stride).FindProperty("_sole").vector3Value;
                 if (sole.x <= 0 || sole.y <= 0 || sole.z <= 0)
                     throw new InvalidOperationException("Missing foot dimensions on " + actor.name);
@@ -128,11 +131,11 @@ namespace Chameleon.EditorTools
 
             ulong carried = LobbyState.Nobody;
             int caged = 0;
-            var bots = UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None).Where(p => p.IsSpawned && p.IsBot).ToArray();
-            if (bots.Length > Chameleon.Cage.Prisoners.Bots || bots.Any(b => b.NetworkObject.IsPlayerObject))
-                throw new InvalidOperationException("Wild avatar limit or ownership.");
+            if (UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None)
+                .Any(p => p.IsSpawned && !p.NetworkObject.IsPlayerObject))
+                throw new InvalidOperationException("Unexpected non-player avatar in multiplayer.");
             var shelters = new System.Collections.Generic.HashSet<ulong>();
-            foreach (var actor in players.Where(p => p != selected).Concat(bots))
+            foreach (var actor in players.Where(p => p != selected))
             {
                 var mask = actor.GetComponent<ChameleonCamouflage>();
                 bool hidden = mask && mask.TargetId != 0;
@@ -189,7 +192,10 @@ namespace Chameleon.EditorTools
                 var camp = Sample(new Vector3(0, 0, 20));
                 foreach (Transform spawn in roots.Single(t => t.name == "Spawns"))
                     CheckPath(Sample(spawn.position), camp, spawn.name);
-                CheckPath(Sample(new Vector3(7, 0, 19.35f)), camp, "Cage");
+                CheckPath(Sample(new Vector3(7, 0, 19.35f)), camp, "Cage south");
+                CheckPath(Sample(new Vector3(10.2f, 0, 22)), camp, "Cage east");
+                CheckPath(Sample(new Vector3(7.5f, 0, 25)), camp, "Cage north");
+                CheckPath(Sample(new Vector3(4.6f, 0, 22)), camp, "Cage west");
                 foreach (Transform spot in roots.Single(t => t.name == "Evidence spots"))
                     CheckPath(Sample(spot.position - spot.forward * 1.5f, .5f), camp, spot.name);
                 // Sample both sides close to the rail. A path across the passes alone can miss trapped players.

@@ -91,6 +91,27 @@ namespace Chameleon.Camouflage
             return color;
         }
 
+        // A prop may use a box for picking and a separate child mesh for its colours.
+        internal Color32 ObjectColor(MaskTarget item, RaycastHit contact)
+        {
+            if (contact.collider && _palette.TryGetValue(contact.collider, out var paint) && paint.Renderer)
+                return Read(contact, Color.white);
+            var mesh = item.Shape.sharedMesh;
+            var colors = mesh.isReadable ? mesh.colors32 : null;
+            Color color = Color.white;
+            if (colors != null && colors.Length > 0)
+            {
+                color = Color.clear;
+                foreach (var value in colors) color += (Color)value;
+                color /= colors.Length;
+            }
+            item.Paint.GetPropertyBlock(_block);
+            if (_block.HasColor(Tint)) color *= _block.GetColor(Tint);
+            else if (item.Paint.sharedMaterial.HasProperty(Tint)) color *= item.Paint.sharedMaterial.GetColor(Tint);
+            color.a = 1;
+            return color;
+        }
+
         private bool Probe(Vector3 origin, Vector3 direction, float distance, out RaycastHit nearest)
         {
             nearest = default;

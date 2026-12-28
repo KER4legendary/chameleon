@@ -9,19 +9,20 @@ namespace Chameleon.Core
     {
         public RoundState Round;
         public Contribution Local;
-        public int Goal, HunterGoal, Bots, Players, PhotoValue, Potential;
+        public int Goal, HunterGoal, Players, PhotoValue, Potential;
         public float Aperture = 1;
         public float MaskSeconds, MaskLimit, MealGain, FlyMeters;
         public Vector3 FlyScreen;
         public string Mask, FlySide, Shelter;
-        public bool Disguised, Colored;
+        public bool Disguised, Colored, Exhausted;
+        public float Stamina;
         public Color Pigment;
         public bool Breath, Eyes;
-        public bool Hunter, Show, ShowScore, Suspicious, HasPhoto, Rematch;
+        public bool Hunter, Captive, Show, ShowScore, Suspicious, HasPhoto, Rematch;
         public float Arrest, Ready, MailWarning;
-        public string Recorder, Objective, Context, Note, Pin, Notice, Scores, Winner;
+        public string Objective, Context, Note, Pin, Notice, Scores, Winner;
         public Texture2D Photo;
-        public Vector3 Mic, Marker, Suspect;
+        public Vector3 Marker, Suspect;
         public float Distance;
     }
 

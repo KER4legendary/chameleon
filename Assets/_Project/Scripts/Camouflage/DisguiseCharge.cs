@@ -14,6 +14,28 @@ namespace Chameleon.Camouflage
         public Vector3 Entry, Exit, Contact;
         public bool RestoreColor;
         public Observation View;
+        public Color32 Pigment;
+        public Vector3 LocalContact, LocalNormal;
+        public float BodyScale;
+        public byte Posture, PreviousPosture;
+        public double PoseAt;
+
+        // Pose changes never touch the visit deadline or the interpolation clock of the lids.
+        public bool Cycle(double now, CamouflageConfig config)
+        {
+            if ((Mode != CamoState.ObjectHidden && Mode != CamoState.ObjectPeeking) ||
+                Remaining(now) <= 0 || now < PoseAt + config.PoseSeconds) return false;
+            PreviousPosture = Posture;
+            Posture = (byte)((Posture + 1) % 3);
+            PoseAt = now;
+            return true;
+        }
+
+        public float Lean(double now, CamouflageConfig config)
+        {
+            float Side(byte p) => p == 1 ? -1 : p == 2 ? 1 : 0;
+            return Mathf.SmoothStep(Side(PreviousPosture), Side(Posture), (float)(now - PoseAt) / config.PoseSeconds);
+        }
 
         public static DisguiseCharge Full(float seconds) => new DisguiseCharge { Saved = Mathf.Max(0, seconds) };
 
@@ -24,6 +46,8 @@ namespace Chameleon.Camouflage
         {
             if (target == 0 || Target != 0 || Saved <= 0 ||
                 (Mode != CamoState.Normal && Mode != CamoState.ColorCamouflage)) return false;
+            Posture = PreviousPosture = 0;
+            PoseAt = double.NegativeInfinity;
             RestoreColor = Mode == CamoState.ColorCamouflage;
             Target = target;
             StartedAt = ChangedAt = now;
@@ -79,6 +103,8 @@ namespace Chameleon.Camouflage
         {
             Saved = Remaining(now);
             Target = 0;
+            Posture = PreviousPosture = 0;
+            Pigment = default;
             StartedAt = ChangedAt = 0;
             Opening = 0;
             Mode = voluntary && RestoreColor ? CamoState.ColorCamouflage : CamoState.Normal;

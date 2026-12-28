@@ -1,25 +1,18 @@
 using System;
 using Unity.Netcode;
 using Chameleon.Core;
-using UnityEngine;
 
 namespace Chameleon.Evidence
 {
-    public enum RecorderState : byte { Packed, Listening, Ready }
-
     public struct Contribution : INetworkSerializeByMemcpy, IEquatable<Contribution>
     {
         public ulong Owner;
         public int Pocket, Delivered, LastShot;
-        public RecorderState Recorder;
-        public Vector3 MicPosition;
-        public double MicStart, MicReady;
-        public byte Food, Key;
-        public double CameraReady, SafeReady, FoodReady;
+        public byte Key;
+        public double CameraReady, SafeReady;
         public bool Equals(Contribution other) => Owner == other.Owner && Pocket == other.Pocket &&
-            LastShot == other.LastShot && Recorder == other.Recorder && MicPosition.Equals(other.MicPosition) &&
-            MicStart == other.MicStart && MicReady == other.MicReady && Delivered == other.Delivered && Food == other.Food && Key == other.Key &&
-            CameraReady == other.CameraReady && SafeReady == other.SafeReady && FoodReady == other.FoodReady;
+            LastShot == other.LastShot && Delivered == other.Delivered && Key == other.Key &&
+            CameraReady == other.CameraReady && SafeReady == other.SafeReady;
     }
 
     public static class CaseLedger
@@ -40,35 +33,11 @@ namespace Chameleon.Evidence
             return true;
         }
 
-        public static bool Listen(ref Contribution file, bool audible, double now, RoundConfig config)
+        public static int Confiscate(ref Contribution file, ref RoundState round)
         {
-            if (file.Recorder != RecorderState.Listening) return false;
-            if (!audible) file.MicStart = -1;
-            else if (file.MicStart < 0) file.MicStart = now;
-            else if (now - file.MicStart >= config.MicSeconds)
-            {
-                file.Recorder = RecorderState.Ready;
-                return true;
-            }
-            return false;
-        }
-
-        public static int Pack(ref Contribution file, double now, RoundConfig config)
-        {
-            int value = file.Recorder == RecorderState.Ready ? config.Recording : 0;
-            file.Recorder = RecorderState.Packed;
-            if (value > 0) file.MicReady = now + config.MicCooldown;
-            file.Pocket += value;
-            return value;
-        }
-
-        public static int Confiscate(ref Contribution file, ref RoundState round, double now, RoundConfig config)
-        {
-            Pack(ref file, now, config);
             int seized = file.Pocket;
             round.Safe += seized;
             file.Pocket = 0;
-            file.Food = 0;
             if (file.Key != 0) round.KeyReady = 0;
             file.Key = 0;
             return seized;

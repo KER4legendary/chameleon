@@ -19,6 +19,7 @@ namespace Chameleon.Camouflage
         [Min(.01f)] public float ExitSearch = 1.25f;
         [Min(.01f)] public float MaxLevelChange = 0.36f;
         [Min(.01f)] public float MapLimit = 49f;
+        [Min(.05f)] public float PoseSeconds = .38f;
         [Header("Observation")]
         [Min(.01f)] public float OpenSeconds = 0.25f;
         [Min(.01f)] public float CloseSeconds = 0.15f;
@@ -33,7 +34,6 @@ namespace Chameleon.Camouflage
         [Min(.01f)] public float GlanceDegrees = 4f;
         public ColorCamouflageConfig ColorMode;
         public Mesh EyeShell, EyePupil, EyeLid;
-        [Min(.01f)] public float BotPeekSeconds = 1.35f;
         [SerializeField] private Material _blendTemplate;
         public Material BlendTemplate => _blendTemplate;
     }

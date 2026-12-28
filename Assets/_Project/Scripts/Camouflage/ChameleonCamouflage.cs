@@ -139,7 +139,7 @@ namespace Chameleon.Camouflage
 
         private bool Playing => IsSpawned && InCamp && !Blocked && !_capture.Movement.Riding &&
             _capture.Match.State.Phase != RoundPhase.Lobby;
-        private bool Authorized(RpcParams rpc, uint version) => IsServer && Playing && !_capture.IsBot &&
+        private bool Authorized(RpcParams rpc, uint version) => IsServer && Playing && NetworkObject.IsPlayerObject &&
             rpc.Receive.SenderClientId == OwnerClientId && Charge.Version == version;
 
         [Rpc(SendTo.Server)]
@@ -167,36 +167,74 @@ namespace Chameleon.Camouflage
             visit.Entry = transform.position;
             if (!ShelterAccess.Reach(item, _capture.Center, transform, Config.ObjectReach, out visit.Contact))
             {
-                if (!_capture.IsBot) DeniedRpc(false);
+                DeniedRpc(false);
                 return false;
             }
             _reservations = _capture.Match.Reservations;
             if (_reservations.Occupied(item.TargetId))
             {
-                if (!_capture.IsBot) DeniedRpc(true);
+                DeniedRpc(true);
                 return false;
             }
             if (!ShelterAccess.Stable(_capture, visit.Entry) ||
                 !ShelterAccess.FindExit(_capture, visit, out visit.Exit))
             {
-                if (!_capture.IsBot) DeniedRpc(false);
+                DeniedRpc(false);
                 return false;
             }
             if (!Observation.Select(item, Book, ref visit, Config.NearClip))
             {
-                if (!_capture.IsBot) DeniedRpc(false);
+                DeniedRpc(false);
                 return false;
             }
+            BindSurface(item, ref visit);
             if (!_reservations.TryEnter(_capture.ActorId, ref visit))
             {
-                if (!_capture.IsBot) DeniedRpc(true);
+                DeniedRpc(true);
                 return false;
             }
-            _capture.CancelCut();
             _tint.Value = default;
             _look.Value = visit.View.Clamp(new Vector2(transform.eulerAngles.y, 0));
             _charge.Value = visit;
             return true;
+        }
+
+        private void BindSurface(MaskTarget item, ref DisguiseCharge visit)
+        {
+            // ClosestPoint returns the query itself inside a trigger. Cast back from outside
+            // to find the actual face, including when standing on a low prop.
+            var bounds = item.Surface.bounds;
+            Vector3 outward = (_capture.Center - visit.Contact).normalized;
+            if (outward == Vector3.zero) outward = Vector3.up;
+            float depth = bounds.size.magnitude;
+            var ray = new Ray(visit.Contact + outward * depth, -outward);
+            Vector3 surface = visit.Contact;
+            if (item.Surface.Raycast(ray, out var hit, depth + _motor.radius))
+            {
+                surface = hit.point;
+                outward = hit.normal;
+            }
+            visit.Pigment = _capture.Match.World.Palette.ObjectColor(item, hit);
+            visit.LocalContact = item.transform.InverseTransformPoint(surface);
+            visit.LocalNormal = item.transform.InverseTransformDirection(outward);
+            Vector3 size = bounds.size;
+            float span = Mathf.Max(Vector3.ProjectOnPlane(Vector3.right * size.x, outward).magnitude,
+                Vector3.ProjectOnPlane(Vector3.up * size.y, outward).magnitude,
+                Vector3.ProjectOnPlane(Vector3.forward * size.z, outward).magnitude);
+            visit.BodyScale = Mathf.Clamp(span / _motor.height, .24f, .86f);
+        }
+
+        internal void ChangePose()
+        {
+            if (ControlsMask && IsProp) PoseRpc(Charge.Version);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void PoseRpc(uint version, RpcParams rpc = default)
+        {
+            if (!Authorized(rpc, version)) return;
+            var visit = Charge;
+            if (visit.Cycle(Now, Config)) Commit(visit);
         }
 
         // Stale movement packets cannot pull a released guest back to the entrance.
@@ -274,8 +312,7 @@ namespace Chameleon.Camouflage
         {
             if (State != CamoState.ObjectPeeking || Now < _nextLook) return;
             _nextLook = Now + Config.LookInterval;
-            if (_capture.IsBot && IsServer) _look.Value = Charge.View.Clamp(angles);
-            else if (ControlsMask) GazeRpc(angles, Charge.Version);
+            if (ControlsMask) GazeRpc(angles, Charge.Version);
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]

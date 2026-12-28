@@ -5,7 +5,6 @@ using System.Linq;
 using Chameleon.Camp;
 using Chameleon.Camouflage;
 using Chameleon.Core;
-using Chameleon.Minigames;
 using Chameleon.UI;
 using UnityEditor;
 using UnityEngine;
@@ -40,6 +39,8 @@ namespace Chameleon.EditorTools
         {
             var world = root.GetComponent<CampWorld>();
             var effects = root.GetComponent<WorldEffects>();
+            foreach (string field in new[] { "_photoBody", "_flash", "_glove", "_handNet" })
+                Link<Mesh>(effects, field);
             Links(world, "_sites", 8);
             Links(world, "_fixtures", 6);
             Links(world, "_hands", 2);
@@ -89,11 +90,11 @@ namespace Chameleon.EditorTools
             var client = root.GetComponent<RoundClient>();
             var audio = root.GetComponent<CampSound>();
             var config = Link<RoundConfig>(root, "_config");
-            if (!config.Boss || config.Questions.Length != 3 || config.Answers.Length != 3 || config.Codes.Length != 3 ||
+            if (config.Questions.Length != 3 || config.Answers.Length != 3 || config.Codes.Length != 3 ||
                 config.Codes.Distinct().Count() != 3 || config.Codes.Any(s => s.Length != 4 || !s.All(char.IsDigit)) ||
-                config.ArrestSeconds >= config.BaitSeconds || config.Boss.InputTimeout <= config.Boss.InputInterval)
-                throw new InvalidOperationException("Check boss, clue pairs, arrest or pilot timing.");
-            foreach (string key in new[] { "_safe", "_clue", "_fridge", "_van", "_mail", "_zone", "_lure" })
+                config.ArrestSeconds >= config.BaitSeconds)
+                throw new InvalidOperationException("Check clue pairs or arrest timing.");
+            foreach (string key in new[] { "_safe", "_clue", "_van", "_mail", "_zone", "_lure" })
                 Link<Transform>(root, key);
             var spots = Field(root, "_evidenceSpots");
             if (spots.arraySize < 3)
@@ -108,18 +109,14 @@ namespace Chameleon.EditorTools
             Links(cell, "_extraSeats", Chameleon.Cage.Prisoners.Capacity - 1);
             if (Field(cell, "_returns").arraySize < 32 || Field(cell, "_traps").arraySize != 7)
                 throw new InvalidOperationException("Missing release sites or traps.");
-            Links(root, "_food", 3);
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
             foreach (string key in new[] { "_step", "_twitch", "_music" }) Link<AudioClip>(audio, key);
-            Link<FlightFeed>(client, "_flight");
-            Link<Mesh>(client, "_recorder");
-            Link<Material>(client, "_paint");
             Link<Camera>(client, "_camera");
             if (Link<CaptureEvents>(cell, "_events") != Link<CaptureEvents>(root, "_events") ||
                 Link<RoundFeed>(client, "_feed") != Link<RoundFeed>(root.GetComponent<RoundHud>(), "_feed"))
                 throw new InvalidOperationException("Round event channels differ.");
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => Path.GetFileNameWithoutExtension(s.path)).ToArray();
-            if (scenes.FirstOrDefault() != "BreathGame" || !scenes.Contains("Camp") || !scenes.Contains(Field(client, "_flightScene").stringValue) ||
+            if (scenes.FirstOrDefault() != "BreathGame" || !scenes.Contains("Camp") || scenes.Contains("Minigame_SpaceWar") ||
                 !scenes.Contains("Glade")) throw new InvalidOperationException("Match scenes missing in build settings.");
         }
 

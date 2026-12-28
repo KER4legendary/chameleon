@@ -14,7 +14,15 @@ namespace Chameleon.Camouflage
         private ChameleonCamouflage _morph;
         private EyeAimPose _left, _right;
         private ChameleonController _motion;
-        private Transform _tongue;
+        private Transform _tongue, _eyeL, _eyeR;
+        private Vector3 _leftScale, _rightScale;
+        private void CloseEyes(float amount)
+        {
+            if (!_eyeL || !_eyeR) return;
+            Vector3 scale = Vector3.Lerp(Vector3.one, new Vector3(1, .045f, .72f), amount);
+            _eyeL.localScale = Vector3.Scale(_leftScale, scale);
+            _eyeR.localScale = Vector3.Scale(_rightScale, scale);
+        }
         private Quaternion _tongueRest;
         private Vector3 _previous;
         private Vector2 _angle, _velocity;
@@ -35,6 +43,10 @@ namespace Chameleon.Camouflage
                 enabled = false; return;
             }
             _motion = GetComponent<ChameleonController>();
+            _eyeL = rig.EyeL;
+            _eyeR = rig.EyeR;
+            _leftScale = _eyeL.localScale;
+            _rightScale = _eyeR.localScale;
             _tongue = rig.Tongue;
             if (_tongue) _tongueRest = _tongue.localRotation;
             _left = new EyeAimPose(rig.EyeL, _leftForward, _leftUp);
@@ -44,7 +56,7 @@ namespace Chameleon.Camouflage
         private void OnDisable()
         {
             if (_morph) _morph.EyesHoldRequested -= HoldThisFrame;
-            _heldFrame = -1; _left?.Restore(); _right?.Restore(); ResetTongue();
+            _heldFrame = -1; _left?.Restore(); _right?.Restore(); ResetTongue(); CloseEyes(0);
         }
         private void HoldThisFrame() => _heldFrame = Time.frameCount;
 
@@ -52,14 +64,18 @@ namespace Chameleon.Camouflage
         {
             if (!_morph.IsSpawned || !_morph.IsClient)
             {
-                _left.Restore(); _right.Restore(); ResetTongue(); return;
+                _left.Restore(); _right.Restore(); ResetTongue(); CloseEyes(0); return;
             }
             if (_morph.IsOwner && _morph.NetworkObject.IsPlayerObject)
                 _morph.PublishPose(_heldFrame == Time.frameCount, _motion && _motion.LocalInput?.BreathHeld == true,
                     _left.Angles, _right.Angles);
             var posture = _morph.Pose;
-            bool held = posture.Locked;
-            if (held && !_morph.IsOwner)
+            // While peeking the separate observation eyes open at the validated socket.
+            // Keep the embedded eyes closed to avoid a second pair of pupils.
+            float closed = _morph.IsProp ? 1 - _morph.Charge.Body(_morph.Now, _morph.Config) : 0;
+            CloseEyes(closed);
+            bool held = posture.Locked || closed > 0;
+            if (posture.Locked && !_morph.IsOwner)
             {
                 _left.FreezeAt(posture.Left, _config);
                 _right.FreezeAt(posture.Right, _config);

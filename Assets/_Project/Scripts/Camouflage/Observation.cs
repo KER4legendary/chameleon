@@ -83,7 +83,7 @@ namespace Chameleon.Camouflage
         internal void Draw(ChameleonCamouflage mask)
         {
             float amount = Mathf.SmoothStep(0, 1, mask.Eyes);
-            if (amount <= 0 || !mask.IsClient || mask.IsOwner && !mask.Actor.IsBot) return;
+            if (amount <= 0 || !mask.IsClient || mask.IsOwner) return;
             var actor = mask.Actor;
             var effects = actor.Match.Effects;
             var cfg = mask.Config;

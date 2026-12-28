@@ -5,6 +5,22 @@ using UnityEngine;
 
 namespace Chameleon.Players
 {
+    // A held Shift cannot toggle sprint on and off on alternating frames at zero.
+    public struct SprintReserve
+    {
+        public float Level { get; private set; }
+        public bool Exhausted { get; private set; }
+        public static SprintReserve Full => new SprintReserve { Level = 1 };
+
+        public void Step(ChameleonConfig config, bool running, float dt)
+        {
+            if (dt <= 0) return;
+            Level = Mathf.Clamp01(Level + dt * (running ? -config.SprintDrain : config.RestRecovery));
+            if (Level <= 0) Exhausted = true;
+            else if (Level >= config.ResumeSprint) Exhausted = false;
+        }
+    }
+
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController), typeof(NetworkLocomotion))]
     public sealed class ChameleonController : NetworkBehaviour
@@ -22,6 +38,11 @@ namespace Chameleon.Players
         private float _verticalVelocity;
         internal PlayerCapture Capture => _capture;
 
+        private SprintReserve _reserve;
+        public float Stamina => _reserve.Level;
+        public bool Exhausted => _reserve.Exhausted;
+        internal PoacherController Hunter => _hunter;
+        internal float AimPitch => _hunter && _movementFrame ? Mathf.DeltaAngle(0, _movementFrame.eulerAngles.x) : 0;
         public ChameleonConfig Config => _config;
         public LocomotionSnapshot Motion => _network.Motion;
         public ChameleonInput LocalInput => _input;
@@ -51,7 +72,11 @@ namespace Chameleon.Players
             _modifiers = GetComponents<ILocomotionModifier>();
         }
 
-        public override void OnNetworkSpawn() => UpdateInputOwnership();
+        public override void OnNetworkSpawn()
+        {
+            _reserve = SprintReserve.Full;
+            UpdateInputOwnership();
+        }
         public override void OnGainedOwnership() => UpdateInputOwnership();
         public override void OnLostOwnership() => ReleaseInput();
         public override void OnNetworkDespawn() => ReleaseInput();
@@ -120,6 +145,20 @@ namespace Chameleon.Players
             _verticalVelocity = 0f;
         }
 
+        // Play transient actions only after the server has accepted them.
+        internal void Gesture(bool photo, Vector3 aim)
+        {
+            if (IsServer && IsSpawned)
+                GestureRpc(photo, aim, NetworkManager.ServerTime.Time);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void GestureRpc(bool photo, Vector3 aim, double start, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId != Unity.Netcode.NetworkManager.ServerClientId || !Stride) return;
+            Stride.Gesture(photo, aim, start);
+        }
+
         public static Vector3 CameraRelativeDirection(Vector2 input, float yaw)
         {
             var axes = Vector2.ClampMagnitude(input, 1f);
@@ -128,21 +167,22 @@ namespace Chameleon.Players
 
         private void Update()
         {
-            if (!IsSpawned || !IsOwner || !_motor.enabled || (_capture && _capture.Mask && _capture.Mask.IsProp) || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
+            if (!IsSpawned || !IsOwner || (_capture && _capture.RoundOver) || _input == null || Time.deltaTime <= 0f)
                 return;
 
             var dt = Time.deltaTime;
-            if (Riding) { Ride(dt); return; }
+            if (!_motor.enabled || (_capture && _capture.Mask && _capture.Mask.IsProp) || Riding)
+            {
+                if (!_hunter) _reserve.Step(_config, false, dt);
+                if (_motor.enabled && Riding) Ride(dt);
+                return;
+            }
             var direction = CameraRelativeDirection(_input.Move, _movementFrame ? _movementFrame.eulerAngles.y : 0f);
-            var sprint = _input.Sprint && (!_hunter || !_hunter.Carrying) && direction.sqrMagnitude > 0f;
+            var sprint = _input.Sprint && (_hunter ? !_hunter.Carrying : !Exhausted) && direction.sqrMagnitude > 0f;
             var target = direction * ((sprint ? _config.RunSpeed : _config.WalkSpeed) * CurrentSpeedMultiplier);
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, target, _config.Acceleration * dt);
-            // With a tool raised the hunter can aim while stationary or backing away.
-            bool aiming = _hunter && !_hunter.Carrying && _movementFrame &&
-                (_input.MaskHeld || _input.HoldEyesHeld);
-            if (aiming)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                    Quaternion.Euler(0, _movementFrame.eulerAngles.y, 0), _config.TurnSpeed * dt);
+            if (_hunter && _movementFrame)
+                transform.rotation = Quaternion.Euler(0, _movementFrame.eulerAngles.y, 0);
             else if (_horizontalVelocity.sqrMagnitude > _config.StopSpeedEpsilon * _config.StopSpeedEpsilon)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(_horizontalVelocity), _config.TurnSpeed * dt);
@@ -158,7 +198,9 @@ namespace Chameleon.Players
             var speed = new Vector2(delta.x, delta.z).magnitude / dt;
             if (speed < _config.StopSpeedEpsilon)
                 speed = 0f;
-            _network.Publish(speed, sprint && speed > 0f);
+            bool running = sprint && speed > 0;
+            if (!_hunter) _reserve.Step(_config, running, dt);
+            _network.Publish(speed, running);
         }
     }
 }

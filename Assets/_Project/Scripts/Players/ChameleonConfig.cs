@@ -16,6 +16,11 @@ namespace Chameleon.Players
         [field: SerializeField, Min(0f)] public float RemoteSmoothing { get; private set; } = 14f;
         [field: SerializeField, Min(0f)] public float StopSpeedEpsilon { get; private set; } = 0.02f;
 
+        [Header("Chameleon stamina (fraction per second)")]
+        [Min(.01f)] public float SprintDrain = .18f;
+        [Min(.01f)] public float RestRecovery = .24f;
+        [Range(.05f, 1)] public float ResumeSprint = .25f;
+
         [field: Header("Procedural run")]
         [field: SerializeField, Min(0.01f)] public float StrideLength { get; private set; } = 1.65f;
         [field: SerializeField, Min(0f)] public float BodyRollDegrees { get; private set; } = 9f;
@@ -41,7 +46,7 @@ namespace Chameleon.Players
 
         [field: Header("Orbit")]
         [field: SerializeField, Min(0f)] public float PivotHeight { get; private set; } = 1.15f;
-        [field: SerializeField, Min(0f)] public float LookSensitivity { get; private set; } = 0.15f;
+        [field: SerializeField, Min(0f)] public float LookSensitivity { get; private set; } = 0.09f;
         [field: SerializeField, Min(0f)] public float ZoomStep { get; private set; } = 0.6f;
         [field: SerializeField, Min(0f)] public float MinDistance { get; private set; } = 3f;
         [field: SerializeField, Min(0f)] public float MaxDistance { get; private set; } = 8f;

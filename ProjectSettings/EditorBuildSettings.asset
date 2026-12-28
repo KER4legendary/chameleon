@@ -17,7 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Glade.unity
     guid: 51f895cb6e875c7599114612747e28c1
-  - enabled: 1
+  - enabled: 0
     path: Assets/_Project/Scenes/Minigame_SpaceWar.unity
     guid: d3eb62fbfc53557c9fa77a9d2ab55350
   m_configObjects: {}

@@ -30,7 +30,19 @@ namespace Chameleon.Players
         private Vector3 _pelvisRest;
         private Quaternion _chestRest, _headRest;
         private float _soleHeight;
-        private bool _posed;
+        private bool _posed, _pendingShot;
+        private Transform _handL, _handR;
+        private Vector3 _aim;
+        private double _reachAt = double.NegativeInfinity, _photoAt = double.NegativeInfinity;
+        internal float ReachWeight { get; private set; }
+
+        internal void Gesture(bool photo, Vector3 aim, double start)
+        {
+            if (!photo) { _reachAt = start; return; }
+            _aim = aim;
+            _photoAt = start;
+            _pendingShot = true;
+        }
         public CharacterPerformance Motion => _motion;
 
         private sealed class Side
@@ -70,6 +82,8 @@ namespace Chameleon.Players
             _capture = GetComponent<PlayerCapture>();
             _hunter = GetComponent<PoacherController>();
             _net = GetComponent<NetSwing>();
+            _handL = _elbowL.Find("arm_L_hand");
+            _handR = _elbowR.Find("arm_R_hand");
             _pelvis = _thighL.parent;
             _pelvisRest = _pelvis.localPosition;
             _chestRest = _chest.localRotation;
@@ -96,6 +110,35 @@ namespace Chameleon.Players
         {
             if (!_motor.IsSpawned) { Restore(); return; }
             var mask = _capture ? _capture.Mask : null;
+            var match = _capture ? _capture.Match : null;
+            float camera = 0, flash = 0;
+            ReachWeight = 0;
+            if (match)
+            {
+                var config = match.Config;
+                float age = (float)(match.Now - _photoAt);
+                float sinceFlash = age - config.RaiseCamera;
+                if (_pendingShot && sinceFlash >= 0)
+                {
+                    _pendingShot = false;
+                    match.Shutter(_capture.Center);
+                    // Even a delayed packet or a dropped frame must show one flash.
+                    if (sinceFlash >= config.FlashDuration)
+                    {
+                        _photoAt = match.Now - config.RaiseCamera;
+                        age = config.RaiseCamera;
+                        sinceFlash = 0;
+                    }
+                }
+                if (_capture.IsFree && (!mask || !mask.IsProp))
+                {
+                    float reachTime = Mathf.Clamp01((float)(match.Now - _reachAt) / config.ReachSeconds);
+                    ReachWeight = Mathf.Sin(Mathf.PI * reachTime);
+                    camera = Mathf.SmoothStep(0, 1, age / config.RaiseCamera) *
+                        Mathf.SmoothStep(1, 0, (sinceFlash - config.FlashDuration) / config.LowerCamera);
+                    if (sinceFlash >= 0) flash = Mathf.SmoothStep(1, 0, sinceFlash / config.FlashDuration);
+                }
+            }
             var input = new MotionInput
             {
                 Hunter = _hunter,
@@ -105,12 +148,24 @@ namespace Chameleon.Players
                 Mask = mask ? mask.Blend : 0,
                 HeldBreath = mask && mask.Pose.Breath,
                 Capture = _capture ? _capture.State : PlayerCaptureState.Free,
-                Action = _hunter ? _hunter.Action : _capture && _capture.Cutting ? CaptureAction.Cut : CaptureAction.None,
+                Action = _hunter ? _hunter.Action : CaptureAction.None,
+                Reach = ReachWeight,
+                Camera = camera,
+                Lean = mask && mask.IsProp ? mask.Charge.Lean(mask.Now, mask.Config) * (1 - mask.Charge.Body(mask.Now, mask.Config)) : 0,
                 Carry = _hunter && _hunter.Carrying,
                 Swing = _net ? _net.Pose : default
             };
             if (!_hunter && _capture) Transfer(input.Capture, Time.deltaTime);
             Apply(_motion.Step(_motor.Config, input, Time.deltaTime));
+            if (camera > 0 && _handL && _handR && match && match.Effects)
+            {
+                Vector3 flat = Vector3.ProjectOnPlane(_aim, Vector3.up);
+                if (flat.sqrMagnitude > .001f)
+                    _visual.rotation = Quaternion.Slerp(_visual.rotation, Quaternion.LookRotation(flat), camera);
+                var rotation = Quaternion.Slerp(_visual.rotation, Quaternion.LookRotation(_aim), camera);
+                var grip = (_handL.position + _handR.position) * .5f;
+                match.Effects.DrawCamera(grip + rotation * Vector3.forward * .026f, rotation, camera, flash);
+            }
             _posed = true;
         }
 

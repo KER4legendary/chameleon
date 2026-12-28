@@ -143,6 +143,9 @@ namespace Chameleon.Camp
             byte goal = (byte)(open ? 1 : 0);
             if (Occupied(state.Goal, goal)) return;
             _motion.Value = new DoorMotion { Since = _match.Now, From = state.Goal, Goal = goal };
+            if (_match.Actors.Players.TryGetValue(rpc.Receive.SenderClientId, out var actor))
+                actor.Movement.Gesture(false, default);
+            else _match.Actors.Hunter.Movement.Gesture(false, default);
             _match.DoorSound(_hinge.position);
         }
 

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Chameleon.Players
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(Camera), typeof(AudioListener))]
+    [DefaultExecutionOrder(-10), DisallowMultipleComponent, RequireComponent(typeof(Camera), typeof(AudioListener))]
     public sealed class ChameleonOrbitCamera : MonoBehaviour
     {
         private static ChameleonOrbitCamera _instance;
@@ -16,7 +16,9 @@ namespace Chameleon.Players
         internal float Aperture { get; private set; } = 1;
         internal bool InShelter => _target && _target.Capture && _target.Capture.Mask && _target.Capture.Mask.IsProp;
         public ChameleonController Target => _target;
-        public float Distance => _view.Distance;
+        private Poacher.HunterView _hands;
+        internal bool FirstPerson => _hands != null;
+        public float Distance => FirstPerson ? 0 : _view.Distance;
         public float Yaw => _view.Yaw;
         public float Pitch => _view.Pitch;
 
@@ -64,21 +66,35 @@ namespace Chameleon.Players
             _target = owner;
             _view.Reset(owner.Config, owner.transform.eulerAngles.y);
             _target.SetMovementFrame(transform);
+            if (owner.Hunter) _hands = new Poacher.HunterView(owner.Hunter);
             PlaceCamera();
         }
 
         public void Unbind(ChameleonController owner)
         {
-            if (!_target || _target != owner) return;
+            if (_target != owner) return;
+            _hands?.Restore();
+            _hands = null;
+            if (!_target) return;
             _target.SetMovementFrame(null);
             _target = null;
             _visit = 0;
             Aperture = 1;
         }
 
+        // Turn before the motor reads the camera for strafing and the server receives tool input.
+        private void Update()
+        {
+            if (!FirstPerson || !_target || _target.LocalInput == null) return;
+            Step(_target.LocalInput.Look * Chameleon.Core.MenuPreferences.Sensitivity, 0);
+        }
+
+        internal void DrawHands(Camera camera) => _hands?.Draw(camera);
+
         private void LateUpdate()
         {
             if (!_target || _target.LocalInput == null) return;
+            if (FirstPerson) { PlaceCamera(); return; }
             Step(_target.LocalInput.Look * Chameleon.Core.MenuPreferences.Sensitivity, _target.LocalInput.Zoom);
         }
 
@@ -118,12 +134,18 @@ namespace Chameleon.Players
             }
             _visit = 0;
             Aperture = Mathf.MoveTowards(Aperture, 1, _target.Config.CameraReturn * Time.deltaTime);
-            _view.Advance(_target.Config, look, wheel);
+            _view.Advance(_target.Config, look, FirstPerson ? 0 : wheel);
             PlaceCamera();
         }
 
         private void PlaceCamera()
         {
+            if (FirstPerson)
+            {
+                transform.SetPositionAndRotation(_target.transform.position + Vector3.up * _target.Config.PivotHeight,
+                    Quaternion.Euler(Pitch, Yaw, 0));
+                return;
+            }
             var pose = _view.PoseAt(_target.transform.position, _target.Config);
             transform.SetPositionAndRotation(pose.position, pose.rotation);
         }
