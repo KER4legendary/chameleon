@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace Chameleon.Players
 {
+    public enum VerticalPhase : byte { Grounded, Rising, Falling, Rope }
+
     public struct LocomotionSnapshot : INetworkSerializable, IEquatable<LocomotionSnapshot>
     {
         public Vector3 Position;
@@ -11,6 +13,7 @@ namespace Chameleon.Players
         public uint ReleaseVersion, VisitVersion;
         public float PlanarSpeed;
         public bool IsRunning;
+        public VerticalPhase Vertical;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -21,10 +24,11 @@ namespace Chameleon.Players
             serializer.SerializeValue(ref VisitVersion);
             serializer.SerializeValue(ref PlanarSpeed);
             serializer.SerializeValue(ref IsRunning);
+            serializer.SerializeValue(ref Vertical);
         }
 
         public bool Equals(LocomotionSnapshot other) =>
             VisitVersion == other.VisitVersion && ReleaseVersion == other.ReleaseVersion && Position.Equals(other.Position) && Yaw.Equals(other.Yaw) && Pitch.Equals(other.Pitch) &&
-            PlanarSpeed.Equals(other.PlanarSpeed) && IsRunning == other.IsRunning;
+            PlanarSpeed.Equals(other.PlanarSpeed) && IsRunning == other.IsRunning && Vertical == other.Vertical;
     }
 }

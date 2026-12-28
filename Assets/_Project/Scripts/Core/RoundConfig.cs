@@ -48,9 +48,12 @@ namespace Chameleon.Core
         [Min(1)] public float BaitCooldown = 6;
         [Header("Actions")]
         [Min(.05f)] public float ReachSeconds = .45f;
-        [Min(.05f)] public float RaiseCamera = .22f;
-        [Min(.02f)] public float FlashDuration = .12f;
-        [Min(.05f)] public float LowerCamera = .28f;
+        [Min(.05f)] public float RaiseCamera = .3f;
+        [Min(.02f)] public float FlashDuration = .22f;
+        [Min(.05f)] public float LowerCamera = .42f;
+        [Min(.01f)] public float FlashSize = .43f;
+        [Min(.1f)] public float FlashRange = 5.5f;
+        [Min(0)] public float FlashIntensity = 1.65f;
         [Header("Feedback")]
         [Range(.03f, .3f)] public float PreviewInterval = .08f;
         [Min(.1f)] public float NoticeSeconds = 2.5f;

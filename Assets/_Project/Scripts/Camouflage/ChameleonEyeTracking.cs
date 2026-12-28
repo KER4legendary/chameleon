@@ -67,7 +67,7 @@ namespace Chameleon.Camouflage
                 _left.Restore(); _right.Restore(); ResetTongue(); CloseEyes(0); return;
             }
             if (_morph.IsOwner && _morph.NetworkObject.IsPlayerObject)
-                _morph.PublishPose(_heldFrame == Time.frameCount, _motion && _motion.LocalInput?.BreathHeld == true,
+                _morph.PublishPose(_heldFrame == Time.frameCount, _motion && _motion.HoldingBreath,
                     _left.Angles, _right.Angles);
             var posture = _morph.Pose;
             // While peeking the separate observation eyes open at the validated socket.

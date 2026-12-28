@@ -24,7 +24,7 @@ namespace Chameleon.Players
             _capture = GetComponent<PlayerCapture>();
         }
 
-        internal void Publish(float measuredSpeed, bool running)
+        internal void Publish(float measuredSpeed, bool running, VerticalPhase vertical = VerticalPhase.Grounded)
         {
             if (!IsSpawned || !IsOwner)
                 return;
@@ -36,7 +36,8 @@ namespace Chameleon.Players
                 Pitch = _controller.AimPitch,
                 ReleaseVersion = _capture ? _capture.ReleaseVersion : 0,
                 PlanarSpeed = measuredSpeed,
-                IsRunning = running
+                IsRunning = running,
+                Vertical = vertical
             };
             if (!_motion.Value.Equals(next))
                 _motion.Value = next;

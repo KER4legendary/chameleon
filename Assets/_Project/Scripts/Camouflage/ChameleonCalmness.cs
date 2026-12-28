@@ -19,7 +19,7 @@ namespace Chameleon.Camouflage
         public CalmnessConfig Config => _config;
         public float Calmness => Controls || !IsSpawned ? _precise : Decode(_encoded.Value);
         public byte EncodedCalmness => _encoded.Value;
-        public bool IsHoldingBreath => Controls && (_motor.enabled || (_player.Capture && _player.Capture.Mask.IsProp)) && _player.LocalInput?.BreathHeld == true;
+        public bool IsHoldingBreath => Controls && (_motor.enabled || _player.Sheltered) && _player.HoldingBreath;
         public float SpeedMultiplier => IsHoldingBreath ? _config.BreathMoveMultiplier : 1f;
 
         private void Awake()

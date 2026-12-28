@@ -8,14 +8,20 @@ namespace Chameleon.Camp
     [DefaultExecutionOrder(110), RequireComponent(typeof(RoundDirector))]
     public sealed class CampSound : MonoBehaviour
     {
-        [SerializeField] private AudioClip _music, _step, _twitch;
-        [SerializeField] private AudioClip[] _cues;
+        [SerializeField] private AudioClip _music, _twitch, _jump, _landing, _splash, _netSwipe;
+        [SerializeField] private AudioClip[] _steps, _cues;
         private RoundDirector _match;
         private AudioSource _track, _ui;
         private readonly AudioSource[] _pool = new AudioSource[14];
         private readonly Dictionary<ulong, Rhythm> _beats = new Dictionary<ulong, Rhythm>();
         private int _next;
-        private class Rhythm { public float Travel, Rustle; public int Contacts; }
+        private bool _swinging;
+        private class Rhythm
+        {
+            public float Travel, Rustle;
+            public int Contacts, NextStep;
+            public VerticalPhase Vertical;
+        }
 
         private void Awake()
         {
@@ -49,17 +55,18 @@ namespace Chameleon.Camp
         private void OnDisable() { _match.Sound -= Cue; _match.Closed -= Stop; Stop(); }
         private void Stop()
         {
-            if (_track) _track.Stop();
+            if (_track) { _track.Stop(); _track.volume = 0; }
             if (_ui) _ui.Stop();
             foreach (var source in _pool) if (source) source.Stop();
             _beats.Clear();
+            _swinging = false;
         }
 
-        internal void Play(AudioClip clip, Vector3 at, float volume)
+        internal void Play(AudioClip clip, Vector3 at, float volume, float pitch = 1)
         {
             var source = _pool[_next++ % _pool.Length];
             source.transform.position = at;
-            source.pitch = .95f + .1f * Mathf.Repeat(_next * .618f, 1);
+            source.pitch = pitch * (.95f + .1f * Mathf.Repeat(_next * .618f, 1));
             source.clip = clip;
             source.volume = volume;
             source.Play();
@@ -72,19 +79,33 @@ namespace Chameleon.Camp
             else Play(clip, from, .9f);
         }
 
-        private void Foley(ulong id, ChameleonController player, float calm, float gain = 1)
+        private void Foley(ulong id, ChameleonController player, float calm)
         {
-            if (!_beats.TryGetValue(id, out var beat)) _beats[id] = beat = new Rhythm();
-            // The stride component supplies actual contact transitions. Keep distance for unrigged probes.
+            var motion = player.Motion;
             var gait = player.Stride ? player.Stride.Motion : default;
-            if (!player.Stride) beat.Travel += player.Motion.PlanarSpeed * Time.deltaTime;
+            if (!_beats.TryGetValue(id, out var beat))
+                _beats[id] = beat = new Rhythm { Contacts = gait.Contacts, Vertical = motion.Vertical };
+            Vector3 feet = player.transform.position;
+            float pitch = player.Hunter ? .81f : 1.12f;
+            bool grounded = motion.Vertical == VerticalPhase.Grounded;
+            bool landed = grounded && (beat.Vertical == VerticalPhase.Rising || beat.Vertical == VerticalPhase.Falling);
+            if (motion.Vertical == VerticalPhase.Rising && beat.Vertical != motion.Vertical)
+                Play(_jump, feet, .52f, pitch);
+            if (landed)
+                Play(WaterZone.Submerged(feet) ? _splash : _landing, feet, .62f, pitch);
+            beat.Vertical = motion.Vertical;
+
+            // The stride component supplies actual contact transitions. Keep distance for unrigged probes.
+            if (!player.Stride && grounded) beat.Travel += motion.PlanarSpeed * Time.deltaTime;
             bool step = player.Stride ? gait.Contacts > beat.Contacts : beat.Travel >= _match.Config.StepLength;
             beat.Contacts = gait.Contacts;
-            if (step)
+            if (landed) beat.Travel = 0;
+            if (step && grounded && !landed && gait.Landing <= 0)
             {
                 beat.Travel %= _match.Config.StepLength;
-                float volume = (player.Motion.IsRunning ? .57f : .28f) * (1 - .6f * gait.Hidden);
-                Play(_step, player.transform.position, volume * gain);
+                var clip = WaterZone.Submerged(feet) ? _splash : _steps[beat.NextStep++ % _steps.Length];
+                float volume = (motion.IsRunning ? .5f : .29f) * (1 - .6f * gait.Hidden);
+                Play(clip, feet, volume, pitch * (motion.IsRunning ? 1.09f : 1));
             }
             beat.Rustle += Time.deltaTime * (1 - calm);
             if (beat.Rustle >= _match.Config.TwitchInterval)
@@ -107,16 +128,22 @@ namespace Chameleon.Camp
             if (!_track.isPlaying) _track.Play();
             var hunter = _match.Actors.Hunter;
             Foley(ulong.MaxValue, hunter.Movement, 1);
+            // Hit rises on the forward stroke of the replicated swing, including misses.
+            bool swinging = hunter.SwingPose.Hit > 0;
+            if (swinging && !_swinging) Play(_netSwipe, hunter.Position, .68f);
+            _swinging = swinging;
             float risk = _match.Suspicious ? 1f : 0;
             foreach (var actor in _match.Actors.Players.Values)
             {
                 if (!actor || !actor.IsSpawned) continue;
-                if (actor.IsFree && !actor.Mask.IsProp) Foley(actor.ActorId, actor.Movement, actor.Calm, 1);
+                if (actor.IsFree && !actor.Mask.IsProp) Foley(actor.ActorId, actor.Movement, actor.Calm);
+                else _beats.Remove(actor.ActorId);
                 if (!actor.IsOwner) continue;
                 risk = Mathf.Max(risk, actor.IsFree ? 1 - Vector3.Distance(hunter.Position, actor.Center) /
                     _match.Config.MusicRange : 1);
             }
-            _track.volume = Mathf.MoveTowards(_track.volume, .05f + risk * .43f, Time.deltaTime * .35f);
+            float target = Mathf.Lerp(.19f, .28f, risk) * MenuPreferences.MusicVolume * .01f;
+            _track.volume = Mathf.MoveTowards(_track.volume, target, Time.deltaTime * .35f);
         }
     }
 }

@@ -46,10 +46,13 @@ namespace Chameleon.Poacher
             var swing = _owner.SwingPose;
             var stride = player.Stride.Motion;
             float sway = .017f * Mathf.Sin(stride.Phase * 2 * Mathf.PI) * stride.Weight;
+            float bounce = .046f * stride.Airborne - .058f * stride.Landing;
             float use = Mathf.Max(_inspect, Mathf.Max(_place, player.Stride.ReachWeight));
             Vector3 left = new Vector3(-.29f + .115f * use, -.245f + .1f * use + sway, .41f + .19f * use);
             Vector3 right = new Vector3(.29f - .11f * swing.Hit, -.21f + .11f * swing.Draw - sway - .04f * _carry,
                 .45f + .18f * swing.Hit - .045f * swing.Draw);
+            left.y += bounce;
+            right.y += bounce;
             Quaternion grip = Quaternion.Euler(16 - 17 * swing.Draw + 26 * swing.Hit + 8 * swing.Follow + 12 * _carry,
                 13 - 16 * swing.Hit, -8 + 14 * swing.Draw);
 

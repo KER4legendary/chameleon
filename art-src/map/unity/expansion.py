@@ -125,6 +125,21 @@ def tr(name):
     return u.local(next(row[-1] for row in u.nodes if row[1]==name)+1)
 
 
+def sound_fields():
+    def clip(name):
+        return u.ref(u.P/'Audio'/(name+'.wav'),8300000,3)
+    steps = ['Steps', 'StepDirt', 'StepLeaves', 'StepTrail']
+    cues = ['Shutter','Deposit','Key','Food','Siren','Knock','Safe','Launch','Explosion','CabinHinge','NetSnap']
+    return f"""  _music: {u.ref(u.P/'Audio'/'Grove.ogg',8300000,3)}
+  _twitch: {clip('Twitch')}
+  _jump: {clip('Jump')}
+  _landing: {clip('Landing')}
+  _splash: {clip('Splash')}
+  _netSwipe: {clip('NetSwipe')}
+  _steps:
+"""+''.join('  - '+clip(name)+'\n' for name in steps)+'  _cues:\n'+''.join('  - '+clip(name)+'\n' for name in cues)
+
+
 def scripts():
     import book, effects
     import insects
@@ -142,15 +157,8 @@ def scripts():
     controls=f"""  _feed: {config('RoundFeed')}
   _camera: {{fileID: 1707069598}}
 """
-    def clip(name):
-        return u.ref(u.P/'Audio'/(name+'.wav'),8300000,3)
-    sound=f"""  _music: {clip('Pursuit')}
-  _step: {clip('Steps')}
-  _twitch: {clip('Twitch')}
-  _cues:
-"""+''.join('  - '+clip(name)+'\n' for name in ['Shutter','Deposit','Key','Food','Siren','Knock','Safe','Launch','Explosion','CabinHinge'])
     return [u.script('Core/RoundDirector',fields),u.script('Core/RoundClient',controls),
-            u.script('UI/RoundHud','  _feed: '+config('RoundFeed')+'\n'),u.script('Camp/CampSound',sound),
+            u.script('UI/RoundHud','  _feed: '+config('RoundFeed')+'\n'),u.script('Camp/CampSound',sound_fields()),
             u.script('Core/LobbySync',''),
             u.script('Camp/CabinDoor',f"  _hinge: {tr('Cabin Door')}\n"),insects.script(),book.world(),effects.script()]
 

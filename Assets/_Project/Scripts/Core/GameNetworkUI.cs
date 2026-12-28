@@ -517,7 +517,7 @@ namespace Chameleon.Core
             bool options = page == MenuPage.Settings;
             float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f);
             if (scale <= 0f) return;
-            float height = options ? 575 : 216;
+            float height = options ? 643 : 216;
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             GUI.BeginGroup(new Rect(58, (Screen.height / scale - height) * .5f, 432, height));
@@ -540,9 +540,10 @@ namespace Chameleon.Core
                 Text(26, 423, 215, "Звуки кнопок", Cream, true);
                 if (Button(new Rect(248,415,158,40),MenuPreferences.Clicks ? "Включено" : "Выключено"))
                     MenuPreferences.ToggleClicks();
-                Text(26, 463, 380, Application.isEditor ? "Полный экран применяется в сборке." :
+                MenuPreferences.SetMusicVolume(Adjust(474, "Музыка в лагере", MenuPreferences.MusicVolume, 0, 100));
+                Text(26, 535, 380, Application.isEditor ? "Полный экран применяется в сборке." :
                     "При возврате в меню настройки сохранятся.", Muted);
-                if (Button(new Rect(26, 502, 380, 48), "Готово", true)) CloseSettings();
+                if (Button(new Rect(26, 570, 380, 48), "Готово", true)) CloseSettings();
             }
             else
             {
@@ -575,9 +576,9 @@ namespace Chameleon.Core
             Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
             Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
             if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска       Q   Поза в укрытии", Leaf);
-            Text(26, 178, 372, "WASD   Ходьба       Shift   Бег       Мышь   Обзор", Cream);
+            Text(26, 178, 372, "WASD  Ходьба   Shift  Бег   Пробел  Прыжок   Мышь  Обзор", Cream);
             Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Маскировка       E   Снять", Cream);
-            Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Выглянуть     Пробел   Дыхание", Cream);
+            Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Выглянуть     Ctrl   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
                 "X Фото   R Улики и ключ   G Дверь   H Предметы", Cream);
             if (Camp) Text(26, 289, 372, _hunter ?

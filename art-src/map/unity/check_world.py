@@ -83,16 +83,26 @@ def check():
     art={re.search('guid: (.*)',p.read_text())[1]:p.with_suffix('') for p in (P/'Art/Camp').glob('*.asset.meta')}
     ids=set(re.findall(r'^--- !u!\d+ &(\d+)',scene,re.M))
     assert set(re.findall(r'\{fileID: (-?\d+)\}',scene)) <= ids|{'0'}
-    assert 'ProtocolVersion: 16' in scene
+    assert 'ProtocolVersion: 17' in scene
     for key,name in [('_photoBody','Field camera'),('_flash','Shutter flash'),
                      ('_glove','Hunter glove'),('_handNet','Hunter hand net')]:
         guid=re.search(key+r': \{fileID: 4300000, guid: (\w+),',scene)[1]
         assert art[guid].stem==name and art[guid].is_file(),name
-    shutter=P/'Audio/Shutter.wav'
-    guid=re.search('guid: (.*)',shutter.with_suffix('.wav.meta').read_text())[1]
-    assert scene.split('  _cues:\n')[1].splitlines()[0].find(guid)>=0
-    with wave.open(str(shutter),'rb') as clip:
-        assert clip.getnchannels()==1 and clip.getnframes()>0
+    assert np.ptp(vertices(P/'Art/Camp/Field camera.asset')[:,0]) > .76
+    def audio_guid(name):
+        path=P/'Audio'/name
+        if path.suffix=='.wav':
+            with wave.open(str(path),'rb') as clip:
+                assert clip.getnchannels()==1 and clip.getframerate()==24000 and clip.getnframes()>0,name
+        else:
+            assert path.read_bytes()[:4]==b'OggS'
+        return re.search('guid: (.*)',path.with_suffix(path.suffix+'.meta').read_text())[1]
+    for key,name in dict(_music='Grove.ogg',_twitch='Twitch.wav',_jump='Jump.wav',_landing='Landing.wav',
+                         _splash='Splash.wav',_netSwipe='NetSwipe.wav').items():
+        assert audio_guid(name) in field(scene,key),name
+    for key,names in [('_steps',['Steps','StepDirt','StepLeaves','StepTrail']),
+                      ('_cues',['Shutter','Deposit','Key','Food','Siren','Knock','Safe','Launch','Explosion','CabinHinge','NetSnap'])]:
+        assert re.findall(r'guid: ([a-f0-9]{32})',field(scene,key))==[audio_guid(n+'.wav') for n in names],key
     assert '_recorder:' not in scene and 'm_Name: Recorder' not in scene
     for key,count in dict(_bits=10,_sounds=19,_spots=50,_returns=76,_traps=7,_sites=8,
                           _fixtures=6,_lights=2,_hands=2,_evidenceSpots=6).items():

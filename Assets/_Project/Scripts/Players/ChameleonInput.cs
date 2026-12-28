@@ -7,7 +7,7 @@ namespace Chameleon.Players
     public sealed class ChameleonInput : IDisposable
     {
         private readonly InputActionMap _actions = new InputActionMap("Chameleon");
-        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath, _interact, _pose;
+        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath, _interact, _pose, _jump;
 
         public static bool Suspended { get; set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -23,7 +23,8 @@ namespace Chameleon.Players
         public bool PosePressed => !Suspended && _pose.WasPressedThisFrame();
         public bool CancelMaskPressed => !Suspended && _cancelMask.WasPressedThisFrame();
         public bool HoldEyesHeld => !Suspended && _holdEyes.IsPressed();
-        public bool BreathHeld => !Suspended && _holdBreath.IsPressed();
+        public bool JumpPressed => !Suspended && _jump.WasPressedThisFrame();
+        public bool BreathHeld(bool sheltered) => !Suspended && (_holdBreath.IsPressed() || sheltered && _jump.IsPressed());
 
         public ChameleonInput()
         {
@@ -41,7 +42,9 @@ namespace Chameleon.Players
             _cancelMask = _actions.AddAction("CancelMask", InputActionType.Button, "<Keyboard>/e");
             _holdEyes = _actions.AddAction("HoldEyes", InputActionType.Button, "<Mouse>/rightButton");
             _interact = _actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");
-            _holdBreath = _actions.AddAction("HoldBreath", InputActionType.Button, "<Keyboard>/space");
+            _jump = _actions.AddAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            _holdBreath = _actions.AddAction("HoldBreath", InputActionType.Button, "<Keyboard>/leftCtrl");
+            _holdBreath.AddBinding("<Keyboard>/rightCtrl");
         }
 
         public void Enable() => _actions.Enable();

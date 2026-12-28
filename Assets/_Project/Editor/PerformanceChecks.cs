@@ -17,6 +17,51 @@ namespace Chameleon.EditorTools
             ++_count;
         }
 
+        private static void CheckJump(ChameleonConfig cfg, int fps)
+        {
+            float dt = 1f / fps, height = 0, peak = 0;
+            var jump = new JumpMotion();
+            var gait = new CharacterPerformance();
+            var input = new MotionInput { Speed = cfg.RunSpeed };
+            gait.Step(cfg, input, dt);
+            int contacts = gait.Contacts;
+            float knee = 0;
+            bool descending = false;
+            for (int i = 0; i < fps; i++)
+            {
+                // Press again in the air. Neither the trajectory nor the foot contacts should change.
+                height += jump.Displacement(cfg, i == 0, i == 0 || i == fps / 5, dt);
+                jump.Resolve(height <= 0 ? CollisionFlags.Below : CollisionFlags.None, cfg);
+                if (jump.Phase == VerticalPhase.Grounded) break;
+                peak = Mathf.Max(peak, height);
+                descending |= jump.Phase == VerticalPhase.Falling;
+                input.Vertical = jump.Phase;
+                knee = Mathf.Max(knee, gait.Step(cfg, input, dt).KneeL);
+            }
+            Check(Mathf.Abs(peak - cfg.JumpHeight) < .006f, "jump height " + fps);
+            Check(descending && jump.Phase == VerticalPhase.Grounded, "land once " + fps);
+            Check(gait.Contacts == contacts && knee > 60, "tucked jump without steps " + fps);
+            input.Vertical = VerticalPhase.Grounded;
+            gait.Step(cfg, input, dt);
+            Check(gait.Landing > 0, "landing response " + fps);
+            for (int i = 0; i < fps; i++) gait.Step(cfg, input, dt);
+            Check(gait.Landing == 0 && gait.Contacts > contacts, "resume gait " + fps);
+            Check(jump.Displacement(cfg, true, true, dt) > 0, "next jump " + fps);
+            jump.Resolve(CollisionFlags.Above, cfg);
+            Check(jump.Phase == VerticalPhase.Falling && jump.Displacement(cfg, false, true, dt) < 0,
+                "ceiling stops ascent " + fps);
+            input = new MotionInput { Vertical = VerticalPhase.Falling };
+            gait.Step(cfg, input, dt);
+            gait.Step(cfg, new MotionInput { Vertical = VerticalPhase.Rope }, dt);
+            Check(gait.Landing == 0, "grabbing a rope is not a landing " + fps);
+            gait.Step(cfg, input, dt);
+            gait.Step(cfg, new MotionInput { Capture = PlayerCaptureState.Caught }, dt);
+            Check(gait.Landing == 0, "capture interrupts flight " + fps);
+            gait.Step(cfg, input, dt);
+            gait.Step(cfg, new MotionInput { Mask = 1 }, dt);
+            Check(gait.Landing == 0, "shelter interrupts flight " + fps);
+        }
+
         [MenuItem("Chameleon/Camp/Check character motion")]
         public static void Validate()
         {
@@ -27,6 +72,7 @@ namespace Chameleon.EditorTools
             {
                 foreach (int fps in new[] { 24, 30, 60, 120, 144 })
                 {
+                    CheckJump(cfg, fps);
                     float dt = 1f / fps;
                     var motion = new CharacterPerformance();
                     var input = new MotionInput { Speed = cfg.RunSpeed };
@@ -50,6 +96,9 @@ namespace Chameleon.EditorTools
                     for (int i = 0; i < fps; i++) motion.Step(cfg, input, dt);
                     Check(motion.Contacts == count, "no footsteps during carry " + fps);
                 }
+                var rising = new LocomotionSnapshot { Vertical = VerticalPhase.Rising };
+                Check(!rising.Equals(default) && !rising.Equals(new LocomotionSnapshot { Vertical = VerticalPhase.Falling }),
+                    "replicate jump transitions even at rest");
                 var gestures = new CharacterPerformance();
                 var photo = gestures.Step(cfg, new MotionInput { Camera = 1 }, .016f);
                 Check(photo.ArmL.x < -80 && photo.ArmR.x < -80 && photo.ArmL.y > 0 && photo.ArmR.y < 0,

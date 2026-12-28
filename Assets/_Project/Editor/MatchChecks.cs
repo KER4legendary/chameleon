@@ -110,7 +110,9 @@ namespace Chameleon.EditorTools
             if (Field(cell, "_returns").arraySize < 32 || Field(cell, "_traps").arraySize != 7)
                 throw new InvalidOperationException("Missing release sites or traps.");
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
-            foreach (string key in new[] { "_step", "_twitch", "_music" }) Link<AudioClip>(audio, key);
+            Links(audio, "_steps", 4);
+            foreach (string key in new[] { "_jump", "_landing", "_netSwipe", "_splash", "_twitch", "_music" })
+                Link<AudioClip>(audio, key);
             Link<Camera>(client, "_camera");
             if (Link<CaptureEvents>(cell, "_events") != Link<CaptureEvents>(root, "_events") ||
                 Link<RoundFeed>(client, "_feed") != Link<RoundFeed>(root.GetComponent<RoundHud>(), "_feed"))
