@@ -19,6 +19,10 @@ namespace Chameleon.Camouflage
         [Min(.01f)] public float ExitSearch = 1.25f;
         [Min(.01f)] public float MaxLevelChange = 0.36f;
         [Min(.01f)] public float MapLimit = 49f;
+        [Header("Surface cling")]
+        [Min(.1f)] public float SurfaceReach = 1.5f;
+        [Min(.1f)] public float DropperReach = 1.25f;
+        [Range(0, 1)] public float MaxNormalY = .55f;
         [Min(.05f)] public float PoseSeconds = .38f;
         [Header("Observation")]
         [Min(.01f)] public float OpenSeconds = 0.25f;

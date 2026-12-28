@@ -1,7 +1,8 @@
 namespace Chameleon.Camouflage
 {
     public enum CamoState { Normal, ColorCamouflage, EnteringObject, ObjectHidden, ObjectPeeking, LeavingObject, Revealed,
-        Morphing, Hidden // Boot and Glade only
+        Morphing, Hidden, // Boot and Glade only
+        Clinging, Detaching
     }
 
     public interface ICamouflage

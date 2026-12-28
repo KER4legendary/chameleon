@@ -9,9 +9,12 @@ from expansion import EVIDENCE_SPOTS
 import unity_scene as u
 
 # Fixed, bulky floor props must stop the motor and camera. Keep foliage, small
-# items and randomized groups as picking triggers so they cannot seal a path.
+# items and soft bedding as picking triggers. Shuffled slots already reserve the largest footprint.
 SOLID_PROPS = {'Seat', 'Chair', 'Crate', 'Basket', 'Drum', 'Cart', 'Hive', 'Tank', 'Milk',
-               'Dummy', 'Grain', 'Straw', 'Potatoes', 'Firewood', 'Pot', 'Bucket'}
+               'Dummy', 'Grain', 'Straw', 'Potatoes', 'Firewood', 'Pot', 'Bucket', 'Pack', 'Case',
+               'Box', 'Battery', 'Pallet', 'Tyre', 'Fuel', 'Jack', 'Traffic', 'Produce', 'Can',
+               'Tools', 'Pail', 'Coil', 'Smoker', 'Lantern'}
+MESH_PROPS = {'Tyre', 'Drum', 'Chair', 'Seat', 'Cart', 'Tank', 'Jack', 'Traffic', 'Tools', 'Pail', 'Coil', 'Smoker', 'Lantern'}
 normals={}
 groups=[]
 used=set()
@@ -46,9 +49,9 @@ def item(key,x,y,scale=1,yaw=0,z=None,variable=False):
     used.add(key)
     if z is None:z,normal=surface(x,y)
     place('Round props' if variable else 'Collectibles',name+' '+str(len(u.masks)+1),x,y,name,yaw,scale,
-          [((lo+hi)*.5,np.maximum(hi-lo,.09))],(label,'OakWood','a86638'),z=z,mat=mat,bake_shadow=False)
+          'mesh' if key in MESH_PROPS else [((lo+hi)*.5,np.maximum(hi-lo,.09))],(label,'OakWood','a86638'),z=z,mat=mat,bake_shadow=False)
     parts=u.nodes[-1][-2]
-    if variable or key not in SOLID_PROPS:
+    if key not in SOLID_PROPS:
         parts[2]=(65,parts[2][1].replace('m_IsTrigger: 0','m_IsTrigger: 1'))
     footprints.append((x,y,scale*max(np.linalg.norm(p[:,:2],axis=1))))
     ref=u.local(u.nodes[-1][-1]+1+len(parts))
@@ -116,7 +119,7 @@ def populate():
         ('Hive',-25.525,8.925,.8,0),('Smoker',-26.39,11.115,1,.918),
         ('Honey',-27,10.994,1,.918),('Sawdust',21.321,-8.509,1,0),
         ('Axe',20.46,-5.87,.86,.959),('Tools',21.561,-5.966,.674,.959),
-        ('Pail',-30.526,-15.483,1,.10),('Net',-29.459,-13.21,.744,.10),
+        ('Pail',-30.65,-15.235,.82,.10),('Net',-29.459,-13.21,.744,.10),
         ('Float',-30.48,-12.226,.784,.10),('Basket',-28.843,-9.865,1,0),
         ('Chair',-31.314,-10.475,.82,0),('Fuel',-1.21,-33.145,.89,0),
         ('Tyre',.471,-32.757,1,0),('Tank',-.754,-32.262,1,0),

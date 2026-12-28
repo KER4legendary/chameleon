@@ -100,7 +100,7 @@ namespace Chameleon.UI
                 }
                 Label(w/2-210, y+55, 420, _view.Eyes ? "Глаза видны охотнику  ·  Пробел  Дыхание" : "Удерживай ПКМ, чтобы выглянуть",
                     _view.Eyes ? Honey : Leaf, 16, true);
-                Label(w/2-210, y+79, 420, "Q  Поза · " + _view.Mask + "      E / ЛКМ  Выйти", Mist, 14, true);
+                Label(w/2-210, y+79, 420, "E / ЛКМ   Выйти из предмета", Mist, 14, true);
             }
             else
             {
@@ -118,7 +118,7 @@ namespace Chameleon.UI
                     $"С собой   {local.Pocket}     /     Сдано   {local.Delivered}",Paper,14);
                 if (!_view.Hunter && !_view.Captive)
                 {
-                    string camera = s.Phase != RoundPhase.CaseBuilding ? "Камера выключена" :
+                    string camera = _view.Clinging ? "На поверхности" : s.Phase != RoundPhase.CaseBuilding ? "Камера выключена" :
                         _view.Ready > 0 ? "Камера заряжается" : "X   Снимок";
                     Label(32, y+103, 265, camera +
                         (local.Key != 0 ? "    •   Ключ" : ""), Honey, 14);
@@ -188,10 +188,21 @@ namespace Chameleon.UI
             Box(16, y, 286, 33, Ink);
             var pigment = _view.Pigment;
             pigment.a = 1;
-            Box(28, y+10, 13, 13, _view.Colored ? pigment : Mist);
-            Label(49, y+2, 245, _view.Colored ? "C   Окраска включена   ·   ∞" : "C   Принять цвет поверхности",
+            if (_view.Clinging)
+            {
+                Box(w/2-5, h/2-5, 10, 10, Paper);
+                Box(w/2-4, h/2-4, 8, 8, pigment);
+            }
+            Box(28, y+10, 13, 13, _view.Clinging || _view.Colored ? pigment : Mist);
+            Label(49, y+2, 245, _view.Clinging ? "ЛКМ   Взять цвет под прицелом" : _view.Colored ? "C   Окраска включена   ·   ∞" : "C   Принять цвет поверхности",
                 _view.Colored ? Leaf : Mist, 14);
             y += 38;
+            if (!_view.Clinging)
+            {
+                Box(16, y, 286, 33, Ink);
+                Label(32, y+2, 260, "V   Прижаться к поверхности", Leaf, 14);
+                y += 38;
+            }
             float seconds = _view.MaskSeconds;
             bool snack = _view.MealGain > 0;
             bool guide = _view.FlySide != null;

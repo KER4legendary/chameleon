@@ -14,7 +14,7 @@ namespace Chameleon.Players
 
     public struct MotionInput
     {
-        public float Speed, Yaw, Mask, Time, Reach, Camera, Lean;
+        public float Speed, Yaw, Mask, Time, Reach, Camera;
         public bool Hunter, Carry, HeldBreath;
         public VerticalPhase Vertical;
         public PlayerCaptureState Capture;
@@ -110,7 +110,7 @@ namespace Chameleon.Players
                 Lift = cfg.HipShift * _caught * effort,
                 Chest = new Vector3(lean + 1.65f * air + Hidden * 15 + 14 * _caged - 12 * _caught + 6 * _carry +
                     20 * _place + 25 * _inspect + 10 * reach, twist + _caught * wave * 16 + 9 * reach,
-                    roll + _carry * 6 + _caught * effort * 7 + 11 * input.Lean),
+                    roll + _carry * 6 + _caught * effort * 7),
                 Head = new Vector3(-lean * .68f - Hidden * 11 - 2 * air + 6 * _caged + _inspect * 12 + _place * 14,
                     -twist + Turn * 15 + _inspect * 14 * Mathf.Sin(input.Time * 5), -roll * .65f - 5 * _carry),
                 ArmL = new Vector3(arm + 2 * air - 53 * reach - 30 * _place - 20 * _inspect - _caught * (58 + 28 * wave),
@@ -144,14 +144,6 @@ namespace Chameleon.Players
                 p.ElbowR = Mathf.Lerp(p.ElbowR, -12, input.Camera);
                 p.Head = Vector3.Lerp(p.Head, new Vector3(6, 0, -4), input.Camera);
                 p.Chest *= 1 - .85f * input.Camera;
-            }
-            if (input.Lean != 0)
-            {
-                p.ArmL.x -= 36 * input.Lean;
-                p.ArmR.x += 36 * input.Lean;
-                p.KneeL += 18 * input.Lean;
-                p.KneeR -= 18 * input.Lean;
-                p.Head.z -= 20 * input.Lean;
             }
             if (input.Hunter)
             {

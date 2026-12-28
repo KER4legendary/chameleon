@@ -73,9 +73,12 @@ namespace Chameleon.EditorTools
                 for (int j = 0; j < items.arraySize; j++)
                 {
                     var item = items.GetArrayElementAtIndex(j).objectReferenceValue as MaskTarget;
-                    if (!item || !item.GetComponent<Collider>().isTrigger || !shuffled.Add(item) ||
+                    if (!item || !item.TryGetComponent<Collider>(out var shape) || !shape.enabled || !shuffled.Add(item) ||
                         normals.GetArrayElementAtIndex(j).vector3Value.normalized.y < .9f)
-                        throw new InvalidOperationException("Duplicate, solid or unsafe round prop.");
+                        throw new InvalidOperationException("Duplicate, missing or unsafe round prop.");
+                    if (shape.isTrigger && (item.name.StartsWith("Prop Crate ") || item.name.StartsWith("Prop Drum ") ||
+                        item.name.StartsWith("Prop Chair ") || item.name.StartsWith("Prop Cart ")))
+                        throw new InvalidOperationException("Walk-through obstacle " + item.name);
                 }
             }
             if (targets.Length - groups.arraySize < 250 || targets.Length > 300 || shuffled.Count < targets.Length / 4)

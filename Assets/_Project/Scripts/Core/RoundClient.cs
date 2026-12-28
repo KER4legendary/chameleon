@@ -107,7 +107,7 @@ namespace Chameleon.Core
             _view.Players = actors.Players.Count;
             _view.Stamina = actor ? actor.Movement.Stamina : 0;
             _view.Exhausted = actor && actor.Movement.Exhausted;
-            _view.Disguised = false;
+            _view.Clinging = _view.Disguised = false;
             _view.Shelter = null;
             _view.Suspicious = _match.Suspicious;
             _view.Arrest = state.HoldStart < 0 ? 0 : Mathf.Clamp01((float)(_match.Now - state.HoldStart) / _config.ArrestSeconds);
@@ -126,7 +126,7 @@ namespace Chameleon.Core
             _view.Ready = Remaining(_view.Local.CameraReady);
             _view.Photo = _lastPhoto;
             _view.HasPhoto = _lastPhoto && (_view.ShowScore || _match.Now < _noticeUntil) && actor && actor.IsFree;
-            if (!_match.Ended && actor && actor.IsFree && (active || actor.Mask.IsProp)) Explore(actor, kb);
+            if (!_match.Ended && actor && actor.IsFree && (active || actor.Mask.Immobilized)) Explore(actor, kb);
             else { _typing = false; _view.Mask = null; _view.Potential = 0; }
             if (active && (!actor || actor.IsFree) && !_typing && !_view.ShowScore && _match.Door)
             {
@@ -163,7 +163,7 @@ namespace Chameleon.Core
 
         private void Explore(PlayerCapture actor, Keyboard kb)
         {
-            if (actor.Mask.IsProp)
+            if (actor.Mask.Immobilized)
             {
                 _typing = false;
                 AimFeedback(actor, kb);
@@ -224,10 +224,13 @@ namespace Chameleon.Core
             }
         }
 
+        private static readonly string[] Poses =
+            { "Звезда", "Лапы вверх", "Присед", "Обхват", "Диагональ", "Клубок" };
+
         private void AimFeedback(PlayerCapture actor, Keyboard kb)
         {
             var mask = actor.Mask;
-            bool available = !mask.IsProp && _view.Round.Phase == RoundPhase.CaseBuilding && _view.Ready <= 0;
+            bool available = !mask.Immobilized && _view.Round.Phase == RoundPhase.CaseBuilding && _view.Ready <= 0;
             bool shoot = available && kb.xKey.wasPressedThisFrame;
             if (!available) _view.Potential = 0;
             if (mask)
@@ -245,8 +248,17 @@ namespace Chameleon.Core
                 if (_view.Disguised)
                 {
                     _view.Shelter = MaskTargetRegistry.TryResolve(mask.TargetId, out var item) ? item.DisplayName : "Укрытие";
-                    _view.Mask = charge.Posture == 1 ? "Наклон влево" : charge.Posture == 2 ? "Наклон вправо" : "Прямо";
+                    _view.Mask = null;
                     _view.Eyes = mask.State == CamoState.ObjectPeeking;
+                }
+                else if (mask.IsClinging)
+                {
+                    _view.Clinging = true;
+                    _view.Pigment = mask.Cling.Dye.To;
+                    _view.Eyes = false;
+                    int pose = (int)mask.Cling.Pose;
+                    _view.Context = mask.Refusal ?? $"Q   {pose + 1}/6   {Poses[pose]}      ЛКМ   Пипетка      V / E   Отлипнуть";
+                    _view.Mask = "Глаза закрыты · Запас сохраняется";
                 }
                 else if (mask.Refusal != null) _view.Mask = mask.Refusal;
                 else if (actor.BlocksMask) _view.Mask = "Маскировка недоступна";
@@ -256,7 +268,7 @@ namespace Chameleon.Core
                     _view.Mask = _view.MaskSeconds <= 0 ? (item ? item.DisplayName + " · Нужна муха" : "Найди муху и подойди к ней") :
                         item ? "ЛКМ · Спрятаться · " + item.DisplayName : "ЛКМ · Наведи прицел на укрытие";
                 }
-                if (!_view.Disguised && _view.MaskSeconds < _view.MaskLimit && _match.Flies &&
+                if (!mask.Immobilized && _view.MaskSeconds < _view.MaskLimit && _match.Flies &&
                     _match.Flies.Nearest(actor.Center, out var fly))
                 {
                     var direction = _camera.transform.InverseTransformDirection(fly - actor.Center);

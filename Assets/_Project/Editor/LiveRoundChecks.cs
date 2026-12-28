@@ -55,26 +55,31 @@ namespace Chameleon.EditorTools
                 if (!actor.NetworkObject.IsPlayerObject)
                     throw new InvalidOperationException("Обнаружен неигровой хамелеон.");
                 var mask = actor.Mask;
-                if (!mask.IsProp) continue;
+                if (!mask.Immobilized) continue;
                 var visit = mask.Charge;
-                if (visit.Pigment.a != 255 || visit.LocalNormal.sqrMagnitude < .99f ||
-                    visit.Posture > 2 || !(mask.Eyes >= 0 && mask.Eyes <= 1) || actor.Motor.enabled)
+                var body = mask.Visual.GetComponentInChildren<SkinnedMeshRenderer>();
+                var rig = actor.GetComponent<ChameleonRig>();
+                if (!body || !rig || actor.Motor.enabled || mask.IsProp == mask.IsClinging)
                     throw new InvalidOperationException($"Некорректная маскировка игрока {actor.ActorId}.");
-                if (mask.State == CamoState.ObjectHidden || mask.State == CamoState.ObjectPeeking)
+                if (mask.IsClinging)
                 {
-                    var skin = actor.GetComponent<CamouflageSkin>();
-                    var rig = actor.GetComponent<ChameleonRig>();
-                    var body = mask.Visual.GetComponentInChildren<SkinnedMeshRenderer>();
-                    if (!skin || skin.AppliedBlend < .99f || !rig || rig.EyeL.localScale.y > .1f ||
-                        rig.EyeR.localScale.y > .1f || !body || body.forceRenderingOff != actor.IsOwner ||
-                        !MaskTargetRegistry.TryResolve(visit.Target, out var item))
-                        throw new InvalidOperationException($"Проверьте тело, глаза и цвет игрока {actor.ActorId}.");
-                    var contact = item.transform.TransformPoint(visit.LocalContact);
-                    if (Vector3.Distance(mask.Visual.position, contact) > visit.BodyScale * .45f)
-                        throw new InvalidOperationException($"Игрок {actor.ActorId} отделился от поверхности.");
+                    var c = mask.Cling;
+                    if (!mask.Support || (int)c.Pose > 5 || c.Normal.sqrMagnitude < .99f ||
+                        c.Dye.To.a != 255 || body.forceRenderingOff ||
+                        Vector3.Distance(actor.transform.position + actor.Motor.center, c.Center) > .01f ||
+                        (c.Weight(mask.Now, mask.Config) >= .999f &&
+                            (Vector3.Dot(mask.Visual.forward, -c.Normal) < .99f ||
+                            rig.EyeL.localScale.y > .1f || rig.EyeR.localScale.y > .1f)))
+                        throw new InvalidOperationException($"Проверьте контакт, окраску и глаза игрока {actor.ActorId}.");
+                    Debug.Log($"[Camp] Игрок {actor.ActorId}, поверхность {c.Surface} в {c.Point}, " +
+                        $"{c.Previous} → {c.Pose} с {c.PoseAt:F3}, цвет {c.Dye.To}, запас {mask.SecondsLeft:F2}.");
                 }
-                Debug.Log($"[Camp] Игрок {actor.ActorId}, предмет {visit.Target}, поза {visit.Posture}, " +
-                    $"цвет {visit.Pigment}, глаза {mask.Eyes:F2}.");
+                else if (mask.State == CamoState.ObjectHidden || mask.State == CamoState.ObjectPeeking)
+                {
+                    if (!body.forceRenderingOff || !MaskTargetRegistry.TryResolve(visit.Target, out _) ||
+                        mask.Eyes < 0 || mask.Eyes > 1)
+                        throw new InvalidOperationException($"В укрытии видно тело игрока {actor.ActorId}.");
+                }
             }
             Debug.Log("[Camp] Камера, роль и состояние маскировки проверены.");
         }

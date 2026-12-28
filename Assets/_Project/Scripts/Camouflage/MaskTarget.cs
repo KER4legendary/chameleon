@@ -28,15 +28,35 @@ namespace Chameleon.Camouflage
         internal bool InReach(Vector3 origin, float distance)
         {
             if (!_surface || !_surface.enabled) return false;
-            return Vector3.Distance(origin, ClosestTo(origin)) <= distance;
+            return ClosestTo(origin, out var contact) && Vector3.Distance(origin, contact) <= distance;
         }
 
-        internal Vector3 ClosestTo(Vector3 origin)
+        private bool ClosestTo(Vector3 origin, out Vector3 contact)
         {
-            if (!(_surface is MeshCollider mesh) || mesh.convex) return _surface.ClosestPoint(origin);
-            Vector3 delta = _surface.bounds.center - origin;
-            return _surface.Raycast(new Ray(origin, delta), out var hit, delta.magnitude + _surface.bounds.extents.magnitude)
-                ? hit.point : _surface.bounds.center;
+            if (!(_surface is MeshCollider mesh) || mesh.convex)
+            {
+                contact = _surface.ClosestPoint(origin);
+                return true;
+            }
+            // Non-convex colliders do not implement ClosestPoint. A ray through the centre
+            // of a chair or cart may hit only air, so sample both sides before giving up.
+            var bounds = mesh.bounds;
+            var middle = bounds.center;
+            middle.y = Mathf.Lerp(middle.y, Mathf.Clamp(origin.y, bounds.min.y, bounds.max.y), .93f);
+            var side = Vector3.Cross(Vector3.up, middle - origin).normalized;
+            float width = Vector3.Scale(side, bounds.extents).magnitude;
+            for (int i = 0; i < 4; ++i)
+            {
+                Vector3 goal = i == 0 ? middle : i == 1 ? bounds.center :
+                    bounds.center + side * (i == 2 ? width * .6f : -width * .6f);
+                var delta = goal - origin;
+                if (!mesh.Raycast(new Ray(origin, delta), out var hit, delta.magnitude + bounds.extents.magnitude))
+                    continue;
+                contact = hit.point;
+                return true;
+            }
+            contact = default;
+            return false;
         }
 
         // A table can hide the bottom edge of a visible item from a short chameleon.
@@ -45,13 +65,11 @@ namespace Chameleon.Camouflage
         {
             bool Clear(Vector3 point) => (point-origin).sqrMagnitude <= reach*reach &&
                 Poacher.CaptureQuery.Visible(origin, point, actor, transform);
-            contact = ClosestTo(origin);
-            if (Clear(contact)) return true;
-            if (!_surface.isTrigger || _surface.bounds.max.y <= origin.y) return false;
+            if (ClosestTo(origin, out contact) && Clear(contact)) return true;
+            if (_surface.bounds.max.y <= origin.y) return false;
             var high = origin;
             high.y = _surface.bounds.max.y;
-            contact = ClosestTo(high);
-            return Clear(contact);
+            return ClosestTo(high, out contact) && Clear(contact);
         }
 
         private Vector3[] _sockets;

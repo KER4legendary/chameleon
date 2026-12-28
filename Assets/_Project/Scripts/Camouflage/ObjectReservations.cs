@@ -8,11 +8,13 @@ namespace Chameleon.Camouflage
         private readonly Dictionary<ulong, (ulong actor, DisguiseCharge visit)> _visits = new();
         private uint _serial;
 
+        internal uint NextVersion() => ++_serial;
+
         public bool TryEnter(ulong actor, ref DisguiseCharge visit)
         {
             if (visit.Target == 0 || visit.Mode != CamoState.EnteringObject || _visits.ContainsKey(visit.Target))
                 return false;
-            visit.Version = ++_serial;
+            visit.Version = NextVersion();
             _visits.Add(visit.Target, (actor, visit));
             return true;
         }

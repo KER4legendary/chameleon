@@ -134,7 +134,7 @@ namespace Chameleon.Camouflage
                 bool taken = meal.ReadyAt > now;
                 PlayerCapture actor = null;
                 if (taken && (bite >= 1f || !_match.Actors.Players.TryGetValue(meal.Eater, out actor) ||
-                    !actor || !actor.IsSpawned || !actor.IsFree || actor.Mask.IsProp))
+                    !actor || !actor.IsSpawned || !actor.IsFree || actor.Mask.Immobilized))
                 {
                     _visuals[i]?.Hide();
                     continue;

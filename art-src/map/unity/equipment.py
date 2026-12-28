@@ -76,30 +76,53 @@ def flash():
 def hand(right):
     m = Mesh()
     sign = 1 if right else -1
-    leather, seam = '803e27', 'db9253'
-    m.beam((sign*.115,-.27,-.157),(0,-.038,-.014),.082,'395547',.065,n=12)
-    m.beam((sign*.024,-.093,-.055),(0,-.04,-.019),.073,'213b36',.072,n=12)
-    m.beam((sign*.007,-.055,-.032),(0,-.04,-.019),.074,'9d914e',.071,n=12)
-    m.ball((0,0,0),(.065,.09,.061),leather,12)
+    # Origin is the centre of the shaft. Both gloves live in the same forward frame.
+    # The left sleeve runs back across the chest from the forward grip.
+    leather, seam, lining = '884224', 'e7ae6a', '502819'
+    sleeve = (.14,-.265,-.26) if right else (-.52,-.41,-.32)
+    cuff = (sign*.09,-.082,-.066)
+    wrist = (sign*.053,-.017,-.027)
+    m.beam(sleeve,cuff,.092,'36554b',.067,n=16)
+    m.ball(cuff,.079,'36554b',12)
+    m.beam(cuff,wrist,.079,'203c36',.072,n=16)
+    for t,col in [(.1,'4c7161'),(.24,'21352f'),(.78,'b68a44'),(.92,'dbad5e')]:
+        def edge(u):return tuple(a+(b-a)*u for a,b in zip(cuff,wrist))
+        m.beam(edge(t),edge(t+.09),.079-.005*t,col,n=16)
+    # Padded palm, reinforcement panel, brass snap and stitched edging.
+    m.ball((sign*.043,0,-.008),(.035,.077,.054),leather,16)
+    m.ball((sign*.063,0,.008),(.017,.062,.041),lining,12)
+    m.ball((sign*.075,-.029,.026),(.008,.012,.012),'d5a24d',10)
+    for j in range(7):
+        y=-.043+.013*j
+        m.beam((sign*.066,y,.041),(sign*.066,y+.006,.041),.0018,seam,n=5)
+    # Each padded finger wraps over the top, then around the far side of the handle.
     for j in range(4):
-        z=.045-.027*j
-        x=sign*(.008-.006*j)
-        m.beam((x+sign*.042,.031,z),(x-sign*.024,.071,z+.002),.018,leather,.016,n=8)
-        m.ball((x-sign*.024,.071,z+.002),(.016,.017,.016),seam)
-    m.beam((-sign*.04,-.012,-.018),(-sign*.047,.045,.039),.026,leather,.022)
+        y=.042-.028*j
+        r=.0148-.0006*j
+        points=[(sign*x,y+i*.001,z) for i,(x,z) in enumerate(
+            [(.048,.019),(.021,.039),(-.012,.037),(-.034,.014),(-.031,-.013)])]
+        for i,pos in enumerate(points):
+            c=leather if i<3 else lining
+            m.ball(pos,r,c,8)
+            if i: m.beam(points[i-1],pos,r,c,n=8)
+        m.beam((sign*.017,y-.008,.053),(sign*.017,y+.008,.053),.0016,seam,n=5)
+    thumb=[(sign*.04,-.029,-.032),(sign*.01,-.008,-.041),
+           (-sign*.014,.024,-.036),(-sign*.032,.045,-.019)]
+    for i,pos in enumerate(thumb):
+        m.ball(pos,.019,leather,10)
+        if i:m.beam(thumb[i-1],pos,.019,leather,n=10)
     if not right:
         return m
-    # Offset hoop and taper the bag away from the reticle.
-    m.beam((0,-.128,-.046),(0,.39,.151),.019,'ad6530',.016,n=12)
-    for i in range(5):
-        d=.097+.012*i
-        m.beam((0,d,d*.38),(0,d+.01,d*.38+.004),.021,'e6b560')
-    m.beam((0,.34,.132),(0,.428,.166),.025,'465854',.021)
-    rot=turn(0,0,.96)
+    m.beam((0,-.14,0),(0,.467,0),.021,'b26c35',.017,n=16)
+    for y in [-.135,-.082,.08,.157,.316,.38]:
+        m.beam((0,y,0),(0,y+.014,0),.023,'e2ad5c',n=16)
+    m.beam((0,.388,0),(0,.465,0),.025,'465854',.021,n=16)
+    # XY ring opens upwards (+Z in authoring space), bag hangs below the rim.
     def ring(a,r,offset):
-        return rot @ [r*cos(a),r*sin(a),offset]+[0,.506,.32]
-    m.hoop((0,.506,.32),.187,.014,'db9749',rot,24)
-    levels=[(.182,0),(.168,-.065),(.147,-.129),(.118,-.18),(.077,-.218),(.009,-.238)]
+        return (r*cos(a),.65+r*sin(a),offset)
+    m.hoop((0,.65,0),.20,.013,'db9749',n=36)
+    m.hoop((0,.65,-.009),.197,.006,'674634',n=36)
+    levels=[(.197,0),(.184,-.065),(.157,-.129),(.118,-.18),(.077,-.218),(.009,-.238)]
     for i,(r,d) in enumerate(levels[:-1]):
         for j in range(16):
             a=tau*(j+(i%2)*.5)/16

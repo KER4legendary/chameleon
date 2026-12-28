@@ -7,7 +7,7 @@ namespace Chameleon.Players
     public sealed class ChameleonInput : IDisposable
     {
         private readonly InputActionMap _actions = new InputActionMap("Chameleon");
-        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath, _interact, _pose, _jump;
+        private readonly InputAction _move, _sprint, _look, _zoom, _mask, _cancelMask, _holdEyes, _holdBreath, _interact, _pose, _jump, _cling;
 
         public static bool Suspended { get; set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -20,6 +20,7 @@ namespace Chameleon.Players
         public bool MaskHeld => !Suspended && _mask.IsPressed();
         public bool InteractHeld => !Suspended && _interact.IsPressed();
         public bool MaskPressed => !Suspended && _mask.WasPressedThisFrame();
+        public bool ClingPressed => !Suspended && _cling.WasPressedThisFrame();
         public bool PosePressed => !Suspended && _pose.WasPressedThisFrame();
         public bool CancelMaskPressed => !Suspended && _cancelMask.WasPressedThisFrame();
         public bool HoldEyesHeld => !Suspended && _holdEyes.IsPressed();
@@ -38,7 +39,8 @@ namespace Chameleon.Players
             _look = _actions.AddAction("Look", InputActionType.Value, "<Mouse>/delta");
             _zoom = _actions.AddAction("Zoom", InputActionType.Value, "<Mouse>/scroll/y");
             _mask = _actions.AddAction("Mask", InputActionType.Button, "<Mouse>/leftButton");
-            _pose = _actions.AddAction("Shelter pose", InputActionType.Button, "<Keyboard>/q");
+            _cling = _actions.AddAction("Cling", InputActionType.Button, "<Keyboard>/v");
+            _pose = _actions.AddAction("Cling pose", InputActionType.Button, "<Keyboard>/q");
             _cancelMask = _actions.AddAction("CancelMask", InputActionType.Button, "<Keyboard>/e");
             _holdEyes = _actions.AddAction("HoldEyes", InputActionType.Button, "<Mouse>/rightButton");
             _interact = _actions.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");

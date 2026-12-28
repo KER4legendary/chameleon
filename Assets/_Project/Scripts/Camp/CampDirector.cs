@@ -159,6 +159,14 @@ namespace Chameleon.Camp
         {
             var target = _view.Target;
             Vector3 pivot = target.transform.position + Vector3.up * target.Config.PivotHeight;
+            var mask = target.Capture.Mask;
+            if (mask && mask.IsClinging)
+            {
+                // A short lever in front of the wall lets the player aim the dropper by orbiting.
+                _camera.nearClipPlane = mask.Config.NearClip;
+                var cling = mask.Cling;
+                pivot = cling.Point + cling.Normal * .4f;
+            }
             Vector3 direction = -_view.transform.forward;
             float distance = _view.Distance;
             float halfHeight = _camera.nearClipPlane * Mathf.Tan(_camera.fieldOfView * Mathf.Deg2Rad * .5f);

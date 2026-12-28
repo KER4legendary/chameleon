@@ -105,16 +105,21 @@ namespace Chameleon.EditorTools
                     "raise camera with both hands");
                 var reach = gestures.Step(cfg, new MotionInput { Reach = 1 }, .016f);
                 Check(reach.ArmL.x < -45 && reach.ElbowL < -15, "interact");
-                var left = gestures.Step(cfg, new MotionInput { Lean = -1 }, .016f);
-                var right = gestures.Step(cfg, new MotionInput { Lean = 1 }, .016f);
-                Check(left.Head.z > right.Head.z && left.KneeL < right.KneeL && left.KneeR > right.KneeR,
-                    "opposite shelter poses");
                 var draw = SwingPose.Sample(net.Windup * net.DrawFraction, net);
                 var contact = SwingPose.Sample(net.Windup, net);
                 var finish = SwingPose.Sample(net.Windup + net.Recovery, net);
                 Check(draw.Draw > .999f && draw.Hit < .001f, "anticipation");
                 Check(contact.Draw < .001f && contact.Hit > .999f, "impact during catch");
                 Check(finish.Draw + finish.Hit + finish.Follow == 0, "recovery");
+                foreach (float aspect in new[] { 4f/3, 16f/9, 21f/9, 32f/9 })
+                foreach (var phase in new[] { default(SwingPose), draw, contact, finish })
+                foreach (int carry in new[] { 0, 1 })
+                {
+                    var grip = HunterView.Grip(phase, aspect, 0, carry, .06f);
+                    Vector3 rim = grip.position + grip.rotation * Vector3.forward * .65f;
+                    Check(Vector3.Dot(grip.rotation * Vector3.up, Vector3.up) > .94f &&
+                        rim.z > grip.position.z + .58f && rim.y < -.12f, "forward and upright hoop");
+                }
                 var reserve = SprintReserve.Full;
                 reserve.Step(cfg, true, .5f);
                 Check(Mathf.Approximately(reserve.Level, 1 - .5f * cfg.SprintDrain), "sprint drain");

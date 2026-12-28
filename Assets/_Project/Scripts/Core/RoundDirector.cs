@@ -296,7 +296,7 @@ namespace Chameleon.Core
                 State.Phase == RoundPhase.Lobby || !_events.Players.TryGetValue(actor.OwnerClientId, out var current) ||
                 current != actor) return;
             ulong id = actor.OwnerClientId;
-            if (!actor.IsFree || actor.Mask.IsProp) return;
+            if (!actor.IsFree || actor.Mask.Immobilized) return;
             int index = Register(id);
             var file = _files[index];
             var state = State;

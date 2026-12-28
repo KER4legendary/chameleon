@@ -1,4 +1,5 @@
 using Chameleon.Core;
+using Chameleon.Camouflage;
 using Chameleon.Poacher;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ namespace Chameleon.Players
         [SerializeField] private Vector3 _sole;
         [SerializeField] private Transform _visual;
         internal Transform Visual => _visual;
+        private Vector3 _bindScale;
+        private Quaternion _handRestL, _handRestR;
         private Vector3 _visualRest, _lastPosition, _transferFrom;
         private Quaternion _visualFacing, _lastRotation, _transferRotation;
         private PlayerCaptureState _previousState;
@@ -77,6 +80,7 @@ namespace Chameleon.Players
         private void Awake()
         {
             _visualRest = _visual.localPosition;
+            _bindScale = _visual.localScale;
             _visualFacing = _visual.localRotation;
             _motor = GetComponent<ChameleonController>();
             _capture = GetComponent<PlayerCapture>();
@@ -84,6 +88,7 @@ namespace Chameleon.Players
             _net = GetComponent<NetSwing>();
             _handL = _elbowL.Find("arm_L_hand");
             _handR = _elbowR.Find("arm_R_hand");
+            if (_handL && _handR) { _handRestL = _handL.localRotation; _handRestR = _handR.localRotation; }
             _pelvis = _thighL.parent;
             _pelvisRest = _pelvis.localPosition;
             _chestRest = _chest.localRotation;
@@ -127,7 +132,7 @@ namespace Chameleon.Players
                     age = config.RaiseCamera;
                     sinceFlash = 0;
                 }
-                if (_capture.IsFree && (!mask || !mask.IsProp))
+                if (_capture.IsFree && (!mask || !mask.Immobilized))
                 {
                     float reachTime = Mathf.Clamp01((float)(match.Now - _reachAt) / config.ReachSeconds);
                     ReachWeight = Mathf.Sin(Mathf.PI * reachTime);
@@ -150,12 +155,12 @@ namespace Chameleon.Players
                 Action = _hunter ? _hunter.Action : CaptureAction.None,
                 Reach = ReachWeight,
                 Camera = camera,
-                Lean = mask && mask.IsProp ? mask.Charge.Lean(mask.Now, mask.Config) * (1 - mask.Charge.Body(mask.Now, mask.Config)) : 0,
                 Carry = _hunter && _hunter.Carrying,
                 Swing = _net ? _net.Pose : default
             };
             if (!_hunter && _capture) Transfer(input.Capture, Time.deltaTime);
             Apply(_motion.Step(_motor.Config, input, Time.deltaTime));
+            if (_net && _hunter) _net.Align(_hunter, ReachWeight);
             if (camera > 0 && _handL && _handR && match && match.Effects)
             {
                 Vector3 flat = Vector3.ProjectOnPlane(_aim, Vector3.up);
@@ -173,6 +178,8 @@ namespace Chameleon.Players
         private void Transfer(PlayerCaptureState state, float dt)
         {
             var cfg = _motor.Config;
+            _visual.localScale = _bindScale;
+            if (_handL && _handR) { _handL.localRotation = _handRestL; _handR.localRotation = _handRestR; }
             _visual.localPosition = _visualRest;
             _visual.localRotation = _visualFacing;
             if (_posed && state != _previousState)
@@ -207,6 +214,9 @@ namespace Chameleon.Players
             _pelvis.localPosition += new Vector3(pose.Sway, plant + pose.Lift, 0);
         }
 
+        internal void PlantPaws(ChameleonCamouflage mask) =>
+            ClingRig.Apply(mask, _pelvis, _chest, _head, _handL, _handR, _footL, _footR);
+
         private void OnDisable() => Restore();
 
         private void Restore()
@@ -215,6 +225,8 @@ namespace Chameleon.Players
             _posed = false;
             _motion = default;
             _transfer = 1;
+            _visual.localScale = _bindScale;
+            if (_handL && _handR) { _handL.localRotation = _handRestL; _handR.localRotation = _handRestR; }
             _visual.localPosition = _visualRest;
             _visual.localRotation = _visualFacing;
             Apply(default);

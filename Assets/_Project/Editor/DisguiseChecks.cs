@@ -42,17 +42,13 @@ namespace Chameleon.EditorTools
                 Check(Observation.Aperture(.4f, true)==0 && Observation.Aperture(1,true)==1 &&
                     Observation.Aperture(.7f,false)==0, "eyes precede view on opening and outlast it on closing");
                 charge.Mode = CamoState.ObjectHidden;
-                Check(charge.Cycle(10.3, config) && !charge.Cycle(10.31, config) &&
-                    charge.Lean(10.45, config) < 0 && charge.Lean(10.45, config) > -1 &&
-                    charge.Lean(11, config) == -1 && charge.Eyes(11, config) == 0, "pose blends with eyes closed");
+                Check(!charge.Cling.Active && !charge.Cling.Cycle(10.3, config), "shelter never clings");
                 Check(charge.Look(true, 11, config) && charge.Eyes(11.25, config)==1, "manual peek");
                 Check(charge.Look(false, 11.25, config) && charge.Eyes(11.41, config)==0, "close eyes");
                 Check(!charge.Look(true, 11.46, config) && charge.Look(true, 11.51, config), "reopen delay");
                 Check(charge.Remaining(9)==10 && charge.Remaining(12.5)==7.5f, "uniform clock");
-                Check(charge.Cycle(12, config) && charge.Posture == 2 && charge.StartedAt == 10,
-                    "pose during peek preserves deadline");
                 var late = charge;
-                Check(late.Target == charge.Target && late.Lean(13.45, config) == 1 && late.Remaining(13.45) == charge.Remaining(13.45) &&
+                Check(late.Target == charge.Target && late.Remaining(13.45) == charge.Remaining(13.45) &&
                     late.Eyes(13.45, config) == 1, "late snapshot reproduces charge and gaze");
                 late.Stop(13.45);
                 Check(!late.RestoreColor && late.Mode == CamoState.Normal && late.Eyes(14, config) == 0,
@@ -75,6 +71,28 @@ namespace Chameleon.EditorTools
                 Check(charge.Remaining(107.49)>0 && charge.Remaining(107.5)==0, "deadline");
                 charge.Stop(109);
                 Check(charge.Mode==CamoState.Normal && charge.Saved==0 && !charge.Begin(1,110), "forced clear");
+                var cling = new SurfaceCling { Surface = 19, Since = 110, PoseAt = 110, Normal = Vector3.forward };
+                charge.Cling = cling;
+                Check(charge.Locked && !charge.Begin(1, 110) && !charge.Eat(110, 1, 10) &&
+                    charge.Remaining(999) == 0, "can cling without a charge and cannot enter a prop");
+                for (int i = 1; i <= 6; i++)
+                {
+                    double time = 110 + i;
+                    Check(charge.Cling.Cycle(time, config) && (int)charge.Cling.Pose == i % 6 &&
+                        !charge.Cling.Cycle(time + .01, config), "pose sequence and debounce");
+                    var remoteCling = charge.Cling;
+                    Check((int)remoteCling.Previous == i - 1 && remoteCling.Weight(time, config) == 1 &&
+                        Mathf.Abs(remoteCling.Transition(time + config.PoseSeconds * .5, config) - .5f) < .001f &&
+                        remoteCling.Transition(time + 1, config) == 1, "late join during pose blend");
+                }
+                charge.Cling.Release(118, config);
+                Check(!charge.Cling.Cycle(118, config) && charge.Cling.Weight(119, config) == 0, "detach");
+                charge.Stop(119);
+                Check(!charge.Locked && charge.Remaining(200) == 0, "no free charge after detach");
+                var partial = DisguiseCharge.Full(4.5f);
+                partial.Cling = cling;
+                partial.Stop(999);
+                Check(partial.Saved == 4.5f && !partial.Locked, "cling never spends shelter seconds");
                 for (int i = 1; i <= 10; ++i)
                     Check(charge.Eat(110+i,1,10) && charge.Gained==1 && charge.Saved==i, "one second per fly");
                 charge.Begin(1,120);

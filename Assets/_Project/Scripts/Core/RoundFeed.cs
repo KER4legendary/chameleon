@@ -14,7 +14,7 @@ namespace Chameleon.Core
         public float MaskSeconds, MaskLimit, MealGain, FlyMeters;
         public Vector3 FlyScreen;
         public string Mask, FlySide, Shelter;
-        public bool Disguised, Colored, Exhausted;
+        public bool Disguised, Clinging, Colored, Exhausted;
         public float Stamina;
         public Color Pigment;
         public bool Breath, Eyes;

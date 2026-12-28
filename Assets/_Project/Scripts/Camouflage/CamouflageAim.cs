@@ -26,12 +26,18 @@ namespace Chameleon.Camouflage
         {
             var input = _player.LocalInput;
             if (!_player.IsSpawned || !_player.IsClient || !_player.IsOwner || input == null) return;
+            if (_camouflage && _camouflage.IsClinging)
+            {
+                if (input.CancelMaskPressed || input.ClingPressed) CancelPressed?.Invoke();
+                else if (input.PosePressed) _camouflage.ChangePose();
+                else if (input.MaskPressed) _camouflage.AimSurface(Camera.main, true);
+                return;
+            }
             if (_camouflage && _camouflage.IsProp)
             {
                 if (input.CancelMaskPressed || input.MaskPressed) CancelPressed?.Invoke();
                 else
                 {
-                    if (input.PosePressed) _camouflage.ChangePose();
                     _camouflage.RequestLook(input.HoldEyesHeld);
                 }
                 return;
@@ -40,6 +46,11 @@ namespace Chameleon.Camouflage
             if (input.HoldEyesHeld) _camouflage?.HoldEyes();
             if (!_config) return;
             if (input.CancelMaskPressed) { CancelPressed?.Invoke(); return; }
+            if (input.ClingPressed && _player.Capture && _player.Capture.Match)
+            {
+                _camouflage.AimSurface(Camera.main, false);
+                return;
+            }
             if (input.MaskPressed) PrimaryPressed?.Invoke(Pick(Camera.main, transform, _motor.bounds.center, _config,
                 _player.Capture && _player.Capture.Match));
         }

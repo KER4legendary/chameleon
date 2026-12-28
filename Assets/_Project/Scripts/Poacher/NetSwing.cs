@@ -7,6 +7,11 @@ namespace Chameleon.Poacher
     public struct SwingPose
     {
         public float Draw, Hit, Follow;
+        private float _strikeAngle, _followAngle;
+        internal Quaternion GripRotation(float carry, float use) =>
+            Quaternion.Euler(1 - 7 * Draw + _strikeAngle * Hit + _followAngle * Follow + 3 * carry + 5 * use,
+                -6 + 8 * Draw - 2 * Hit, -3 + 5 * Draw);
+
         public static SwingPose Sample(float elapsed, NetSwingConfig cfg)
         {
             if (elapsed < 0 || elapsed >= cfg.Windup + cfg.Recovery) return default;
@@ -15,6 +20,8 @@ namespace Chameleon.Poacher
             float strike = Mathf.SmoothStep(0, 1, (t - cfg.DrawFraction) / (1 - cfg.DrawFraction));
             return new SwingPose
             {
+                _strikeAngle = cfg.SwingDegrees,
+                _followAngle = cfg.FollowDegrees,
                 Draw = Mathf.SmoothStep(0, 1, t / cfg.DrawFraction) * (1 - strike),
                 Hit = strike * (1 - Mathf.SmoothStep(0, 1, recovery)),
                 Follow = Mathf.Sin(recovery * Mathf.PI) * (1 - recovery)
@@ -30,13 +37,14 @@ namespace Chameleon.Poacher
         private readonly NetworkVariable<double> _started = new NetworkVariable<double>(double.NegativeInfinity);
         public bool Active => IsSpawned && NetworkManager.ServerTime.Time - _started.Value < _config.Windup + _config.Recovery;
         public SwingPose Pose { get; private set; }
-        private Quaternion _netRest, _armRest;
+        private Quaternion _netRest, _armRest, _handRest;
         private bool _cancelled;
 
         private void Awake()
         {
             _netRest = _net.localRotation;
             _armRest = _forearm.localRotation;
+            _handRest = _net.parent.localRotation;
         }
 
         internal void Begin(double time)
@@ -67,8 +75,36 @@ namespace Chameleon.Poacher
             else Pose = SwingPose.Sample(elapsed, _config);
             _cancelled = cancelled;
             _forearm.localRotation = _armRest * Quaternion.Euler(-38 * Pose.Draw - _config.LiftDegrees * Pose.Hit, 0, 0);
-            _net.localRotation = _netRest * Quaternion.Euler(33 * Pose.Draw + _config.SwingDegrees * Pose.Hit +
-                _config.FollowDegrees * Pose.Follow, -20 * Pose.Draw + 10 * Pose.Hit, 0);
+        }
+
+        // FBX bind axes converted from art-src/poacher/poacher.py. The shaft and rim share
+        // a rigid bone parented to the gripping hand. Apply after the stride has posed the arm.
+        private static readonly Quaternion Bind = Quaternion.LookRotation(new Vector3(.449f, .829f, .337f), Vector3.forward);
+        private readonly Collider[] _obstacles = new Collider[16];
+        private float _size = 1;
+
+        internal void Align(PoacherController hunter, float use)
+        {
+            float pitch = Mathf.Clamp(hunter.Movement.Motion.Pitch, -55, 55);
+            Quaternion grip = transform.rotation * Quaternion.Euler(pitch, 0, 0) *
+                Pose.GripRotation(hunter.Carrying ? 1 : 0, use);
+            _net.parent.rotation = grip * Quaternion.Inverse(Bind);
+            _net.localRotation = _netRest;
+            float scale = 1;
+            while (scale > .08f)
+            {
+                // In the authored net the bag hangs behind the hoop. Bound its full sweep.
+                int count = Physics.OverlapBoxNonAlloc(_net.position + grip * new Vector3(0, -.09f, .36f) * scale,
+                    new Vector3(.18f, .27f, .64f) * scale, _obstacles, grip,
+                    Physics.AllLayers, QueryTriggerInteraction.Ignore);
+                bool clear = count < _obstacles.Length;
+                for (int j = 0; j < count && clear; j++) clear = _obstacles[j].transform.IsChildOf(transform);
+                if (clear) break;
+                scale *= .73f;
+            }
+            if (scale <= .08f) scale = .001f;
+            _size = Mathf.Min(scale, Mathf.Lerp(_size, scale, 1 - Mathf.Exp(-Time.deltaTime * hunter.Config.PoseResponse)));
+            _net.localScale = Vector3.one * _size;
         }
 
         private void OnDisable() => Restore();
@@ -76,7 +112,12 @@ namespace Chameleon.Poacher
         {
             Pose = default;
             if (_forearm) _forearm.localRotation = _armRest;
-            if (_net) _net.localRotation = _netRest;
+            if (_net)
+            {
+                _net.parent.localRotation = _handRest;
+                _net.localRotation = _netRest;
+                _net.localScale = Vector3.one;
+            }
         }
     }
 }

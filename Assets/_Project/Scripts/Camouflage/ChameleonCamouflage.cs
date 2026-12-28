@@ -15,6 +15,10 @@ namespace Chameleon.Camouflage
         public float SecondsLeft => IsSpawned ? _charge.Value.Remaining(NetworkManager.ServerTime.Time) : 0f;
         internal DisguiseCharge Charge => _charge.Value;
         internal bool IsProp => InCamp && IsSpawned && _capture.IsFree && _charge.Value.Target != 0;
+        internal SurfaceCling Cling => Charge.Cling;
+        internal bool IsClinging => InCamp && IsSpawned && _capture.IsFree && Cling.Active;
+        internal bool Immobilized => IsProp || IsClinging;
+        internal Collider Support => _capture.Match.World.Palette.Resolve(Cling.Surface);
         internal double Now => NetworkManager.ServerTime.Time;
         internal Transform Visual => _capture.Movement.Stride.Visual;
         internal PropBook Book => _capture.Match.World.Book;
@@ -66,10 +70,11 @@ namespace Chameleon.Camouflage
         private bool Blocked => _capture && _capture.BlocksMask;
         public CamoState State => !InCamp ? (Blocked ? CamoState.Normal : _state.Value) :
             !_capture.IsFree || _capture.RoundOver ? CamoState.Normal :
-            Revealed ? CamoState.Revealed : Charge.Mode;
+            Revealed ? CamoState.Revealed : IsClinging ?
+                (Cling.Releasing ? CamoState.Detaching : CamoState.Clinging) : Charge.Mode;
         public ulong TargetId => InCamp ? (IsProp ? Charge.Target : 0) : State == CamoState.Normal ? 0 : _targetId.Value;
         public float Calmness => _calmness == null ? 1f : Mathf.Clamp01(_calmness.Calmness);
-        public float SpeedMultiplier => InCamp ? (IsProp ? 0 : 1) : Mathf.Lerp(1f, Config.HiddenMoveMultiplier, Blend);
+        public float SpeedMultiplier => InCamp ? (Immobilized ? 0 : 1) : Mathf.Lerp(1f, Config.HiddenMoveMultiplier, Blend);
         public float Blend => InCamp ? (IsProp ? 1 : 0) : State == CamoState.Hidden ? 1f :
             State == CamoState.Normal || !IsSpawned ? 0f : _timeline.Value.Sample(Now);
         public bool IsEntering => State == CamoState.Morphing && _timeline.Value.To > _timeline.Value.From;
@@ -91,7 +96,7 @@ namespace Chameleon.Camouflage
                 _tint.Value = default;
             }
             _charge.OnValueChanged += VisitChanged;
-            if (_charge.Value.Target != 0) VisitChanged(default, Charge);
+            if (Charge.Locked) VisitChanged(default, Charge);
             _aim.PrimaryPressed += OnPrimary;
             _aim.CancelPressed += CancelMask;
             ResetMeasurement();
@@ -113,12 +118,12 @@ namespace Chameleon.Camouflage
         private bool ControlsMask => IsSpawned && IsOwner && IsClient;
         private void OnPrimary(MaskTarget candidate)
         {
-            if (InCamp ? !IsProp : State == CamoState.Normal) TryMorphTo(candidate); else CancelMask();
+            if (InCamp ? !Immobilized : State == CamoState.Normal) TryMorphTo(candidate); else CancelMask();
         }
 
         public void TryMorphTo(MaskTarget target)
         {
-            if (!ControlsMask || Blocked || (InCamp ? IsProp : State != CamoState.Normal) || !target ||
+            if (!ControlsMask || Blocked || (InCamp ? Immobilized : State != CamoState.Normal) || !target ||
                 !MaskTargetRegistry.TryResolve(target.TargetId, out var unique) || unique != target) return;
             if (InCamp)
             {
@@ -159,7 +164,7 @@ namespace Chameleon.Camouflage
 
         internal bool Enter(MaskTarget item)
         {
-            if (!IsServer || !Playing || IsProp || !item || !item.HasShape ||
+            if (!IsServer || !Playing || Immobilized || !item || !item.HasShape ||
                 !MaskTargetRegistry.TryResolve(item.TargetId, out var active) || active != item) return false;
             var visit = Charge;
             if (!visit.Begin(item.TargetId, Now)) return false;
@@ -187,7 +192,6 @@ namespace Chameleon.Camouflage
                 DeniedRpc(false);
                 return false;
             }
-            BindSurface(item, ref visit);
             if (!_reservations.TryEnter(_capture.ActorId, ref visit))
             {
                 DeniedRpc(true);
@@ -199,34 +203,91 @@ namespace Chameleon.Camouflage
             return true;
         }
 
-        private void BindSurface(MaskTarget item, ref DisguiseCharge visit)
+        internal void AimSurface(Camera camera, bool sample)
         {
-            // ClosestPoint returns the query itself inside a trigger. Cast back from outside
-            // to find the actual face, including when standing on a low prop.
-            var bounds = item.Surface.bounds;
-            Vector3 outward = (_capture.Center - visit.Contact).normalized;
-            if (outward == Vector3.zero) outward = Vector3.up;
-            float depth = bounds.size.magnitude;
-            var ray = new Ray(visit.Contact + outward * depth, -outward);
-            Vector3 surface = visit.Contact;
-            if (item.Surface.Raycast(ray, out var hit, depth + _motor.radius))
+            if (!ControlsMask || !Playing || !camera || IsProp || sample != IsClinging) return;
+            var ray = camera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
+            float length = Vector3.Distance(ray.origin, _capture.Center) + Config.SurfaceReach + Config.DropperReach;
+            RaycastHit first = default;
+            foreach (var hit in Physics.RaycastAll(ray, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                surface = hit.point;
-                outward = hit.normal;
+                if (hit.transform.IsChildOf(transform) || hit.distance >= length) continue;
+                first = hit;
+                length = hit.distance;
             }
-            visit.Pigment = _capture.Match.World.Palette.ObjectColor(item, hit);
-            visit.LocalContact = item.transform.InverseTransformPoint(surface);
-            visit.LocalNormal = item.transform.InverseTransformDirection(outward);
-            Vector3 size = bounds.size;
-            float span = Mathf.Max(Vector3.ProjectOnPlane(Vector3.right * size.x, outward).magnitude,
-                Vector3.ProjectOnPlane(Vector3.up * size.y, outward).magnitude,
-                Vector3.ProjectOnPlane(Vector3.forward * size.z, outward).magnitude);
-            visit.BodyScale = Mathf.Clamp(span / _motor.height, .24f, .86f);
+            int id = _capture.Match.World.Palette.Identify(first.collider);
+            if (id == 0) { SurfaceHint(sample); return; }
+            SurfaceRpc(id, first.point, sample, Charge.Version);
+        }
+
+        private void SurfaceHint(bool sample)
+        {
+            _reason = sample ? "Выбери точку на той же поверхности" : "Подойди к свободной стене или стволу";
+            _reasonUntil = Now + _capture.Match.Config.NoticeSeconds;
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void SurfaceDeniedRpc(bool sample) => SurfaceHint(sample);
+
+        [Rpc(SendTo.Server)]
+        private void SurfaceRpc(int id, Vector3 point, bool sample, uint version, RpcParams rpc = default)
+        {
+            if (!Authorized(rpc, version) || sample != IsClinging || IsProp) return;
+            if (!TrySurface(id, point, sample)) SurfaceDeniedRpc(sample);
+        }
+
+        // Clients request a point only. Recast from the player on the server for reach, sight,
+        // support, normal and colour. Never trust a client-provided pigment or transform.
+        internal bool TrySurface(int id, Vector3 point, bool sample)
+        {
+            if (!IsServer || !Playing || IsProp || IsClinging != sample || Cling.Releasing ||
+                (sample && (id != Cling.Surface || Now - Cling.Dye.Since < Config.LookInterval))) return false;
+            Physics.SyncTransforms();
+            var palette = _capture.Match.World.Palette;
+            var support = palette.Resolve(id);
+            if (!support || id == 0) return false;
+            var visit = Charge;
+            var cling = visit.Cling;
+            var origin = sample ? cling.Point + cling.Normal * .32f : _capture.Center;
+            Vector3 delta = point - origin;
+            float reach = sample ? Config.DropperReach : Config.SurfaceReach;
+            if (!(delta.sqrMagnitude > .0001f && delta.sqrMagnitude <= reach * reach)) return false;
+            if (!Physics.Raycast(origin, delta, out var hit, delta.magnitude + .035f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                hit.collider != support || (hit.point - point).sqrMagnitude > .035f * .035f) return false;
+            if (!sample)
+            {
+                if (Mathf.Abs(hit.normal.y) > Config.MaxNormalY || _capture.Movement.Motion.Vertical != VerticalPhase.Grounded)
+                    return false;
+                cling = new SurfaceCling { Point = hit.point, Normal = hit.normal, Surface = id, Since = Now, PoseAt = Now };
+                // Clinging disables the motor, so a physics query alone misses occupied contacts.
+                foreach (var other in _capture.Match.Actors.Players.Values)
+                    if (other && other != _capture && other.Mask && other.Mask.IsClinging &&
+                        ShelterAccess.TouchesCling(other.Mask.Cling, cling.Center, _motor.radius, _motor.height))
+                        return false;
+                visit.Cling = cling;
+                visit.Entry = transform.position;
+                visit.Contact = hit.point;
+                if (!ShelterAccess.Stable(_capture, visit.Entry) ||
+                    !ShelterAccess.Stable(_capture, cling.Center - _motor.center) ||
+                    !ShelterAccess.FindExit(_capture, visit, out visit.Exit) ||
+                    !ClingRig.Supported(support, cling, transform)) return false;
+                visit.Version = _capture.Match.Reservations.NextVersion();
+                visit.RestoreColor = Colored;
+                visit.Mode = CamoState.Normal;
+            }
+            Color32 pigment = palette.Dropper(hit);
+            Color current = (sample ? cling.Dye : Tint).At(Now, Config.ColorMode.Transition);
+            if (current.a == 0) current = new Color32(pigment.r, pigment.g, pigment.b, 0);
+            cling.Dye = new ColorTransition { From = current, To = pigment, Since = Now, EnabledAt = cling.Since };
+            visit.Cling = cling;
+            _charge.Value = visit;
+            return true;
         }
 
         internal void ChangePose()
         {
-            if (ControlsMask && IsProp) PoseRpc(Charge.Version);
+            if (ControlsMask && IsClinging) PoseRpc(Charge.Version);
         }
 
         [Rpc(SendTo.Server)]
@@ -234,21 +295,36 @@ namespace Chameleon.Camouflage
         {
             if (!Authorized(rpc, version)) return;
             var visit = Charge;
-            if (visit.Cycle(Now, Config)) Commit(visit);
+            if (visit.Cling.Cycle(Now, Config)) _charge.Value = visit;
+        }
+
+        [Rpc(SendTo.Server)]
+        private void DetachRpc(uint version, RpcParams rpc = default)
+        {
+            if (!Authorized(rpc, version) || !IsClinging || Cling.Releasing) return;
+            var visit = Charge;
+            if (!ShelterAccess.FindExit(_capture, visit, out visit.Exit))
+            {
+                DeniedRpc(false);
+                return;
+            }
+            visit.Cling.Release(Now, Config);
+            _charge.Value = visit;
         }
 
         // Stale movement packets cannot pull a released guest back to the entrance.
         private void VisitChanged(DisguiseCharge before, DisguiseCharge after)
         {
-            if (after.Target == before.Target && after.Version == before.Version) return;
+            if (after.Locked == before.Locked && after.Version == before.Version) return;
             _requested = false;
             _retry = 0;
             if (!_capture || !_capture.IsFree) return;
             _crowd.Restore(_motor, true);
             _capture.Movement.StopMotion();
             _motor.enabled = false;
-            transform.position = after.Target == 0 ? after.Exit : after.Entry;
-            if (after.Target != 0) return;
+            transform.position = after.Cling.Active ? after.Cling.Center - _motor.center :
+                after.Target != 0 ? after.Entry : after.Exit;
+            if (after.Locked) return;
             _motor.enabled = true;
             _crowd.Separate(_motor);
             _capture.PublishExit();
@@ -272,11 +348,9 @@ namespace Chameleon.Camouflage
         {
             if (!IsSpawned || !IsServer) return;
             var visit = Charge;
-            if (visit.Target != 0)
-            {
-                _reservations?.Release(_capture.ActorId, visit);
-                if (_capture.IsFree && ShelterAccess.FindExit(_capture, visit, out var point)) visit.Exit = point;
-            }
+            if (visit.Target != 0) _reservations?.Release(_capture.ActorId, visit);
+            if (visit.Locked && _capture.IsFree && ShelterAccess.FindExit(_capture, visit, out var point))
+                visit.Exit = point;
             visit.Stop(Now, normal);
             _charge.Value = visit;
             if (visit.Mode == CamoState.ColorCamouflage) SampleColor(true);
@@ -343,7 +417,7 @@ namespace Chameleon.Camouflage
 
         internal void ToggleColor()
         {
-            if (ControlsMask && Playing && !IsProp) ColorRpc(!Colored, Charge.Version);
+            if (ControlsMask && Playing && !Immobilized) ColorRpc(!Colored, Charge.Version);
         }
 
         [Rpc(SendTo.Server)]
@@ -354,7 +428,7 @@ namespace Chameleon.Camouflage
 
         internal void SetColor(bool on)
         {
-            if (!IsServer || !Playing || IsProp || on == Colored) return;
+            if (!IsServer || !Playing || Immobilized || on == Colored) return;
             var charge = Charge;
             charge.Mode = on ? CamoState.ColorCamouflage : CamoState.Normal;
             _charge.Value = charge;
@@ -407,7 +481,12 @@ namespace Chameleon.Camouflage
         {
             if (!ControlsMask || State == CamoState.Normal ||
                 (State == CamoState.Morphing && !IsEntering)) return;
-            if (InCamp) { if (IsProp) ShelterRpc(0, Charge.Version); return; }
+            if (InCamp)
+            {
+                if (IsProp) ShelterRpc(0, Charge.Version);
+                else if (IsClinging) DetachRpc(Charge.Version);
+                return;
+            }
             Begin(Blend, 0f);
         }
 
@@ -442,6 +521,11 @@ namespace Chameleon.Camouflage
                 _crowd.Restore(_motor, !_motor.enabled);
                 if (!IsSpawned || !IsServer) return;
                 if (Charge.Target != 0) AdvanceVisit();
+                else if (Cling.Active)
+                {
+                    if (!Playing || !Support) Finish(false);
+                    else if (Cling.Releasing && Now >= Cling.ReleasedAt + Config.ExitSeconds) Finish(true);
+                }
                 else if (Colored && Now >= _sampleAt) SampleColor(false);
                 return;
             }

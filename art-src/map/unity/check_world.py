@@ -28,8 +28,8 @@ def vertices(path):
     return v
 
 
-def approaches(solids):
-    # Terrain samples at 1/3 m, one hunter-sized clearance test per cell.
+def approaches(solids, starts, radius, body):
+    # Terrain samples at 1/3 m, one role-specific clearance test per cell.
     # This is an offline smoke test. Unity's Check walkable routes also bakes the full mesh colliders.
     from collections import deque
     from sites import SITES
@@ -46,14 +46,21 @@ def approaches(solids):
     floor[ramp]=(y[ramp]+2.3)*(3/4.41)
     floor[(abs(x+11)<=2.19)&(abs(y-4)<1.9)]=3
     floor[(abs(x+30)<.92)&(abs(y+14.01)<2.985)]=.094
+    # Open leaf is parallel to the left jamb. Walk from the campfire to the rug via the porch.
+    porch=(abs(x)<1.02)&(y>=21.67)&(y<23.66)
+    floor[porch]=np.clip(.1+np.floor((y[porch]-21.67)*2)*.1,.1,.3)
+    floor[(abs(x)<2.57)&(y>=23.66)&(y<28.76)]=.30
     blocked=np.zeros_like(floor,bool)
     for name,p,e,r in solids:
+        if name=='Cabin Door':
+            p=np.array([-.91,23.65+.91,1.47])
+            e=np.array([.102,.91,1.16])
         area=(abs(x-p[0])<sum(e[:2])+.5)&(abs(y-p[1])<sum(e[:2])+.5)
         height=floor[area]
         dx,dy=x[area]-p[0],y[area]-p[1]
         a=np.maximum(abs(dx*r[0,0]+dy*r[1,0])-e[0],0)
         b=np.maximum(abs(dx*r[0,1]+dy*r[1,1])-e[1],0)
-        blocked[area]|=(a*a+b*b<.39**2)&(p[2]+e[2]>height+.29)&(p[2]-e[2]<height+1.84)
+        blocked[area]|=(a*a+b*b<radius**2)&(p[2]+e[2]>height+.29)&(p[2]-e[2]<height+body)
     def cell(a,b):
         return round(a*3+144),round(b*3+144)
     queue=deque([cell(0,20)])
@@ -67,11 +74,14 @@ def approaches(solids):
             queue.append((u,v))
     goals=dict(SITES, Lookout=(-11,3), Pier=(-30,-16), Stair=(-11,-2.67),
                Rope=(-12.24,1.54), Landing=(-9.64,-3.72))
+    goals.update(Porch=(0,23), Rug=(.16,26.254), CageS=(7,19.35), CageN=(7.5,25),
+                 CageW=(4.6,22), CageE=(10.2,22))
+    goals.update(starts)
     for name,(u,v) in goals.items():
         assert cell(u,v) in reached,('unreachable',name)
     line=[cell(32,j/3) for j in range(-6,31)]
     assert all(c in reached for c in line) and all(abs(floor[a]-floor[b])<=.334 for a,b in zip(line,line[1:])), 'mine'
-    print('Terrain and solid boxes:',len(reached),'reachable samples, all 8 landmarks, mine, pier, stairs and ropes clear')
+    print('Radius',radius,len(reached),'reachable cells, landmarks, spawns, cabin, cage, pier, stairs and ropes clear')
 
 
 def check():
@@ -83,7 +93,7 @@ def check():
     art={re.search('guid: (.*)',p.read_text())[1]:p.with_suffix('') for p in (P/'Art/Camp').glob('*.asset.meta')}
     ids=set(re.findall(r'^--- !u!\d+ &(\d+)',scene,re.M))
     assert set(re.findall(r'\{fileID: (-?\d+)\}',scene)) <= ids|{'0'}
-    assert 'ProtocolVersion: 17' in scene
+    assert 'ProtocolVersion: 18' in scene
     for key,name in [('_photoBody','Field camera'),('_flash','Shutter flash'),
                      ('_glove','Hunter glove'),('_handNet','Hunter hand net')]:
         guid=re.search(key+r': \{fileID: 4300000, guid: (\w+),',scene)[1]
@@ -113,6 +123,8 @@ def check():
     assert 'Ability:' not in book and 'Reaction:' not in book
     assert book.count('    - Position:')==book.count('      Direction:')>=85
     solids=[]
+    starts={'Practice':(-4,19.03), 'Photo target':(-1.64,21.58)}
+    collision_meshes=[]
     props={}
     masks={}
     for obj in scene.split('--- !u!1 &')[1:]:
@@ -126,6 +138,19 @@ def check():
         for block in obj.split('BoxCollider:')[1:]:
             if 'm_IsTrigger: 1' in block.split('--- !u!')[0]:continue
             solids.append((name,p+s*rot@xyz(block,'m_Center'),xyz(block,'m_Size')*.5*s,rot))
+        if name.startswith('Chameleon_') or name=='Poacher':
+            starts[name]=p[:2]
+        if name.startswith(('cover_tree_', 'Sapling_', 'cover_barrel_', 'cover_stump_', 'Crate_')) or name in ('OldOak','Tool shelter','Moored skiff'):
+            assert 'm_IsTrigger: 0' in obj,name
+        if 'MeshCollider:' in obj and name.startswith(('cover_', 'Sapling_', 'Prop ', 'OldOak', 'Moored skiff')):
+            source=obj.split('MeshCollider:')[1]
+            path=art[re.search(r'm_Mesh: .*guid: (\w+)',source)[1]]
+            v=vertices(path)*s
+            if name.startswith(('cover_tree_', 'Sapling_', 'OldOak')):
+                render=art[re.search(r'm_Mesh: .*guid: (\w+)',obj)[1]]
+                assert path.stem==render.stem+' trunk' and np.array_equal(vertices(render)[:len(v)],vertices(path))
+            center=(v.min(0)+v.max(0))*.5
+            collision_meshes.append((name,p+rot@center,np.ptp(v,axis=0)*.5,rot))
         if 'MeshCollider:' in obj and name.startswith(('cover_log','cover_rock')):
             mesh=re.search(r'm_Mesh: \{fileID: 4300000, guid: (\w+)',obj)
             v=vertices(art[mesh[1]])*s
@@ -145,8 +170,7 @@ def check():
             assert not ((abs(v[:,0]+30)<.95)&(abs(v[:,1]+13.81)<3.15)).any(),name
             continue
         assert '_targetId:' in obj,name
-        if 'm_IsTrigger: 0' in obj:
-            assert name.split()[1] in SOLID_PROPS,name
+        assert ('m_IsTrigger: 0' in obj)==(name.split()[1] in SOLID_PROPS),name
         ref=obj.rsplit('--- !u!114 &',1)[1].splitlines()[0]
         props[ref]=(name,p,v.min(0),v.max(0),np.linalg.norm(local[:,:2],axis=1).max(),v)
     assert sorted(masks)==list(range(300001,300001+len(masks)))
@@ -210,7 +234,12 @@ def check():
             ray=(dest-origin)@rot+1e-10
             a,b=(-e-base)/ray,(e-base)/ray
             assert max(0,np.minimum(a,b).max())>=min(1,np.maximum(a,b).min()),(name,other)
-    approaches(solids)
+    assert len(starts)==8
+    routes=[v for v in solids if not v[0].startswith(('cover_log','cover_rock'))]+collision_meshes
+    for role in ('Player','Poacher'):
+        motor=(P/('Prefabs/'+role+'.prefab')).read_text().split('CharacterController:')[1]
+        radius,body=[float(re.search('m_'+k+': (.*)',motor)[1]) for k in ('Radius','Height')]
+        approaches(routes,starts,radius,body)
     print(len(labels),'forms,',len(masks),'targets,',len(groups),'groups,',len(reserved),'slots, returns and flies clear')
 
 

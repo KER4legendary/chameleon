@@ -132,8 +132,13 @@ def fishery():
         m.beam((.791,-5.61-.321*i,.131),(1.81,-7.39-i,.731),.036,WOOD,.009)
         m.beam((1.81,-7.39-i,.731),(1.81,-7.39-i,-.29),.006,WHITE)
         m.put(model('Float'),(1.81,-7.39-i,-.373),scale=.35)
-    return m,[((0,1.395,1.34),(3.81,.16,2.68)),((0,.862,.476),(1.87,.76,.952)),
-              ((0,-4.41,.006),(1.84,5.97,.176))]+[((s*1.87,0,1.32),(.146,2.784,2.64)) for s in (-1,1)]
+    boxes=[((0,1.395,1.34),(3.81,.16,2.68)),((0,.862,.476),(1.87,.76,.952)),
+           ((0,-4.41,.006),(1.84,5.97,.176)),((-1.347,.264,.51),(.61,.63,1.02))]
+    for s in (-1,1):
+        boxes.extend([((s*1.87,0,1.32),(.146,2.784,2.64)),((s*1.61,-1.34,1.17),(.442,.12,2.38))])
+        for y in (-1.84,-4.71,-7.07):
+            boxes.append(((.845*s,y,-.2),(.182,.182,1.47)))
+    return m,boxes
 
 
 def junk():
@@ -210,7 +215,7 @@ def build():
             boxes.append(((0,0,2.566),(4,3.52,.158)))
         place('Landmarks',key,x,y,m,collider=boxes)
     # The second boat is moored off the west side, outside the pier walking line.
-    place('Pond','Moored skiff',-31.96,-14.603,'cover_boat_01',81,.739,z=-.369,mat='Float')
+    place('Pond','Moored skiff',-31.96,-14.603,'cover_boat_01',81,.739,z=-.369,mat='Float',collider='mesh')
     # Build the ramp from a single closed beveled slab along local north.
     from math import atan, hypot
     m=Mesh()

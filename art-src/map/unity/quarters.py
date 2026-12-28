@@ -71,7 +71,7 @@ def camp():
     m.put(model('Tools'),(-.1,-.11,0))
     for i in range(17):
         m.box((1.34*cos(4.2*i),-.79-.347*sin(i),.031),(.173,.06,.021),SAND,rot=turn(i))
-    place('Camp','Tool shelter',12,18,m,-10)
+    place('Camp','Tool shelter',12,18,m,-10,collider='mesh')
     m=Mesh()
     for x in (-3,3):m.beam((x,0,-.17),(x,0,3.04),.086,WOOD)
     string_lights(m,-3,3,3)

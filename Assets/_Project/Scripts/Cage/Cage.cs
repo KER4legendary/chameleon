@@ -107,7 +107,7 @@ namespace Chameleon.Cage
 
         internal bool Unlock(ref Chameleon.Evidence.Contribution file, PlayerCapture rescuer)
         {
-            if (!IsServer || !IsSpawned || !rescuer || !rescuer.IsFree || rescuer.Mask.IsProp ||
+            if (!IsServer || !IsSpawned || !rescuer || !rescuer.IsFree || rescuer.Mask.Immobilized ||
                 file.Owner != rescuer.ActorId || file.Key == 0 || !_events.Round ||
                 !_events.Round.Reach(rescuer, transform, _events.Round.Config.KeyRange)) return false;
             ulong id = OccupantClientId;

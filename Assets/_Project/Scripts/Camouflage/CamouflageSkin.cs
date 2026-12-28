@@ -16,7 +16,6 @@ namespace Chameleon.Camouflage
         private bool _color;
         private readonly WatchEyes _eyes = new();
         private Transform _visual;
-        private Vector3 _scale;
         private bool[] _off;
         public float AppliedBlend { get; private set; }
 
@@ -25,16 +24,19 @@ namespace Chameleon.Camouflage
         {
             if (_morph.IsProp && MaskTargetRegistry.TryResolve(_morph.TargetId, out var prop))
             {
-                Attach(prop);
+                HideInside(prop);
                 return;
             }
             RestoreBody();
             if (_morph.IsSpawned && !_morph.Revealed && _morph.Actor && _morph.Actor.Match &&
                 _morph.Actor.IsFree && !_morph.Actor.RoundOver)
             {
-                var tint = _morph.Tint;
+                if (_morph.IsClinging) _morph.Actor.Movement.Stride.PlantPaws(_morph);
+                var tint = _morph.IsClinging ? _morph.Cling.Dye : _morph.Tint;
                 float seconds = _morph.Config.ColorMode.Transition;
                 Color sample = tint.At(_morph.Now, seconds);
+                if (_morph.IsClinging && _morph.Cling.Releasing)
+                    sample.a *= _morph.Cling.Weight(_morph.Now, _morph.Config);
                 if (sample.a > .001f)
                 {
                     if (!_color)
@@ -45,7 +47,7 @@ namespace Chameleon.Camouflage
                         _color = true;
                     }
                     AppliedBlend = sample.a;
-                    float progress = Mathf.Clamp01((float)(_morph.Now-tint.EnabledAt) / seconds);
+                    float progress = _morph.IsClinging ? 1 : Mathf.Clamp01((float)(_morph.Now-tint.EnabledAt) / seconds);
                     _binding.SetPigment(sample, progress, transform.position.y);
                     return;
                 }
@@ -75,52 +77,32 @@ namespace Chameleon.Camouflage
             _binding.SetBlend(AppliedBlend);
         }
 
-        private void Attach(MaskTarget prop)
+        private void HideInside(MaskTarget prop)
         {
             if (!_visual)
             {
                 Restore();
                 _visual = _morph.Visual;
-                _scale = _visual.localScale;
                 _off ??= new bool[_renderers.Length];
                 for (int i = 0; i < _off.Length; i++) _off[i] = _renderers[i].forceRenderingOff;
-                var paint = _morph.Config.BlendTemplate;
-                _binding = new SkinBlendBinding(_renderers, paint, paint, _unmaskedMaterials);
-                _color = true;
             }
-
             var visit = _morph.Charge;
-            var clock = _morph.Now;
-            float amount = 1 - visit.Body(clock, _morph.Config);
-            Vector3 surface = prop.transform.TransformPoint(visit.LocalContact);
-            Vector3 normal = prop.transform.TransformDirection(visit.LocalNormal);
-            Vector3 up = Mathf.Abs(normal.y) > .85f ? prop.transform.forward : Vector3.up;
-            float lean = visit.Lean(clock, _morph.Config);
-            var rotation = Quaternion.LookRotation(-normal, up) * Quaternion.Euler(0, 0, lean * 53);
-            // Flatten the belly against the surface. The root and the server's exit stay
-            // on the entry side. Stride resets this visual transform before each draw.
-            Vector3 center = surface + normal * (.09f * visit.BodyScale);
-            Vector3 anchor = center - rotation * Vector3.up * (.36f * visit.BodyScale);
-            var foot = visit.Mode == CamoState.LeavingObject ? visit.Exit : visit.Entry;
-            _visual.SetPositionAndRotation(Vector3.Lerp(foot, anchor, amount),
-                Quaternion.Slerp(_visual.rotation, rotation, amount));
-            _visual.localScale = Vector3.Scale(_scale, Vector3.Lerp(Vector3.one,
-                new Vector3(1, 1, .53f) * visit.BodyScale, amount));
-
-            // Only hide the local body inside its own observation camera.
+            float size = visit.Body(_morph.Now, _morph.Config);
+            var feet = visit.Mode == CamoState.LeavingObject ? visit.Exit : visit.Entry;
+            var center = prop.transform.TransformPoint(prop.LocalBounds.center);
+            var inside = Vector3.MoveTowards(visit.Contact, center, .13f);
+            _visual.position = Vector3.Lerp(inside, feet, size);
+            _visual.localScale = Vector3.one * Mathf.Max(.001f, size);
             for (int i = 0; i < _renderers.Length; i++)
-                _renderers[i].forceRenderingOff = _off[i] || (_morph.IsOwner && amount >= .999f);
-            Color pigment = visit.Pigment;
-            pigment.a = amount;
-            _binding.SetPigment(pigment, 1, _visual.position.y);
-            AppliedBlend = amount;
+                _renderers[i].forceRenderingOff = _off[i] || size <= .001f;
+            AppliedBlend = 1 - size;
             _eyes.Draw(_morph);
         }
 
         private void RestoreBody()
         {
             if (!_visual) return;
-            _visual.localScale = _scale;
+            _visual.localScale = Vector3.one;
             for (int i = 0; i < _renderers.Length; i++)
                 if (_renderers[i]) _renderers[i].forceRenderingOff = _off[i];
             _visual = null;

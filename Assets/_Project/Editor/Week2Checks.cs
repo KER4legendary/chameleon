@@ -28,6 +28,33 @@ namespace Chameleon.EditorTools
             return value;
         }
 
+        private static void CheckGrip(Scene scene, PoacherConfig config)
+        {
+            var art = All<Camp.WorldEffects>(scene).Single();
+            var hand = art.Glove.vertices;
+            var net = art.HandNet.vertices;
+            float tangent = Mathf.Tan(config.FirstPersonFov * .5f * Mathf.Deg2Rad);
+            foreach (float aspect in new[] { 4f/3, 16f/9, 21f/9, 32f/9 })
+            for (int action = 0; action < 3; action++)
+            for (int i = 0; i <= 52; i++)
+            {
+                var swing = SwingPose.Sample(i * .02f, config.Swing);
+                var grip = HunterView.Grip(swing, aspect, action == 1 ? 1 : 0, action == 2 ? 1 : 0,
+                    i % 2 == 0 ? .063f : -.075f);
+                void Project(Vector3[] vertices, float offset)
+                {
+                    foreach (var vertex in vertices)
+                    {
+                        Vector3 point = grip.position + grip.rotation * (vertex + Vector3.forward * offset);
+                        if (point.z < HunterView.MinimumDepth || point.y > -.09f * tangent * point.z)
+                            throw new InvalidOperationException($"Check hunter grip at aspect {aspect}, frame {i}.");
+                    }
+                }
+                Project(hand, HunterView.GripSpacing);
+                Project(net, 0);
+            }
+        }
+
         internal static void Validate(Scene scene, GameObject player, GameObject hunter)
         {
             var cell = All<Cell>(scene).Single();
@@ -78,6 +105,7 @@ namespace Chameleon.EditorTools
                     throw new InvalidOperationException("Check capture and water components on " + actor.name);
             }
 
+            CheckGrip(scene, config);
             var masks = All<MaskTarget>(scene);
             var near = masks.Where(m => Vector2.Distance(new Vector2(m.transform.position.x, m.transform.position.z),
                 new Vector2(0, 20)) <= 12).ToArray();
@@ -140,7 +168,7 @@ namespace Chameleon.EditorTools
                 var mask = actor.GetComponent<ChameleonCamouflage>();
                 bool hidden = mask && mask.TargetId != 0;
                 if (actor.Role != PlayerRole.Chameleon ||
-                    actor.GetComponent<CharacterController>().enabled != (actor.IsFree && !hidden))
+                    actor.GetComponent<CharacterController>().enabled != (actor.IsFree && mask && !mask.Immobilized))
                     throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
                 if (hidden && (!shelters.Add(mask.TargetId) || !MaskTargetRegistry.TryResolve(mask.TargetId, out _)))
                     throw new InvalidOperationException($"Missing or shared shelter for {actor.ActorId}.");
@@ -176,11 +204,31 @@ namespace Chameleon.EditorTools
                 0, new List<NavMeshBuildMarkup>(), sources);
             sources.RemoveAll(source => source.component is Collider c && c.isTrigger);
             if (NavMesh.GetSettingsCount() == 0) throw new InvalidOperationException("Missing NavMesh agent.");
+            // Rotate the temporary navigation source only. Never edit the authored door.
+            var hinge = roots.Single(t => t.name == "Cabin Door");
+            for (int i = 0; i < sources.Count; ++i)
+            {
+                var source = sources[i];
+                if (!source.component || source.component.transform != hinge) continue;
+                source.transform = Matrix4x4.TRS(hinge.position, Quaternion.Euler(0, -90, 0), Vector3.one) *
+                    Matrix4x4.Translate(-hinge.position) * source.transform;
+                sources[i] = source;
+            }
+            var manager = All<NetworkManager>(scene).Single();
+            var director = All<Camp.CampDirector>(scene).Single();
+            var hunter = (NetworkObject)Reference(director, "_poacherPrefab");
+            CheckRoleRoutes(scene, roots, sources, bounds, manager.NetworkConfig.PlayerPrefab.GetComponent<CharacterController>());
+            CheckRoleRoutes(scene, roots, sources, bounds, hunter.GetComponent<CharacterController>());
+        }
+
+        private static void CheckRoleRoutes(Scene scene, Transform[] roots, List<NavMeshBuildSource> sources, Bounds bounds,
+            CharacterController motor)
+        {
             var settings = NavMesh.GetSettingsByIndex(0);
-            settings.agentRadius = .39f;
-            settings.agentHeight = 1.84f;
-            settings.agentClimb = .3f;
-            settings.agentSlope = 45;
+            settings.agentRadius = motor.radius;
+            settings.agentHeight = motor.height;
+            settings.agentClimb = motor.stepOffset;
+            settings.agentSlope = motor.slopeLimit;
             settings.overrideVoxelSize = true;
             settings.voxelSize = .08f;
             var data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
@@ -190,6 +238,7 @@ namespace Chameleon.EditorTools
             {
                 if (!instance.valid) throw new InvalidOperationException("Invalid NavMesh.");
                 var camp = Sample(new Vector3(0, 0, 20));
+                CheckPath(Sample(roots.Single(t => t.name == "Woven trail rug").position, .4f), camp, "Open cabin");
                 foreach (Transform spawn in roots.Single(t => t.name == "Spawns"))
                     CheckPath(Sample(spawn.position), camp, spawn.name);
                 CheckPath(Sample(new Vector3(7, 0, 19.35f)), camp, "Cage south");
@@ -237,7 +286,7 @@ namespace Chameleon.EditorTools
                 for (int i = 1; i < trail.Length; ++i)
                     trailLength += CheckPath(Sample(trail[i-1].position), Sample(trail[i].position), trail[i].name);
                 Debug.Log($"[Camp] Mailbox trail length {trailLength:0.0} m.");
-                Debug.Log("[Camp] NavMesh connected the starts, cage, evidence spots, bridge, fords, ravine banks and passes.");
+                Debug.Log($"[Camp] {motor.name} NavMesh connected the starts, cage, evidence spots, bridge, fords, ravine banks and passes.");
             }
             finally
             {

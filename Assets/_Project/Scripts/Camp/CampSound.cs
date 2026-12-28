@@ -136,7 +136,7 @@ namespace Chameleon.Camp
             foreach (var actor in _match.Actors.Players.Values)
             {
                 if (!actor || !actor.IsSpawned) continue;
-                if (actor.IsFree && !actor.Mask.IsProp) Foley(actor.ActorId, actor.Movement, actor.Calm);
+                if (actor.IsFree && !actor.Mask.Immobilized) Foley(actor.ActorId, actor.Movement, actor.Calm);
                 else _beats.Remove(actor.ActorId);
                 if (!actor.IsOwner) continue;
                 risk = Mathf.Max(risk, actor.IsFree ? 1 - Vector3.Distance(hunter.Position, actor.Center) /

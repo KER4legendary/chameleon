@@ -14,28 +14,9 @@ namespace Chameleon.Camouflage
         public Vector3 Entry, Exit, Contact;
         public bool RestoreColor;
         public Observation View;
-        public Color32 Pigment;
-        public Vector3 LocalContact, LocalNormal;
-        public float BodyScale;
-        public byte Posture, PreviousPosture;
-        public double PoseAt;
-
-        // Pose changes never touch the visit deadline or the interpolation clock of the lids.
-        public bool Cycle(double now, CamouflageConfig config)
-        {
-            if ((Mode != CamoState.ObjectHidden && Mode != CamoState.ObjectPeeking) ||
-                Remaining(now) <= 0 || now < PoseAt + config.PoseSeconds) return false;
-            PreviousPosture = Posture;
-            Posture = (byte)((Posture + 1) % 3);
-            PoseAt = now;
-            return true;
-        }
-
-        public float Lean(double now, CamouflageConfig config)
-        {
-            float Side(byte p) => p == 1 ? -1 : p == 2 ? 1 : 0;
-            return Mathf.SmoothStep(Side(PreviousPosture), Side(Posture), (float)(now - PoseAt) / config.PoseSeconds);
-        }
+        // A single atomic movement lock, with independent object and surface data.
+        internal SurfaceCling Cling;
+        internal bool Locked => Target != 0 || Cling.Active;
 
         public static DisguiseCharge Full(float seconds) => new DisguiseCharge { Saved = Mathf.Max(0, seconds) };
 
@@ -44,10 +25,8 @@ namespace Chameleon.Camouflage
 
         public bool Begin(ulong target, double now)
         {
-            if (target == 0 || Target != 0 || Saved <= 0 ||
+            if (target == 0 || Locked || Saved <= 0 ||
                 (Mode != CamoState.Normal && Mode != CamoState.ColorCamouflage)) return false;
-            Posture = PreviousPosture = 0;
-            PoseAt = double.NegativeInfinity;
             RestoreColor = Mode == CamoState.ColorCamouflage;
             Target = target;
             StartedAt = ChangedAt = now;
@@ -103,8 +82,7 @@ namespace Chameleon.Camouflage
         {
             Saved = Remaining(now);
             Target = 0;
-            Posture = PreviousPosture = 0;
-            Pigment = default;
+            Cling = default;
             StartedAt = ChangedAt = 0;
             Opening = 0;
             Mode = voluntary && RestoreColor ? CamoState.ColorCamouflage : CamoState.Normal;
@@ -113,7 +91,7 @@ namespace Chameleon.Camouflage
 
         public bool Eat(double now, float seconds, float limit)
         {
-            if (Target != 0 || Saved >= limit || seconds <= 0) return false;
+            if (Locked || Saved >= limit || seconds <= 0) return false;
             float next = Mathf.Min(limit, Saved + seconds);
             Gained = next - Saved;
             Saved = next;

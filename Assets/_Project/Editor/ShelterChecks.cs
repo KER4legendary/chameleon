@@ -24,11 +24,83 @@ namespace Chameleon.EditorTools
             var actor = Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None)
                 .SingleOrDefault(a => a.IsSpawned && a.IsServer && a.IsOwner && a.Mask);
             Check(actor && actor.Match && !actor.Match.Multiplayer && actor.IsFree && !actor.BlocksMask &&
-                !actor.Escaping && !actor.Mask.IsProp && actor.Mask.SecondsLeft > 2,
+                !actor.Escaping && !actor.Mask.Immobilized && actor.Mask.SecondsLeft > 2,
                 "Запустите тренировку хамелеона. Нужны свободный персонаж и запас больше двух секунд.");
             var target = CamouflageAim.Pick(Camera.main, actor.transform, actor.Center, actor.Mask.Config, true);
             Check(target, "Встаньте перед отдельным предметом и наведите на него прицел.");
             actor.StartCoroutine(Run(actor, target));
+        }
+
+        [MenuItem("Chameleon/Camp/Check live cling")]
+        private static void Cling()
+        {
+            var actor = Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None)
+                .SingleOrDefault(a => a.IsSpawned && a.IsServer && a.IsOwner && a.Mask);
+            Check(actor && actor.Match && actor.IsFree && !actor.BlocksMask && !actor.Mask.Immobilized,
+                "Запустите раунд за хамелеона на хосте и наведите прицел на стену или ствол.");
+            actor.StartCoroutine(CheckCling(actor));
+        }
+
+        // Measure the actual skinned skeleton after LateUpdate, independently of the IK targets.
+        private static void CheckPaws(ChameleonCamouflage mask)
+        {
+            var bones = mask.Visual.GetComponentsInChildren<Transform>();
+            var contact = mask.Cling;
+            var support = mask.Support;
+            foreach (int side in new[] { -1, 1 })
+            {
+                string suffix = side < 0 ? "L" : "R";
+                var fingers = new Vector3(side * .010f, -.063f, .042f);
+                var palm = Vector3.Cross(fingers, new Vector3(side * .78f, 0, -.62f)).normalized;
+                Measure("arm_" + suffix + "_hand", palm * (side * .014f));
+                Measure("leg_" + suffix + "_foot", Vector3.down * .042f);
+            }
+
+            void Measure(string name, Vector3 pad)
+            {
+                var point = bones.Single(t => t.name == name).TransformPoint(pad);
+                var ray = new Ray(point + contact.Normal * .1f, -contact.Normal);
+                Check(support && support.Raycast(ray, out var hit, .2f) &&
+                    Vector3.Distance(hit.point, point) <= .025f,
+                    $"Проверьте контакт {name} с опорой в позе {contact.Pose}.");
+            }
+        }
+
+        private static IEnumerator CheckCling(PlayerCapture actor)
+        {
+            var mask = actor.Mask;
+            float seconds = mask.SecondsLeft;
+            var frame = new WaitForEndOfFrame();
+            mask.AimSurface(Camera.main, false);
+            yield return new WaitForSecondsRealtime(mask.Config.EnterSeconds + mask.Config.PoseSeconds);
+            yield return frame;
+            try
+            {
+                Check(mask.IsClinging && !mask.IsProp && !actor.Motor.enabled && mask.Support, "Нет контакта.");
+                var cling = mask.Cling;
+                Check(!mask.TrySurface(cling.Surface, cling.Point + Vector3.up * 10, true), "Пипетка вне радиуса.");
+                Check(mask.TrySurface(cling.Surface, cling.Point, true), "Повторная проба цвета.");
+                for (int i = 0; i < 6; ++i)
+                {
+                    Check(mask.SecondsLeft == seconds && !mask.EatFly(mask.Now) &&
+                        mask.Cling.Point == cling.Point && (int)mask.Cling.Pose == i, "Поза или запас.");
+                    LiveRoundChecks.CheckView();
+                    CheckPaws(mask);
+                    mask.ChangePose();
+                    yield return new WaitForSecondsRealtime(mask.Config.PoseSeconds + .05f);
+                    yield return frame;
+                }
+                mask.CancelMask();
+                yield return new WaitForSecondsRealtime(mask.Config.ExitSeconds + .05f);
+                yield return frame;
+                Check(!mask.Immobilized && actor.Motor.enabled && mask.SecondsLeft == seconds &&
+                    ShelterAccess.Stable(actor, actor.transform.position), "Выход или запас.");
+                Debug.Log("[Camp] Все шесть поз, пипетка и выход проверены.");
+            }
+            finally
+            {
+                if (mask && mask.IsSpawned && mask.IsClinging) mask.ForceNormal();
+            }
         }
 
         private static IEnumerator Run(PlayerCapture actor, MaskTarget target)
@@ -80,13 +152,7 @@ namespace Chameleon.EditorTools
                     actor.transform.position == visit.Entry && mask.Visual.GetComponentsInChildren<Renderer>()
                         .All(r => !r.enabled || r.forceRenderingOff), "Закрытые глаза, тело, камера или часы.");
                 Catch();
-                Check(visit.Pigment.a == 255 && visit.LocalNormal.sqrMagnitude > .99f && visit.BodyScale > 0,
-                    "Отсутствует цвет или точка крепления.");
-                mask.ChangePose();
-                yield return new WaitForSecondsRealtime(mask.Config.PoseSeconds);
-                yield return frame;
-                Check(mask.Charge.Posture == 1 && mask.Charge.Lean(mask.Now, mask.Config) < -.95f &&
-                    mask.Eyes == 0 && mask.Charge.StartedAt == visit.StartedAt, "Поза, веки или запас маскировки.");
+                Check(!mask.IsClinging && !mask.Charge.Cling.Active, "Прятка запустила прилипание.");
                 mask.SetLook(true);
                 Check(mask.State == CamoState.ObjectPeeking && mask.Charge.StartedAt == visit.StartedAt,
                     "Наблюдение не началось или сбросило таймер.");

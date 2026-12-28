@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Chameleon.Camouflage;
 using Unity.Netcode;
 using UnityEngine;
 using Manager = Unity.Netcode.NetworkManager;
@@ -21,6 +22,7 @@ namespace Chameleon.Core
         private Transform[] _points;
         private NetworkObject _hunter, _chameleon;
         private Vector3 _practicePosition;
+        private CharacterController _hunterMotor, _chameleonMotor;
         private bool _practice, _practiceHunter, _hostConnected;
         public LobbyState State => _state.Value;
         public bool Practice => _practice;
@@ -36,6 +38,8 @@ namespace Chameleon.Core
             _hunter = hunter;
             _chameleon = manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkObject>();
             _practicePosition = practicePosition;
+            _hunterMotor = _hunter.GetComponent<CharacterController>();
+            _chameleonMotor = _chameleon.GetComponent<CharacterController>();
             _channel.Requested += Send;
             _manager.ConnectionApprovalCallback = Approve;
             _manager.OnClientConnectedCallback += Connected;
@@ -130,11 +134,11 @@ namespace Chameleon.Core
                 name = Encoding.UTF8.GetString(_manager.NetworkConfig.ConnectionData ?? new byte[0]);
             if (_practice)
             {
-                Spawn(id, _practiceHunter);
-                if (_practiceHunter) return;
+                if (!Spawn(id, _practiceHunter) || _practiceHunter) return;
                 var marker = _points[_points.Length - 1];
                 var post = new Vector3(marker.position.x - 1.64f, .01f, marker.position.z - 1.42f);
-                Instantiate(_hunter, post, marker.rotation).Spawn(true);
+                if (ShelterAccess.FindSpawn(post, _hunterMotor, out var dummy))
+                    Instantiate(_hunter, dummy, marker.rotation).Spawn(true);
                 return;
             }
             var next = State;
@@ -200,8 +204,12 @@ namespace Chameleon.Core
             if (_hostConnected && State.Count == 0 && !_avatars.ContainsKey(Manager.ServerClientId))
                 Admit(Manager.ServerClientId);
             var next = State;
-            if (!next.Launch(_manager.ServerTime.Time)) return;
-            _state.Value = next;
+            if (next.Phase != LobbyPhase.Playing)
+            {
+                if (!next.Launch(_manager.ServerTime.Time)) return;
+                _state.Value = next;
+            }
+            if (_avatars.Count == next.Count) return;
             for (int i = 0; i < next.Count; ++i)
             {
                 ulong id = next.At(i).Id;
@@ -209,20 +217,24 @@ namespace Chameleon.Core
             }
         }
 
-        private void Spawn(ulong owner, bool hunter)
+        private bool Spawn(ulong owner, bool hunter)
         {
-            if (_avatars.ContainsKey(owner)) return;
+            if (_avatars.ContainsKey(owner)) return true;
             int last = _points.Length - 1;
             int index = hunter ? last : 0;
             while (!hunter && index < last && _used.Contains(index)) ++index;
-            if (!hunter && index >= last) return;
+            if (!hunter && index >= last) return false;
             var point = _points[index];
             var prefab = hunter ? _hunter : _chameleon;
-            var player = Instantiate(prefab, _practice && !hunter ? _practicePosition : point.position, point.rotation);
+            var marker = _practice && !hunter ? _practicePosition : point.position;
+            if (!ShelterAccess.FindSpawn(marker, hunter ? _hunterMotor : _chameleonMotor, out var feet))
+                return false; // Retry while the match is active, never spawn inside scenery.
+            var player = Instantiate(prefab, feet, point.rotation);
             player.SpawnAsPlayerObject(owner, true);
             _avatars.Add(owner, player);
             _locations.Add(owner, index);
             _used.Add(index);
+            return true;
         }
 
         private void ClearMatch()

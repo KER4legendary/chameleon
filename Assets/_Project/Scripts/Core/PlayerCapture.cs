@@ -39,7 +39,7 @@ namespace Chameleon.Core
         public uint ReleaseVersion => _release.Value.Version;
         internal Transform RestingTongue => _mouth;
         internal Vector3 Mouth => _mouth ? _mouth.position : Center;
-        internal Vector3 Center => transform.TransformPoint(_motor.center);
+        internal Vector3 Center => _mask && _mask.IsClinging ? _mask.Cling.Center : transform.TransformPoint(_motor.center);
         internal CharacterController Motor => _motor;
 
         private void Awake()

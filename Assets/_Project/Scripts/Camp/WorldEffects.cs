@@ -130,7 +130,7 @@ namespace Chameleon.Camp
             float time = (float)_match.Now;
             if (hunter) Wake(hunter.Movement, time);
             foreach (var actor in _match.Actors.Players.Values)
-                if (actor && actor.IsFree && !actor.Mask.IsProp) Wake(actor.Movement, time);
+                if (actor && actor.IsFree && !actor.Mask.Immobilized) Wake(actor.Movement, time);
             if (_match.Now >= _nextSound)
             {
                 _nextSound = _match.Now + .93;

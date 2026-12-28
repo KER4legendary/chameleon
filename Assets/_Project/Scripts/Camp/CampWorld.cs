@@ -108,11 +108,8 @@ namespace Chameleon.Camp
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer)
-            {
-                ResetWorld();
-                Palette.Prepare();
-            }
+            if (IsServer) ResetWorld();
+            Palette.Prepare(IsServer);
             _seed.OnValueChanged += Arrange;
             _switches.OnValueChanged += Apply;
             Arrange(0, _seed.Value);
@@ -166,14 +163,15 @@ namespace Chameleon.Camp
         {
             if (!IsSpawned || _match.Ended || _match.State.Phase == RoundPhase.Lobby) return null;
             if (_match.Actors.Players.TryGetValue(id, out var actor))
-                return actor && actor.IsSpawned && actor.IsFree && !actor.Mask.IsProp ? actor.Movement : null;
+                return actor && actor.IsSpawned && actor.IsFree && !actor.Mask.Immobilized ? actor.Movement : null;
             var hunter = _match.Actors.Hunter;
             return hunter && hunter.IsSpawned && hunter.NetworkObject.IsPlayerObject && hunter.OwnerClientId == id
                 ? hunter.Movement : null;
         }
 
-        private int Nearby(Vector3 feet)
+        private int Nearby(ChameleonController player)
         {
+            var feet = player.transform.position;
             var deck = _sites[7].position;
             if (Vector3.Distance(feet, deck + new Vector3(-1.24f,0,-2.36f)) < .88f) return Lift;
             if (Vector3.Distance(feet, deck + new Vector3(1.36f,3,-1.47f)) < .97f) return Slide;
@@ -185,6 +183,11 @@ namespace Chameleon.Camp
                 var d = feet - _rest[i];
                 d.y = 0;
                 if (d.magnitude >= best) continue;
+                var point = _fixtures[i].position;
+                if (i == 0) point += Vector3.up * .7f;
+                // Drawer pivots sit inside the desk. Test the exposed brass handle.
+                else if (i < Window) point += Vector3.back * .192f;
+                if (!Poacher.CaptureQuery.Visible(player.Capture.Center, point, player.transform, _fixtures[i])) continue;
                 best = d.magnitude;
                 candidate = i;
             }
@@ -199,7 +202,7 @@ namespace Chameleon.Camp
             var player = Player(id);
             if (!player) return null;
             Vector3 p = player.transform.position;
-            int index = Nearby(p);
+            int index = Nearby(player);
             bool inside = InRoom(p);
             if (lamp && inside) UseRpc(Lights, _switches.Value);
             else if (use && index >= 0) UseRpc(index, _switches.Value);
@@ -241,7 +244,7 @@ namespace Chameleon.Camp
             var player = Player(id);
             if (!player || player.Riding) return;
             Vector3 p = player.transform.position;
-            if (index == Lights ? !InRoom(p) : Nearby(p) != index) return;
+            if (index == Lights ? !InRoom(p) : Nearby(player) != index) return;
             if ((index == Window || (index == 0 && (expected & 1) != 0)) && !PanelClear(index)) return;
             _nextChange = _match.Now + _match.Config.FurnitureDelay;
             if (index == Lift || index == Slide)

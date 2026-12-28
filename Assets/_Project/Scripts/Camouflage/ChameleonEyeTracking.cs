@@ -72,7 +72,8 @@ namespace Chameleon.Camouflage
             var posture = _morph.Pose;
             // While peeking the separate observation eyes open at the validated socket.
             // Keep the embedded eyes closed to avoid a second pair of pupils.
-            float closed = _morph.IsProp ? 1 - _morph.Charge.Body(_morph.Now, _morph.Config) : 0;
+            float closed = _morph.IsClinging ? _morph.Cling.Weight(_morph.Now, _morph.Config) :
+                _morph.IsProp ? 1 - _morph.Charge.Body(_morph.Now, _morph.Config) : 0;
             CloseEyes(closed);
             bool held = posture.Locked || closed > 0;
             if (posture.Locked && !_morph.IsOwner)

@@ -43,7 +43,7 @@ def timber():
     asset('Stump',m)
     for i,(x,y) in enumerate([(-37,28),(-25,21),(-20,37),(-31,32),(17,-15),(34,-22),(23,-35),(-16,-4),(4,35),(-33,-31)]):
         place('Timber',f'cover_stump_{i+1:02}',x,y,'Stump',rand(0,359),rand(.85,1.19),
-              box_collider(1.15,1.15,.82),('Пень','Bark','77462c'),r=.8)
+              'mesh',('Пень','Bark','77462c'),r=.8)
     m=Mesh()
     m.beam((-1.64,0,0),(1.64,0,0),.455,'92532c',n=12)
     for j in range(9):
@@ -67,7 +67,7 @@ def timber():
                 h=.31+row*.542
                 stack.beam((u,-1,h),(u,1,h),.31,BEAM)
                 stack.beam((u,-1.04,h),(u,-.99,h),.261,'ecad5d')
-        place('Timber',f'cover_woodpile_{i+1:02}',x,y,stack,a,collider=box_collider(2.4,2,1.57),
+        place('Timber',f'cover_woodpile_{i+1:02}',x,y,stack,a,collider='mesh',
               mask=('Поленница','OakWood','a86638'),r=1.8)
 
 
@@ -82,7 +82,7 @@ def movable():
     m.hoop((0,0,1.489),.466,.043,'e1a45c')
     asset('CooperBarrel',m)
     for i,(x,y) in enumerate([(11.1,16.45),(-20,-18),(road(27)-2.36,27),(road(-15.5)-2.64,-15.5)]):
-        place('Supplies',f'cover_barrel_{i+1:02}',x,y,'CooperBarrel',collider=box_collider(1.05,1.06,1.52),
+        place('Supplies',f'cover_barrel_{i+1:02}',x,y,'CooperBarrel',collider='mesh',
               mask=('Бочка','OakWood','a86638'),r=.64)
     for i,(x,y) in enumerate([(42,24),(5.5,-5)]):
         m=Mesh()
@@ -97,7 +97,7 @@ def movable():
             side=Mesh()
             side.put(m,(0,.7,.62),turn(0,0,pi/2))
             m=side
-        place('Supplies',f'cover_wheelbarrow_{i+1:02}',x,y,m,-22,collider=box_collider(2.2,1.21,1.19),
+        place('Supplies',f'cover_wheelbarrow_{i+1:02}',x,y,m,-22,collider='mesh',
               mask=('Тачка','Zinc','7a7772'),r=1.1)
     m=Mesh()
     for i in range(5):
@@ -109,7 +109,7 @@ def movable():
         for x in (-1.34,1.34): m.box((x,s*1.06,1.59),(.174,.167,1.361),BEAM)
         m.bar((-3.75,.73*s,.07),(-.27,.73*s,1.11),.144,BEAM)
         wheel(m,.28,1.23*s,.89,.81)
-    place('South gate','cover_cart_01',19,-29,m,-22,collider=box_collider(3.43,2.5,2.05),
+    place('South gate','cover_cart_01',19,-29,m,-22,collider='mesh',
           mask=('Телега','OakWood','a86638'),r=2)
     m=Mesh()
     for j in range(11):
@@ -126,7 +126,7 @@ def movable():
     for s in (-1,1):
         m.beam((1.184,s*.68,.861),(-1.707,s*.71,.879),.042,'e9ba62')
         m.box((-1.579,s*.702,.887),(.612,.161,.064),BEAM)
-    place('Pond','cover_boat_01',-23.6,-24.8,m,37,collider=box_collider(4.19,1.42,.84),
+    place('Pond','cover_boat_01',-23.6,-24.8,m,37,collider='mesh',
           mask=('Лодка','OakWood','a86638'),r=2.14,z=-.34)
 
 

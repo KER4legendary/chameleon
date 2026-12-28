@@ -61,12 +61,34 @@ namespace Chameleon.Camouflage
             }
         }
 
+        // A late join can arrive after another player has walked onto a spawn marker.
+        // Look for dry, walkable ground and clearance for the actual role, including its skin.
+        internal static bool FindSpawn(Vector3 marker, CharacterController motor, out Vector3 feet)
+        {
+            Physics.SyncTransforms();
+            float r = motor.radius + motor.skinWidth;
+            const int directions = 12;
+            for (int i = 0; i <= 4 * directions; i++)
+            {
+                float distance = ((i + directions - 1) / directions) * (r + motor.stepOffset);
+                Vector3 goal = marker + Quaternion.Euler(0, i * (360f / directions), 0) * Vector3.forward * distance;
+                if (!Physics.Raycast(goal + Vector3.up * .5f, Vector3.down, out var floor, 1, Layers, Solid) ||
+                    floor.collider is CharacterController || WaterZone.Submerged(floor.point) ||
+                    Vector3.Angle(floor.normal, Vector3.up) > motor.slopeLimit) continue;
+                feet = floor.point + Vector3.up * (motor.skinWidth * 2 + r * (1f / floor.normal.y - 1));
+                if (!Physics.CheckCapsule(feet + Vector3.up * r, feet + Vector3.up * (motor.height - motor.radius),
+                    r, Layers, Solid)) return true;
+            }
+            feet = default;
+            return false;
+        }
+
         internal static bool FindExit(PlayerCapture actor, DisguiseCharge visit, out Vector3 exit)
         {
             var motor = actor.Motor;
             var config = actor.Mask.Config;
             Vector3 start = visit.Entry;
-            if (Candidate(motor, config, start, start, out exit) && Stable(actor, exit)) return true;
+            if (Candidate(actor, config, start, start, out exit) && Stable(actor, exit)) return true;
             Vector3 away = Vector3.ProjectOnPlane(start - visit.Contact, Vector3.up).normalized;
             if (away == Vector3.zero) away = -actor.transform.forward;
             const int directions = 16;
@@ -77,16 +99,28 @@ namespace Chameleon.Camouflage
                 var offset = Quaternion.Euler(0, angle, 0) * away * (ring * config.ExitSearch / 3);
                 var goal = start + offset;
                 if (Vector3.Dot(goal - visit.Contact, away) < 0 ||
-                    Vector3.Distance(goal + motor.center, visit.Contact) > config.ObjectReach + motor.radius) continue;
-                if (Candidate(motor, config, start, goal, out exit) && Stable(actor, exit)) return true;
+                    Vector3.Distance(goal + motor.center, visit.Contact) >
+                        (visit.Cling.Active ? config.SurfaceReach : config.ObjectReach) + motor.radius) continue;
+                if (Candidate(actor, config, start, goal, out exit) && Stable(actor, exit)) return true;
             }
             return false;
         }
 
-        private static bool Candidate(CharacterController motor, CamouflageConfig config, Vector3 start,
+        // Disabled movement capsules do not appear in OverlapCapsule. Reserve space for
+        // visible clinging players when attaching or returning to the ground nearby.
+        internal static bool TouchesCling(SurfaceCling cling, Vector3 center, float radius, float height)
+        {
+            Vector3 local = Quaternion.Inverse(Quaternion.LookRotation(-cling.Normal, Vector3.up)) *
+                (center - cling.Center);
+            return Mathf.Abs(local.y) < height * .5f + .32f &&
+                Mathf.Abs(local.x) < radius + .22f && Mathf.Abs(local.z) < radius + .14f;
+        }
+
+        private static bool Candidate(PlayerCapture actor, CamouflageConfig config, Vector3 start,
             Vector3 goal, out Vector3 exit)
         {
             exit = default;
+            var motor = actor.Motor;
             if (Mathf.Max(Mathf.Abs(goal.x), Mathf.Abs(goal.z)) + motor.radius > config.MapLimit) return false;
             float step = config.MaxLevelChange;
             if (!Physics.Raycast(goal + Vector3.up * step, Vector3.down, out var floor, 2 * step, Layers, Solid) ||
@@ -95,11 +129,14 @@ namespace Chameleon.Camouflage
             float r = motor.radius;
             float lift = motor.skinWidth + r * (1f / floor.normal.y - 1);
             var foot = floor.point + Vector3.up * lift;
+            foreach (var other in actor.Match.Actors.Players.Values)
+                if (other && other != actor && other.Mask && other.Mask.IsClinging &&
+                    TouchesCling(other.Mask.Cling, foot + motor.center, r, motor.height)) return false;
             var bottom = foot + Vector3.up * r;
             var top = foot + Vector3.up * (motor.height - r);
             foreach (var col in Physics.OverlapCapsule(bottom, top, r, Layers, QueryTriggerInteraction.Collide))
             {
-                if (col == motor || col == floor.collider) continue;
+                if (col == motor) continue;
                 if (!col.isTrigger || MaskTargetRegistry.TryGet(col, out _)) return false;
             }
             Vector3 travel = foot - start;

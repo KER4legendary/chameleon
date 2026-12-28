@@ -575,9 +575,9 @@ namespace Chameleon.Core
         {
             Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
             Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
-            if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска       Q   Поза в укрытии", Leaf);
+            if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска    V   Прижаться    Q   Поза", Leaf);
             Text(26, 178, 372, "WASD  Ходьба   Shift  Бег   Пробел  Прыжок   Мышь  Обзор", Cream);
-            Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Маскировка       E   Снять", Cream);
+            Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Укрытие / пипетка    E   Выйти", Cream);
             Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Выглянуть     Ctrl   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
                 "X Фото   R Улики и ключ   G Дверь   H Предметы", Cream);

@@ -77,9 +77,11 @@ namespace Chameleon.Camp
             if (!IsSpawned || _match.Ended || _match.State.Phase == RoundPhase.Lobby) return false;
             var actors = _match.Actors;
             Vector3 position;
+            PlayerCapture user;
             if (actors.Players.TryGetValue(sender, out var actor))
             {
-                if (!actor || !actor.IsSpawned || !actor.IsFree || actor.Mask.IsProp) return false;
+                if (!actor || !actor.IsSpawned || !actor.IsFree || actor.Mask.Immobilized) return false;
+                user = actor;
                 position = actor.transform.position;
             }
             else
@@ -87,6 +89,7 @@ namespace Chameleon.Camp
                 var hunter = actors.Hunter;
                 if (!hunter || !hunter.IsSpawned || !hunter.NetworkObject.IsPlayerObject ||
                     hunter.OwnerClientId != sender) return false;
+                user = hunter.Movement.Capture;
                 position = hunter.transform.position;
             }
             Vector3 local = position - _hinge.position;
@@ -94,7 +97,9 @@ namespace Chameleon.Camp
             // Keep the outside interaction inside the recessed porch and off the side walls.
             float reach = local.z < 0 ? _match.Config.DoorReach : _match.Config.DoorRoomReach;
             return Mathf.Abs(local.x) <= (local.z < 0 ? _width * .52f : _width * .82f)
-                && Mathf.Abs(local.y) < .65f && local.x*local.x + local.z*local.z <= reach*reach;
+                && Mathf.Abs(local.y) < .65f && local.x*local.x + local.z*local.z <= reach*reach &&
+                Poacher.CaptureQuery.Visible(user.Center, _hinge.TransformPoint(new Vector3(_width*.5f, .8f, 0)),
+                    user.transform, _hinge);
         }
 
         internal bool Sweeps(Vector3 feet, float radius)
@@ -116,7 +121,7 @@ namespace Chameleon.Camp
         {
             var actors = _match.Actors;
             foreach (var actor in actors.Players.Values)
-                if (actor && actor.IsSpawned && actor.IsFree && !actor.Mask.IsProp && Blocks(actor.Motor, from, to)) return true;
+                if (actor && actor.IsSpawned && actor.IsFree && !actor.Mask.Immobilized && Blocks(actor.Motor, from, to)) return true;
             var hunter = actors.Hunter;
             return hunter && hunter.IsSpawned && Blocks(hunter.Motor, from, to);
         }

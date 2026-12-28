@@ -50,7 +50,8 @@ namespace Chameleon.Poacher
                 }
                 else
                 {
-                    distance = Vector3.Distance(player.transform.position, actor.position);
+                    distance = player.Mask.IsClinging ? Vector3.Distance(player.Center, origin) :
+                        Vector3.Distance(player.transform.position, actor.position);
                     var forward = Facing(actor, aim);
                     var delta = player.Center - origin;
                     var closest = origin + forward * Mathf.Clamp(Vector3.Dot(delta, forward), 0, limit);

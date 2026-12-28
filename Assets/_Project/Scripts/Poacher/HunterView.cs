@@ -31,6 +31,19 @@ namespace Chameleon.Poacher
                 if (_body[i]) _body[i].shadowCastingMode = _shadows[i];
         }
 
+        internal const float MinimumDepth = .12f;
+        internal const float GripSpacing = .24f;
+
+        // Both models share one rigid grip frame. Local +Z is the shaft, +Y the hoop normal.
+        internal static Pose Grip(SwingPose swing, float aspect, float use, float carry, float bob)
+        {
+            float width = Mathf.Clamp(aspect / 1.45f, .52f, 1);
+            var position = new Vector3(width * (.265f - .075f * swing.Hit + .024f * swing.Draw),
+                Mathf.Min(-.215f, -.242f + bob - .035f * carry - .042f * use),
+                .525f + .146f * swing.Hit - .064f * swing.Draw + .035f * use);
+            return new Pose(position, swing.GripRotation(carry, use));
+        }
+
         internal void Draw(Camera camera)
         {
             if (!_owner || !_owner.IsSpawned) return;
@@ -48,25 +61,26 @@ namespace Chameleon.Poacher
             float sway = .017f * Mathf.Sin(stride.Phase * 2 * Mathf.PI) * stride.Weight;
             float bounce = .046f * stride.Airborne - .058f * stride.Landing;
             float use = Mathf.Max(_inspect, Mathf.Max(_place, player.Stride.ReachWeight));
-            Vector3 left = new Vector3(-.29f + .115f * use, -.245f + .1f * use + sway, .41f + .19f * use);
-            Vector3 right = new Vector3(.29f - .11f * swing.Hit, -.21f + .11f * swing.Draw - sway - .04f * _carry,
-                .45f + .18f * swing.Hit - .045f * swing.Draw);
-            left.y += bounce;
-            right.y += bounce;
-            Quaternion grip = Quaternion.Euler(16 - 17 * swing.Draw + 26 * swing.Hit + 8 * swing.Follow + 12 * _carry,
-                13 - 16 * swing.Hit, -8 + 14 * swing.Draw);
+            var pose = Grip(swing, camera.aspect, use, _carry, sway + bounce);
+            Quaternion grip = pose.rotation;
+            Vector3 right = pose.position;
+            Vector3 left = right + grip * (Vector3.forward * GripSpacing);
 
             // Include the complete motion envelope at this pose, from the camera to the rim.
             // A central ray misses door frames and the side of the hoop at oblique angles.
             var bounds = new Bounds(Vector3.zero, Vector3.zero);
-            Include(ref bounds, art.Glove.bounds, left, Quaternion.identity);
+            Include(ref bounds, art.Glove.bounds, left, grip);
             Include(ref bounds, art.HandNet.bounds, right, grip);
-            // Avoid slicing the sleeves on the near plane at wide aspect ratios.
-            float minimum = Mathf.Max(.17f, cfg.NearPlane / .16f);
+            // The camera is inside the envelope. Smaller scales are wholly inside the tested box.
+            // Pull in immediately, ease out only after there is room for the entire rig.
+            float minimum = cfg.NearPlane / MinimumDepth;
             float scale = 1;
-            while (scale > minimum && !Clear(camera.transform, bounds, scale, cfg.HandClearance)) scale *= .74f;
+            while (!Clear(camera.transform, bounds, scale, cfg.HandClearance))
+            {
+                if (scale <= minimum) { _clearance = minimum; return; }
+                scale = Mathf.Max(minimum, scale * .76f);
+            }
             _clearance = Mathf.Min(scale, Mathf.Lerp(_clearance, scale, ease));
-            if (_clearance <= minimum) return;
             var draw = new RenderParams(art.Paint) { camera = camera, shadowCastingMode = ShadowCastingMode.Off };
             void Hand(Mesh mesh, Vector3 point, Quaternion rotation)
             {
@@ -75,7 +89,7 @@ namespace Chameleon.Poacher
                     Vector3.one * _clearance);
                 Graphics.RenderMesh(draw, mesh, 0, matrix);
             }
-            Hand(art.Glove, left, Quaternion.identity);
+            Hand(art.Glove, left, grip);
             Hand(art.HandNet, right, grip);
         }
 
@@ -92,6 +106,13 @@ namespace Chameleon.Poacher
 
         private bool Clear(Transform camera, Bounds bounds, float scale, float margin)
         {
+            // Attached characters have no enabled movement capsule.
+            foreach (var actor in _owner.Movement.Capture.Match.Actors.Players.Values)
+            {
+                if (!actor || !actor.Mask || !actor.Mask.IsClinging) continue;
+                var point = camera.InverseTransformPoint(actor.Center);
+                if (bounds.SqrDistance(point / scale) * scale * scale < .38f * .38f) return false;
+            }
             int n = Physics.OverlapBoxNonAlloc(camera.TransformPoint(bounds.center * scale),
                 bounds.extents * scale + Vector3.one * margin, _walls, camera.rotation, Physics.AllLayers,
                 QueryTriggerInteraction.Ignore);

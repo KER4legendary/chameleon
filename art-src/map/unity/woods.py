@@ -71,19 +71,29 @@ def tree(kind,index):
 
 from sites import building
 
+def trunk(name, model):
+    # The trunk and six tapered roots are the first seven pieces of every tree.
+    # Preserve the vertex colours and the lean applied to each specific variant.
+    solid = Mesh()
+    solid.parts = model.parts[:7]
+    asset(name + ' trunk', solid)
+    asset(name, model)
+
+
 def flora():
     for k,n in [('Birch',3),('Oak',5),('Fir',1)]:
         for j in range(n):
             tree_mesh=tree(k,j)
             for p,n,c,f in tree_mesh.parts:
                 p[:,0]+=p[:,2]*.046*sin(j+1)
-            asset(k+str(j),tree_mesh)
+            trunk(k+str(j),tree_mesh)
     for i in range(5):
         b=Mesh()
         b.beam((0,0,-.17),(0,0,.7),.12,BARK)
         lobes(b,(0,0,.8),1.01,LEAF[i%4])
         asset('Hazel'+str(i),b)
-    place('West','OldOak',-38.5,6.5,tree('OldOak',2),angle=31,collider=[((0,0,2.48),(2.63,2.63,5))],r=1.75)
+    trunk('OldOak',tree('OldOak',2))
+    place('West','OldOak',-38.5,6.5,'OldOak',angle=31,collider='trunk',r=1.75)
     birches=[(-39,34),(-36,39),(-33,30),(-28,26),(-27,37),(-22,31),(-21,22),(-39,22)]
     firs=[(-14,45),(21,42),(42,18),(48,12),(-46,-26),(-36,-47)]
     oaks=[(-47,45),(-33,46),(-46,26),(-15,13),(-4,45),(8,39),(25,47),(46,37),
@@ -92,9 +102,8 @@ def flora():
     for i,(x,y) in enumerate(birches+firs+oaks):
         kind='Birch' if i<8 else 'Fir' if i<14 else 'Oak'
         k=i%3 if i<8 else 0 if i<14 else i%5
-        r=.36 if i<8 else .49
         place('Trees',f'cover_tree_{i+1:02}',x,y,kind+str(k),rand(-180,180),rand(.86,1.14),
-              [((0,0,2),(r*2,r*2,4.5))],('Берёза' if i<8 else 'Ель' if i<14 else 'Дерево',
+              'trunk',('Берёза' if i<8 else 'Ель' if i<14 else 'Дерево',
               'BirchBark' if i<8 else 'Bark',BIRCH if i<8 else BARK),r=2)
     bushes=[(-8.9,13),(-49,37),(-41,46),(-24,44),(-19,34),(-29,17),(-45,15),
             (-19,8),(-7,37),(5,47),(12,35),(24,22),(48,28),(36,10),(16,-4),
@@ -121,7 +130,7 @@ def flora():
                               (-5,-15),(25,12),(37,14),(1,49),(9,2)]):
         if not free(x,y,1.35) or bank(x,y)<1: continue
         place('Understory',f'Sapling_{i}',x,y,pick(['Oak2','Oak0','Fir0','Oak4']),rand(-180,180),
-              rand(.69,.94),[((0,0,1.9),(.84,.84,4.25))],r=1.86)
+              rand(.69,.94),'trunk',r=1.86)
     for i in range(260):
         x,y=rand(-52,52),rand(-52,52)
         if hypot(x,y-20)<14 or bank(x,y)<.76 or road_dist(x,y)<2.65 or ravine(x,y)[0]<2.5 or not free(x,y,1.6): continue
