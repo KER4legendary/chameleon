@@ -8,7 +8,7 @@ namespace Chameleon.Core
     public enum PlayerRole : byte { Poacher, Chameleon }
     public enum PlayerCaptureState : byte { Free, Caught, Caged }
     public enum PoacherState : byte { Idle, Swinging, Carrying, Placing }
-    public enum CaptureAction : byte { None, Swing, Inspect, Place, Cut, Reveal, Escape }
+    public enum CaptureAction : byte { None, Swing, Inspect, Place, Reveal, Escape }
 
     public struct CaptureStatus
     {
@@ -18,7 +18,7 @@ namespace Chameleon.Core
         public ulong Occupant;
         public string OccupantName;
         public int Prisoners;
-        public bool Carrying, InRange, DropBlocked;
+        public bool Carrying, InRange;
         public float CageDistance;
         public float Remaining, Duration, SwingCooldown, InspectCooldown;
     }

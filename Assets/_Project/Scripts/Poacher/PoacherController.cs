@@ -23,28 +23,26 @@ namespace Chameleon.Poacher
         private readonly NetworkVariable<CaptureAction> _current = new NetworkVariable<CaptureAction>();
         private CaptureAction _action { get => _current.Value; set => _current.Value = value; }
         internal CaptureAction Action => _action;
-        private readonly NetworkVariable<bool> _dropBlocked = new NetworkVariable<bool>();
         private byte _sent, _held;
-        private bool _dropQueued;
 
         private struct ToolInput
         {
-            public const byte Net = 1, Inspect = 2, Place = 4, Drop = 8;
+            public const byte Net = 1, Inspect = 2, Place = 4;
             public byte Bits;
             public bool MaskHeld => (Bits & Net) != 0;
             public bool HoldEyesHeld => (Bits & Inspect) != 0;
             public bool InteractHeld => (Bits & Place) != 0;
-            public bool DropPressed => (Bits & Drop) != 0;
             public static ToolInput Read(ChameleonInput local)
             {
                 if (local == null) return default;
                 return new ToolInput { Bits = (byte)((local.MaskHeld ? Net : 0) |
-                    (local.HoldEyesHeld ? Inspect : 0) | (local.InteractHeld ? Place : 0) |
-                    (local.DropPressed ? Drop : 0)) };
+                    (local.HoldEyesHeld ? Inspect : 0) | (local.InteractHeld ? Place : 0)) };
             }
         }
 
         internal CharacterController Motor => _motor;
+        internal SwingPose SwingPose => _swing.Pose;
+        internal PoacherConfig Config => _config;
         public Transform CarryAnchor => _carryAnchor;
         public ulong CarriedClientId => _carriedClientId.Value;
         public bool Carrying => CarriedClientId != LobbyState.Nobody;
@@ -55,6 +53,16 @@ namespace Chameleon.Poacher
         public PoacherState State => _action == CaptureAction.Place ? PoacherState.Placing :
             Carrying ? PoacherState.Carrying :
             _action == CaptureAction.Swing ? PoacherState.Swinging : PoacherState.Idle;
+        private Vector3 Aim
+        {
+            get
+            {
+                var input = _player.Motion;
+                float pitch = IsOwner ? _player.AimPitch : input.Pitch;
+                return Quaternion.Euler(Mathf.Clamp(pitch, _config.MinPitch, _config.MaxPitch),
+                    IsOwner ? transform.eulerAngles.y : input.Yaw, 0) * Vector3.forward;
+            }
+        }
         private Vector3 Origin => transform.TransformPoint(_motor.center);
         private double Now => NetworkManager.ServerTime.Time;
         private float Duration
@@ -97,7 +105,6 @@ namespace Chameleon.Poacher
         {
             if (!IsServer || !IsSpawned || id == LobbyState.Nobody || id != CarriedClientId) return;
             _carriedClientId.Value = LobbyState.Nobody;
-            _dropBlocked.Value = false;
             ResetAction();
         }
 
@@ -120,9 +127,8 @@ namespace Chameleon.Poacher
         private void ToolRpc(byte keys, RpcParams rpc = default)
         {
             if (!IsServer || !IsSpawned || !NetworkObject.IsPlayerObject ||
-                rpc.Receive.SenderClientId != OwnerClientId || keys > 15) return;
-            _held = (byte)(keys & ~ToolInput.Drop);
-            if ((keys & ToolInput.Drop) != 0 && Carrying) _dropQueued = true;
+                rpc.Receive.SenderClientId != OwnerClientId || keys > 7) return;
+            _held = keys;
         }
 
         private void Update()
@@ -143,14 +149,10 @@ namespace Chameleon.Poacher
                 _sent = input.Bits;
                 ToolRpc(_sent);
             }
-            bool near = _events.Cell && _events.Cell.CanPlace(transform.position);
+            bool near = Carrying && _events.Cell && _events.Cell.CanPlace(transform.position);
             if (IsServer)
             {
-                if (!IsOwner)
-                {
-                    input.Bits = (byte)(_held | (_dropQueued ? ToolInput.Drop : 0));
-                    _dropQueued = false;
-                }
+                if (!IsOwner) input.Bits = _held;
                 if (Carrying) Carry(input, near);
                 else if (_events.Round && _events.Round.Guarded)
                 {
@@ -164,7 +166,7 @@ namespace Chameleon.Poacher
             _events.Show(new CaptureStatus
             {
                 Role = PlayerRole.Poacher, Carrying = Carrying, InRange = near,
-                Action = _action, Duration = Duration, DropBlocked = _dropBlocked.Value,
+                Action = _action, Duration = Duration,
                 CageDistance = _events.Cell ? Vector3.Distance(transform.position, _events.Cell.transform.position) : 0,
                 Remaining = Mathf.Max(0, (float)(_started.Value + Duration - Now)),
                 SwingCooldown = Mathf.Max(0, (float)(_swingReady.Value - Now)),
@@ -185,7 +187,7 @@ namespace Chameleon.Poacher
                 {
                     _swingReady.Value = Now + _config.Swing.Cooldown;
                     ResetAction();
-                    var victim = CaptureQuery.Catch(transform, Origin, _config, _events);
+                    var victim = CaptureQuery.Catch(transform, Origin, _config, _events, Aim);
                     if (victim && victim.ServerCatch()) _carriedClientId.Value = victim.ActorId;
                 }
                 return;
@@ -193,7 +195,7 @@ namespace Chameleon.Poacher
             if (_action == CaptureAction.Inspect)
             {
                 if (!input.HoldEyesHeld || !_inspecting ||
-                    CaptureQuery.Inspect(transform, Origin, _config) != _inspecting)
+                    CaptureQuery.Inspect(transform, Origin, _config, Aim) != _inspecting)
                     ResetAction();
                 else if (Now - _started.Value >= Duration)
                 {
@@ -208,7 +210,7 @@ namespace Chameleon.Poacher
                 StartAction(CaptureAction.Swing);
             else if (input.HoldEyesHeld && Now >= _inspectReady.Value)
             {
-                _inspecting = CaptureQuery.Inspect(transform, Origin, _config);
+                _inspecting = CaptureQuery.Inspect(transform, Origin, _config, Aim);
                 if (_inspecting) StartAction(CaptureAction.Inspect);
             }
         }
@@ -220,30 +222,11 @@ namespace Chameleon.Poacher
                 Disconnect(CarriedClientId);
                 return;
             }
-            if (_dropBlocked.Value && (_player.Motion.PlanarSpeed > _config.StopSpeedEpsilon || input.InteractHeld))
-                _dropBlocked.Value = false;
-            if (input.DropPressed)
-            {
-                ServerDrop(CarriedClientId);
-                return;
-            }
             if (!near || !input.InteractHeld) { ResetAction(); return; }
             if (_action != CaptureAction.Place) StartAction(CaptureAction.Place);
             if (Now - _started.Value < Duration) return;
             if (_events.Cell.TryPlace(victim, transform.position)) _carriedClientId.Value = LobbyState.Nobody;
             ResetAction();
-        }
-
-        internal bool ServerDrop(ulong id)
-        {
-            if (!IsServer || id == LobbyState.Nobody || CarriedClientId != id ||
-                !_events.Players.TryGetValue(id, out var victim) || !victim || !victim.IsSpawned) return false;
-            ResetAction();
-            Physics.SyncTransforms();
-            _dropBlocked.Value = !CaptureQuery.FindDrop(transform, Origin, victim.Motor, _config.DropDistance, out var position);
-            if (_dropBlocked.Value || !victim.ServerRelease(position, transform.eulerAngles.y)) return false;
-            _carriedClientId.Value = LobbyState.Nobody;
-            return true;
         }
     }
 }

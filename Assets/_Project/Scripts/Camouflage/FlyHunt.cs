@@ -95,7 +95,7 @@ namespace Chameleon.Camouflage
             float best = Config.FlyReach * Config.FlyReach;
             foreach (var player in _match.Actors.Players.Values)
             {
-                if (!player || !player.IsSpawned || player.IsBot || !player.IsFree || !player.Mask || !player.Motor.enabled) continue;
+                if (!player || !player.IsSpawned || !player.IsFree || !player.Mask || !player.Motor.enabled) continue;
                 float distance = (player.Center - position).sqrMagnitude;
                 if (distance > best) continue;
                 var charge = player.Mask.Charge;

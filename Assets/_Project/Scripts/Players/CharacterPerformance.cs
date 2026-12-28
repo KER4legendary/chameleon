@@ -14,7 +14,7 @@ namespace Chameleon.Players
 
     public struct MotionInput
     {
-        public float Speed, Yaw, Mask, Time;
+        public float Speed, Yaw, Mask, Time, Reach, Camera, Lean;
         public bool Hunter, Carry, HeldBreath;
         public PlayerCaptureState Capture;
         public CaptureAction Action;
@@ -30,7 +30,7 @@ namespace Chameleon.Players
         public float Hidden { get; private set; }
         public int Contacts { get; private set; }
 
-        private float _yaw, _speed, _drive, _breath, _caught, _caged, _carry, _place, _inspect, _cut;
+        private float _yaw, _speed, _drive, _breath, _caught, _caged, _carry, _place, _inspect;
         private bool _ready;
 
         private static float Blend(float a, bool enabled, float t) => Mathf.Lerp(a, enabled ? 1f : 0f, t);
@@ -57,7 +57,7 @@ namespace Chameleon.Players
             _carry = Blend(_carry, input.Carry, ease);
             _place = Blend(_place, input.Action == CaptureAction.Place, ease);
             _inspect = Blend(_inspect, input.Action == CaptureAction.Inspect, ease);
-            _cut = Blend(_cut, input.Action == CaptureAction.Cut, ease);
+            float reach = input.Reach;
 
             // Each foot lands at the forward extreme. Sound uses these same crossings.
             float advance = dt * speed / Mathf.Max(cfg.StrideLength, .01f);
@@ -95,17 +95,34 @@ namespace Chameleon.Players
                 Sway = cfg.HipShift * (-swing * balance + _caught * wave),
                 Lift = cfg.HipShift * _caught * effort,
                 Chest = new Vector3(lean + 1.65f * air + Hidden * 15 + 14 * _caged - 12 * _caught + 6 * _carry +
-                    20 * _place + 25 * _inspect + 12 * _cut, twist + _caught * wave * 16 + 9 * _cut * effort,
-                    roll + _carry * 6 + _caught * effort * 7),
+                    20 * _place + 25 * _inspect + 10 * reach, twist + _caught * wave * 16 + 9 * reach,
+                    roll + _carry * 6 + _caught * effort * 7 + 11 * input.Lean),
                 Head = new Vector3(-lean * .68f - Hidden * 11 - 2 * air + 6 * _caged + _inspect * 12 + _place * 14,
                     -twist + Turn * 15 + _inspect * 14 * Mathf.Sin(input.Time * 5), -roll * .65f - 5 * _carry),
-                ArmL = new Vector3(arm + 2 * air - 35 * _cut - 30 * _place - 20 * _inspect - _caught * (58 + 28 * wave),
-                    12 * _cut, -13 * _carry - 21 * _caught),
-                ArmR = new Vector3(-arm - 2 * air - _cut * (32 + 18 * effort) - 25 * _place - _caught * (58 - 28 * wave)
-                    + 24 * _carry, -12 * _cut, 20 * _caught),
-                ElbowL = -20 * ratio - 25 * Hidden - 34 * _cut - 28 * _inspect - 17 * _caged,
-                ElbowR = -20 * ratio - 25 * Hidden - (30 + 18 * wave) * _cut - 17 * _caged
+                ArmL = new Vector3(arm + 2 * air - 53 * reach - 30 * _place - 20 * _inspect - _caught * (58 + 28 * wave),
+                    10 * reach, -13 * _carry - 21 * _caught),
+                ArmR = new Vector3(-arm - 2 * air - 15 * reach - 25 * _place - _caught * (58 - 28 * wave)
+                    + 24 * _carry, -8 * reach, 20 * _caught),
+                ElbowL = -20 * ratio - 25 * Hidden - 21 * reach - 28 * _inspect - 17 * _caged,
+                ElbowR = -20 * ratio - 25 * Hidden - 16 * reach - 17 * _caged
             };
+            if (input.Camera > 0)
+            {
+                p.ArmL = Vector3.Lerp(p.ArmL, new Vector3(-84, 15, 0), input.Camera);
+                p.ArmR = Vector3.Lerp(p.ArmR, new Vector3(-84, -15, 0), input.Camera);
+                p.ElbowL = Mathf.Lerp(p.ElbowL, -12, input.Camera);
+                p.ElbowR = Mathf.Lerp(p.ElbowR, -12, input.Camera);
+                p.Head = Vector3.Lerp(p.Head, new Vector3(6, 0, -4), input.Camera);
+                p.Chest *= 1 - .85f * input.Camera;
+            }
+            if (input.Lean != 0)
+            {
+                p.ArmL.x -= 36 * input.Lean;
+                p.ArmR.x += 36 * input.Lean;
+                p.KneeL += 18 * input.Lean;
+                p.KneeR -= 18 * input.Lean;
+                p.Head.z -= 20 * input.Lean;
+            }
             if (input.Hunter)
             {
                 var s = input.Swing;

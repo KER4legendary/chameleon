@@ -8,6 +8,10 @@ from sites import SITES
 from expansion import EVIDENCE_SPOTS
 import unity_scene as u
 
+# Fixed, bulky floor props must stop the motor and camera. Keep foliage, small
+# items and randomized groups as picking triggers so they cannot seal a path.
+SOLID_PROPS = {'Seat', 'Chair', 'Crate', 'Basket', 'Drum', 'Cart', 'Hive', 'Tank', 'Milk',
+               'Dummy', 'Grain', 'Straw', 'Potatoes', 'Firewood', 'Pot', 'Bucket'}
 normals={}
 groups=[]
 used=set()
@@ -44,8 +48,8 @@ def item(key,x,y,scale=1,yaw=0,z=None,variable=False):
     place('Round props' if variable else 'Collectibles',name+' '+str(len(u.masks)+1),x,y,name,yaw,scale,
           [((lo+hi)*.5,np.maximum(hi-lo,.09))],(label,'OakWood','a86638'),z=z,mat=mat,bake_shadow=False)
     parts=u.nodes[-1][-2]
-    # Aim trigger only. Movement, camera, photo and net casts ignore it.
-    parts[2]=(65,parts[2][1].replace('m_IsTrigger: 0','m_IsTrigger: 1'))
+    if variable or key not in SOLID_PROPS:
+        parts[2]=(65,parts[2][1].replace('m_IsTrigger: 0','m_IsTrigger: 1'))
     footprints.append((x,y,scale*max(np.linalg.norm(p[:,:2],axis=1))))
     ref=u.local(u.nodes[-1][-1]+1+len(parts))
     if variable:normals[ref]=u.vec(normal)
@@ -107,7 +111,7 @@ def populate():
         ('Dummy',-2.685,29.859,.805,None),('Grain',2.353,30.763,.872,None),
         ('Can',2.163,31.36,.651,None),('Greens',.537,30.077,.574,None),
         ('Straw',1.794,34.07,1,None),('Produce',-1.633,30.059,.846,None),
-        ('Cart',31.204,3.027,.894,-1.56),('Helmet',32.94,5.034,.945,-1.56),
+        ('Cart',31.12,3.027,.894,-1.56),('Helmet',32.94,5.034,.945,-1.56),
         ('Torch',33.031,2.437,1,-1.56),('Box',31.086,5.364,.674,-1.56),
         ('Hive',-25.525,8.925,.8,0),('Smoker',-26.39,11.115,1,.918),
         ('Honey',-27,10.994,1,.918),('Sawdust',21.321,-8.509,1,0),

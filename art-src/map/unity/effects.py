@@ -40,6 +40,7 @@ def audio():
 
 
 def script():
+    import equipment
     bits=[]
     def add(name,m):
         u.asset(name,m)
@@ -73,7 +74,7 @@ def script():
         m=Mesh()
         m.ball((0,0,0),.091,c,7,glow=glow)
         add(name,m)
-    return u.script('Camp/WorldEffects','  _paint: '+u.material('Paint')+'\n  _bits:\n'+''.join(bits)+
+    return u.script('Camp/WorldEffects',equipment.fields()+'  _paint: '+u.material('Paint')+'\n  _bits:\n'+''.join(bits)+
                     '  _sounds:\n'+''.join('  - '+u.ref(u.P/'Audio'/(key+'.wav'),8300000,3)+'\n' for key in SOUNDS))
 
 

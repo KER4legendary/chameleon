@@ -6,7 +6,7 @@ import wave
 from effects import SOUNDS
 import numpy as np
 from check_routes import vector
-from placement import surface
+from placement import surface, SOLID_PROPS
 from unity_scene import P
 
 
@@ -83,7 +83,17 @@ def check():
     art={re.search('guid: (.*)',p.read_text())[1]:p.with_suffix('') for p in (P/'Art/Camp').glob('*.asset.meta')}
     ids=set(re.findall(r'^--- !u!\d+ &(\d+)',scene,re.M))
     assert set(re.findall(r'\{fileID: (-?\d+)\}',scene)) <= ids|{'0'}
-    assert 'ProtocolVersion: 15' in scene
+    assert 'ProtocolVersion: 16' in scene
+    for key,name in [('_photoBody','Field camera'),('_flash','Shutter flash'),
+                     ('_glove','Hunter glove'),('_handNet','Hunter hand net')]:
+        guid=re.search(key+r': \{fileID: 4300000, guid: (\w+),',scene)[1]
+        assert art[guid].stem==name and art[guid].is_file(),name
+    shutter=P/'Audio/Shutter.wav'
+    guid=re.search('guid: (.*)',shutter.with_suffix('.wav.meta').read_text())[1]
+    assert scene.split('  _cues:\n')[1].splitlines()[0].find(guid)>=0
+    with wave.open(str(shutter),'rb') as clip:
+        assert clip.getnchannels()==1 and clip.getnframes()>0
+    assert '_recorder:' not in scene and 'm_Name: Recorder' not in scene
     for key,count in dict(_bits=10,_sounds=19,_spots=50,_returns=76,_traps=7,_sites=8,
                           _fixtures=6,_lights=2,_hands=2,_evidenceSpots=6).items():
         assert field(scene,key).count('  - {')==count,key
@@ -124,7 +134,9 @@ def check():
         if not name.startswith('Prop '):
             assert not ((abs(v[:,0]+30)<.95)&(abs(v[:,1]+13.81)<3.15)).any(),name
             continue
-        assert 'm_IsTrigger: 1' in obj and '_targetId:' in obj,name
+        assert '_targetId:' in obj,name
+        if 'm_IsTrigger: 0' in obj:
+            assert name.split()[1] in SOLID_PROPS,name
         ref=obj.rsplit('--- !u!114 &',1)[1].splitlines()[0]
         props[ref]=(name,p,v.min(0),v.max(0),np.linalg.norm(local[:,:2],axis=1).max(),v)
     assert sorted(masks)==list(range(300001,300001+len(masks)))
@@ -155,7 +167,7 @@ def check():
                 assert not (np.minimum(hi,b)-np.maximum(lo,a)>.022).all(),(name,other)
         seen.append((name,p,lo,hi,r,ref))
         for other,o,e,rot in solids:
-            if np.linalg.norm(o-p)>10:continue
+            if name==other or np.linalg.norm(o-p)>10:continue
             if ref in reserved:
                 d=np.maximum(abs((p-o)@rot)-e,0)
                 assert d[2]>.93 or np.linalg.norm(d[:2])>reserved[ref],(name,other)

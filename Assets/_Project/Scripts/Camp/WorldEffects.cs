@@ -10,6 +10,10 @@ namespace Chameleon.Camp
     public sealed class WorldEffects : MonoBehaviour
     {
         [SerializeField] private Mesh[] _bits;
+        [SerializeField] private Mesh _photoBody, _flash, _glove, _handNet;
+        internal Mesh Glove => _glove;
+        internal Mesh HandNet => _handNet;
+        internal Material Paint => _paint;
         [SerializeField] private Material _paint;
         [SerializeField] private AudioClip[] _sounds;
         private RoundDirector _match;
@@ -23,6 +27,13 @@ namespace Chameleon.Camp
             _match = GetComponent<RoundDirector>();
             _audio = GetComponent<CampSound>();
             _camera = Camera.main;
+        }
+
+        internal void DrawCamera(Vector3 position, Quaternion rotation, float raised, float flash)
+        {
+            DrawEye(_photoBody, position, rotation, Mathf.SmoothStep(0, 1, raised * 3));
+            if (flash > 0)
+                DrawEye(_flash, position + rotation * new Vector3(.008f, .076f, .054f), rotation, .14f * flash);
         }
 
         internal void DrawEye(Mesh mesh, Vector3 position, Quaternion rotation, float scale)

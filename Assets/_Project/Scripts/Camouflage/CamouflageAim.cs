@@ -29,7 +29,11 @@ namespace Chameleon.Camouflage
             if (_camouflage && _camouflage.IsProp)
             {
                 if (input.CancelMaskPressed || input.MaskPressed) CancelPressed?.Invoke();
-                else _camouflage.RequestLook(input.HoldEyesHeld);
+                else
+                {
+                    if (input.PosePressed) _camouflage.ChangePose();
+                    _camouflage.RequestLook(input.HoldEyesHeld);
+                }
                 return;
             }
             if (!_motor.enabled) return;

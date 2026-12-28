@@ -24,15 +24,18 @@ MonoBehaviour:
   <StrideLength>k__BackingField: 2.4
   <BodyRollDegrees>k__BackingField: 9
   <SquashStretchAmount>k__BackingField: 0.09
-  <PivotHeight>k__BackingField: 1.48
-  <LookSensitivity>k__BackingField: 0.15
+  <PivotHeight>k__BackingField: 1.62
+  FirstPersonFov: 76
+  NearPlane: 0.025
+  HandClearance: 0.025
+  <LookSensitivity>k__BackingField: 0.09
   <ZoomStep>k__BackingField: 0.6
   <MinDistance>k__BackingField: 2
   <MaxDistance>k__BackingField: 8
   <StartDistance>k__BackingField: 4.5
-  <MinPitch>k__BackingField: -15
+  <MinPitch>k__BackingField: -78
   <MaxPitch>k__BackingField: 75
-  <StartPitch>k__BackingField: 15
+  <StartPitch>k__BackingField: 0
   <LegSwing>k__BackingField: 30
   <KneeBend>k__BackingField: 32
   <ArmSwing>k__BackingField: 13
@@ -46,11 +49,7 @@ MonoBehaviour:
   <InspectSeconds>k__BackingField: 1.5
   <InspectCooldown>k__BackingField: 4
   <RevealSeconds>k__BackingField: 5
-  <CutReach>k__BackingField: 1.5
-  <CutSeconds>k__BackingField: 2
-  <DropDistance>k__BackingField: 1.2
   <EscapeSeconds>k__BackingField: 5
-  <CutArc>k__BackingField: 140
   <CameraReturn>k__BackingField: 8
   <HipShift>k__BackingField: 0.028
   <HideBend>k__BackingField: 0

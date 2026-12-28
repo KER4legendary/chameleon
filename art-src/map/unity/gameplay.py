@@ -60,8 +60,7 @@ def cage(go, pos, angle, parts, parent):
     assert go == 20040 and len(parts) == 3
     import expansion
     door, seat = 49000, 49020
-    seats = [(x,z,y) for y in (.19,1.57) for z in (-1.04,0,1.04) for x in (0,-1.08,1.08)]
-    seats.pop()  # five people and twelve wild chameleons
+    seats = [(0,-1.04,.19),(-1.08,-1.04,.19),(1.08,-1.04,.19),(-.54,.12,.19),(.54,.12,.19)]
     first, extras = seats[0], seats[1:]
     from land import free, bank, ravine
     # Positions only, with no new scene colliders. Always recheck against live physics.

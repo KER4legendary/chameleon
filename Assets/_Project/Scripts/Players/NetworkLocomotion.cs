@@ -33,6 +33,7 @@ namespace Chameleon.Players
                 VisitVersion = Visit,
                 Position = transform.position,
                 Yaw = transform.eulerAngles.y,
+                Pitch = _controller.AimPitch,
                 ReleaseVersion = _capture ? _capture.ReleaseVersion : 0,
                 PlanarSpeed = measuredSpeed,
                 IsRunning = running

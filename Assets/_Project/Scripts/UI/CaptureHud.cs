@@ -31,26 +31,23 @@ namespace Chameleon.UI
         private string Hint()
         {
             if (_status.State == PlayerCaptureState.Caged) return "Ты в клетке    ·    Мышь — осмотреться";
-            if (_status.State == PlayerCaptureState.Caught) return "Ты пойман    ·    Союзник может разрезать сетку";
+            if (_status.State == PlayerCaptureState.Caught) return "Ты пойман    ·    Дождись посадки в клетку";
             string action = _status.Action switch
             {
                 CaptureAction.Swing => "Замах",
                 CaptureAction.Inspect => "Осмотр укрытия",
                 CaptureAction.Place => "Посадка в клетку",
-                CaptureAction.Cut => _status.Remaining > 0 ? "Разрез сетки" : "Нет места для спасения",
                 CaptureAction.Escape => "Сачок временно не действует",
                 CaptureAction.Reveal => "Тебя видно",
                 _ => null
             };
-            if (action != null) return $"{action}    ·    {_status.Remaining:0.0} с";
-            if (_status.Role == PlayerRole.Chameleon)
-                return _status.InRange ? "Удерживай F, чтобы разрезать сетку" : null;
-            if (_status.DropBlocked) return "Здесь тесно    ·    Сделай шаг и нажми Q";
+            if (action != null) return action;
+            if (_status.Role == PlayerRole.Chameleon) return null;
             if (_status.Carrying)
                 return (_status.Prisoners >= Chameleon.Cage.Prisoners.Capacity ? "Клетка занята" : _status.InRange ? "Удерживай F для посадки" :
-                    $"До клетки  {_status.CageDistance:0.0} м") + "    ·    Q отпустить";
-            string net = _status.SwingCooldown > 0 ? $"Сачок  {_status.SwingCooldown:0.0} с" : "ЛКМ  Замах";
-            string inspect = _status.InspectCooldown > 0 ? $"Осмотр  {_status.InspectCooldown:0.0} с" : "ПКМ  Осмотр";
+                    $"До клетки  {_status.CageDistance:0.0} м");
+            string net = _status.SwingCooldown > 0 ? "Сачок не готов" : "ЛКМ  Замах";
+            string inspect = _status.InspectCooldown > 0 ? "Осмотр недоступен" : "ПКМ  Осмотр";
             return $"Удерживай    ·    {net}    /    {inspect}";
         }
 
@@ -82,7 +79,7 @@ namespace Chameleon.UI
             if (text != null)
             {
                 var box = new Rect(x - 250, y, 500, 48);
-                BreathStyle.Panel(box, _status.Action == CaptureAction.None ? BreathStyle.Pine : Amber, 14);
+                BreathStyle.Panel(box, _status.Action == CaptureAction.None ? BreathStyle.Pine : BreathStyle.Shade, 14);
                 Color color = _status.State != PlayerCaptureState.Free || _status.Action == CaptureAction.Reveal ? Amber : Leaf;
                 _message.normal.textColor = color;
                 GUI.Label(box, BreathStyle.Fit(_message,text,472), _message);

@@ -82,6 +82,7 @@ namespace Chameleon.UI
             else if (_view.Disguised)
             {
                 float y = h - 132;
+                DrawStamina(32, 78);
                 BreathStyle.Panel(new Rect(w/2-216,y,432,112),_view.Eyes ? Honey : Leaf);
                 if (!_view.Eyes && _view.Aperture == 0)
                 {
@@ -89,7 +90,7 @@ namespace Chameleon.UI
                     BreathStyle.Badge(w/2-30, h*.41f+wave, false, 60);
                     Label(w/2-200,h*.41f+72,400,"В УКРЫТИИ",Leaf,15,true);
                 }
-                Label(w/2-209, y+5, 418, _view.Shelter + $"    ·    {_view.MaskSeconds:0.0} с", Paper, 21, true);
+                Label(w/2-209, y+5, 418, _view.Shelter, Paper, 21, true);
                 for (int i = 0; i < 10; ++i)
                 {
                     float x = w/2-190+38*i;
@@ -99,29 +100,29 @@ namespace Chameleon.UI
                 }
                 Label(w/2-210, y+55, 420, _view.Eyes ? "Глаза видны охотнику" : "Удерживай ПКМ, чтобы выглянуть",
                     _view.Eyes ? Honey : Leaf, 16, true);
-                Label(w/2-210, y+79, 420, "E  /  ЛКМ     Выйти из укрытия", Mist, 14, true);
+                Label(w/2-210, y+79, 420, "Q  Поза · " + _view.Mask + "      E / ЛКМ  Выйти", Mist, 14, true);
             }
             else
             {
                 float y = 69;
                 var local = _view.Local;
                 bool urgent = s.Phase == RoundPhase.Finale;
-                BreathStyle.Panel(new Rect(16,y,294,_view.Hunter ? 111 : 164),urgent ? Honey : BreathStyle.Pine);
+                BreathStyle.Panel(new Rect(16,y,294,_view.Hunter || _view.Captive ? 111 : 164),urgent ? Honey : BreathStyle.Pine);
                 Label(32,y+9,122,"ДЕЛО",Leaf,13);
                 Label(165,y+9,128,"ОХОТА",Honey,13);
                 Label(32,y+32,128,$"{s.Total} / {_view.Goal}",Paper,19);
                 Label(165,y+32,128,$"{s.HunterScore} / {_view.HunterGoal}",Paper,19);
                 BreathStyle.Meter(new Rect(32,y+66,116,7),(float)s.Total/_view.Goal,Leaf);
                 BreathStyle.Meter(new Rect(165,y+66,125,7),(float)s.HunterScore/_view.HunterGoal,Honey);
-                Label(32,y+78,262,_view.Hunter ? $"Сейф {s.Safe}    Игроки {_view.Players}    Боты {_view.Bots}" :
+                Label(32,y+78,262,_view.Hunter ? $"Сейф {s.Safe}    Игроки {_view.Players}" :
                     $"С собой   {local.Pocket}     /     Сдано   {local.Delivered}",Paper,14);
-                if (!_view.Hunter)
+                if (!_view.Hunter && !_view.Captive)
                 {
                     string camera = s.Phase != RoundPhase.CaseBuilding ? "Камера выключена" :
-                        _view.Ready > 0 ? $"Камера  {_view.Ready:0.0} с" : "X   Снимок";
+                        _view.Ready > 0 ? "Камера заряжается" : "X   Снимок";
                     Label(32, y+103, 265, camera +
-                        (local.Key != 0 ? "    •   Ключ" : "") + (local.Food != 0 ? "    •   Еда" : ""), Honey, 14);
-                    Label(32, y+129, 265, _view.Recorder ?? "Tab   Вклад команды", Mist, 13);
+                        (local.Key != 0 ? "    •   Ключ" : ""), Honey, 14);
+                    DrawStamina(32, y+131);
                     float belowMask = y + 172;
                     if (_view.MaskLimit > 0) belowMask = DrawDisguise(belowMask, w, h);
                     if (_view.Eyes || _view.Breath)
@@ -175,6 +176,13 @@ namespace Chameleon.UI
             GUI.depth = depth;
         }
 
+        private void DrawStamina(float x, float y)
+        {
+            Color accent = _view.Exhausted ? Honey : Leaf;
+            Label(x, y-3, 135, _view.Exhausted ? "Отдых" : "Выносливость", accent, 14);
+            BreathStyle.Meter(new Rect(x+117,y+7,142,8), _view.Stamina, accent);
+        }
+
         private float DrawDisguise(float y, float w, float h)
         {
             Box(16, y, 286, 33, Ink);
@@ -191,8 +199,7 @@ namespace Chameleon.UI
             Color accent = seconds <= 1f ? Honey : Leaf;
             BreathStyle.Panel(new Rect(16,y,294,height),seconds <= 1 ? BreathStyle.Orange : BreathStyle.Pine);
             Label(32, y+1, 180, "ЗАПАС УКРЫТИЯ", accent, 13);
-            float display = Mathf.CeilToInt(seconds * 10) / 10f;
-            Label(225, y, 70, $"{display:0.0} с", Paper, 16, true);
+            Label(225, y, 70, $"{seconds / _view.MaskLimit:0%}", Paper, 16, true);
             int slots = Mathf.Clamp(Mathf.CeilToInt(_view.MaskLimit), 1, 20);
             float width = 258f / slots;
             for (int i = 0; i < slots; ++i)
@@ -207,7 +214,7 @@ namespace Chameleon.UI
             _style.wordWrap = false;
             if (snack)
                 Label(32, y+84, 248, seconds == _view.MaskLimit ? "Муха съедена   ·   Полный запас" :
-                    $"Муха съедена   ·   +{_view.MealGain:0.#} с", Leaf, 14);
+                    "Муха съедена   ·   Запас пополнен", Leaf, 14);
             else if (guide)
                 Label(32, y+84, 255, $"Муха {_view.FlySide}   ·   {_view.FlyMeters:0} м", Honey, 14);
             var p = _view.FlyScreen;
@@ -233,14 +240,6 @@ namespace Chameleon.UI
 
         private void DrawMarker(float w, float h)
         {
-            if (_view.Mic.z != 0)
-            {
-                var m = _view.Mic;
-                float mx = Mathf.Clamp(m.z < 0 ? (m.x > .5f ? 0 : w) : m.x*w, 50, w-50);
-                float my = Mathf.Clamp(m.z < 0 ? h/2 : (1-m.y)*h, 115, h-180);
-                Box(mx-45, my, 90, 24, Ink);
-                Label(mx-45, my-2, 90, "Диктофон", Honey, 13, true);
-            }
             Vector3 suspect = _view.Suspect;
             if (suspect.z > 0 && suspect.x > 0 && suspect.x < 1 && suspect.y > 0 && suspect.y < 1)
             {
@@ -263,7 +262,7 @@ namespace Chameleon.UI
             RoundState s = _view.Round;
             bool end = s.Phase == RoundPhase.Results;
             string title = !end ? "Вклад команды" : s.Result == RoundResult.Arrest ?
-                "Браконьер арестован" : "Охотник победил";
+                "Браконьер арестован" : s.Result == RoundResult.AllCaged ? "Все хамелеоны в клетке" : "Охотник победил";
             float x = w/2-230, y = h/2-207;
             Box(0, 0, w, h, new Color(.02f,.06f,.06f,end ? .56f : .22f));
             bool hunterWon = end && s.Result != RoundResult.Arrest;

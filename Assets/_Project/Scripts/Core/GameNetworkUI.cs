@@ -452,11 +452,10 @@ namespace Chameleon.Core
 
             if (countdown)
             {
-                int remaining = Mathf.Max(0, Mathf.CeilToInt((float)(state.StartsAt - _manager.ServerTime.Time)));
                 BreathStyle.Badge(370,488,state.Hunter == self,57);
                 Text(26, 456, 422, "ОХОТНИК    /    " + state.NameOf(state.Hunter), Amber, true);
                 GUI.Label(new Rect(26, 486, 422, 48), state.Hunter == self ? "Вы охотник" : "Вы хамелеон", _title);
-                Text(26, 542, 422, $"Выходим в лагерь через {remaining} с", Leaf, true);
+                Text(26, 542, 422, "Выходим в лагерь…", Leaf, true);
                 if (Button(new Rect(26, 601, 422, 43), host ? "Отменить старт" : "Выйти из лобби"))
                 {
                     if (host) Room.Send(LobbyCommand.Cancel);
@@ -575,14 +574,15 @@ namespace Chameleon.Core
         {
             Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
             Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
-            if (Camp && !_hunter) Text(26, 154, 372, "Укрытие 10 с   ·   Муха +1 с   ·   C Окраска", Leaf);
+            if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска       Q   Поза в укрытии", Leaf);
             Text(26, 178, 372, "WASD   Ходьба       Shift   Бег       Мышь   Обзор", Cream);
             Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Маскировка       E   Снять", Cream);
-            Text(26, 238, 372, _hunter ? "F   Посадить       Q   Отпустить" : "ПКМ   Выглянуть     Пробел   Дыхание", Cream);
+            Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Выглянуть     Пробел   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
-                "X Фото   T Запись   R Улики   V Еда   F Помощь   G Дверь", Cream);
-            if (Camp) Text(26, 289, 372, _hunter ? "+10 за поимку   •   250 для победы" :
-                _practice ? "B   Пройти испытание клетки" : "400 в ящик   •   Затем приманка и арест", Leaf);
+                "X Фото   R Улики и ключ   G Дверь   H Предметы", Cream);
+            if (Camp) Text(26, 289, 372, _hunter ?
+                (_practice ? "Вид от первого лица   •   Тренировка" : "Цель   •   Все в клетке или 250 очков") :
+                "400 в ящик   •   Затем приманка и арест", Leaf);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
             if (_front != null && Button(new Rect(26,370,372,43),"Настройки")) _pauseSettings = true;
             if (Room.CanRematch && Button(new Rect(26, 423, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);

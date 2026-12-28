@@ -293,7 +293,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkManager
   NetworkManagerExpanded: 0
   NetworkConfig:
-    ProtocolVersion: 15
+    ProtocolVersion: 16
     NetworkTransport: {fileID: 469952598}
     PlayerPrefab: {fileID: 286378384048290371, guid: df341aff49957dd478b85c4c4e2bf2eb, type: 3}
     Prefabs:
@@ -3107,18 +3107,6 @@ Transform:
   - {fileID: 49111}
   - {fileID: 49121}
   - {fileID: 49131}
-  - {fileID: 49141}
-  - {fileID: 49151}
-  - {fileID: 49161}
-  - {fileID: 49171}
-  - {fileID: 49181}
-  - {fileID: 49191}
-  - {fileID: 49201}
-  - {fileID: 49211}
-  - {fileID: 49221}
-  - {fileID: 49231}
-  - {fileID: 49241}
-  - {fileID: 49251}
   m_Father: {fileID: 10001}
   m_LocalEulerAnglesHint: {x: 0, y: 10, z: 0}
 --- !u!33 &20042
@@ -3251,18 +3239,6 @@ MonoBehaviour:
   - {fileID: 49111}
   - {fileID: 49121}
   - {fileID: 49131}
-  - {fileID: 49141}
-  - {fileID: 49151}
-  - {fileID: 49161}
-  - {fileID: 49171}
-  - {fileID: 49181}
-  - {fileID: 49191}
-  - {fileID: 49201}
-  - {fileID: 49211}
-  - {fileID: 49221}
-  - {fileID: 49231}
-  - {fileID: 49241}
-  - {fileID: 49251}
   _returns:
   - {x: -36, y: -0.293783, z: -30}
   - {x: -36, y: -0.2867933, z: -6}
@@ -3372,14 +3348,9 @@ MonoBehaviour:
   - {fileID: 33981}
   - {fileID: 34001}
   _mail: {fileID: 20261}
-  _fridge: {fileID: 33201}
   _van: {fileID: 20221}
   _zone: {fileID: 33281}
   _lure: {fileID: 33301}
-  _food:
-  - {fileID: 33321}
-  - {fileID: 33341}
-  - {fileID: 33361}
 --- !u!114 &20048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3393,11 +3364,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundClient
   _feed: {fileID: 11400000, guid: 823c12952e5752ea836e7fa35479842f, type: 2}
-  _flight: {fileID: 11400000, guid: 955e0dea494a52e4a24f43faa4dc7ac1, type: 2}
   _camera: {fileID: 1707069598}
-  _flightScene: Minigame_SpaceWar
-  _recorder: {fileID: 4300000, guid: 55daf6a3a9f1505e91ada5799c1ff9ef, type: 2}
-  _paint: {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
 --- !u!114 &20049
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3771,6 +3738,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05ca6d7756c05f6493539c08eec19506, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camp.WorldEffects
+  _photoBody: {fileID: 4300000, guid: 7dfe76fe346a56bb817e3fc2a6af5a6a, type: 2}
+  _flash: {fileID: 4300000, guid: 378ebfc0fe2c520283168027730c43ef, type: 2}
+  _glove: {fileID: 4300000, guid: 31a98c7ab0a15810a441c062750d71e3, type: 2}
+  _handNet: {fileID: 4300000, guid: 48208388971b5a97aa75af4daabc467f, type: 2}
   _paint: {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
   _bits:
   - {fileID: 4300000, guid: bc04894eed8153ea810c64323c293293, type: 2}
@@ -4011,7 +3982,7 @@ Transform:
   m_GameObject: {fileID: 49120}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 0, y: 0.19, z: 0}
+  m_LocalPosition: {x: -0.54, y: 0.19, z: 0.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -4042,379 +4013,7 @@ Transform:
   m_GameObject: {fileID: 49130}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: -1.08, y: 0.19, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49140
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49141}
-  m_Layer: 0
-  m_Name: Crew5
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49141
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49140}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 1.08, y: 0.19, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49150
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49151}
-  m_Layer: 0
-  m_Name: Crew6
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49151
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49150}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 0, y: 0.19, z: 1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49160
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49161}
-  m_Layer: 0
-  m_Name: Crew7
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49161
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49160}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: -1.08, y: 0.19, z: 1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49170
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49171}
-  m_Layer: 0
-  m_Name: Crew8
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49171
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49170}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 1.08, y: 0.19, z: 1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49180
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49181}
-  m_Layer: 0
-  m_Name: Crew9
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49181
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49180}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 0, y: 1.57, z: -1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49190
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49191}
-  m_Layer: 0
-  m_Name: Crew10
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49191
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49190}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: -1.08, y: 1.57, z: -1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49200
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49201}
-  m_Layer: 0
-  m_Name: Crew11
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49201
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49200}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 1.08, y: 1.57, z: -1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49210
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49211}
-  m_Layer: 0
-  m_Name: Crew12
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49211
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49210}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 0, y: 1.57, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49220
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49221}
-  m_Layer: 0
-  m_Name: Crew13
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49221
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49220}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: -1.08, y: 1.57, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49230
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49231}
-  m_Layer: 0
-  m_Name: Crew14
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49231
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49230}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 1.08, y: 1.57, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49240
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49241}
-  m_Layer: 0
-  m_Name: Crew15
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49241
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49240}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 0, y: 1.57, z: 1.04}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 20041}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
---- !u!1 &49250
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 49251}
-  m_Layer: 0
-  m_Name: Crew16
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &49251
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49250}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: -1.08, y: 1.57, z: 1.04}
+  m_LocalPosition: {x: 0.54, y: 0.19, z: 0.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -7440,7 +7039,7 @@ Transform:
   m_GameObject: {fileID: 20700}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.070213996, z: 0, w: 0.99753195}
-  m_LocalPosition: {x: 9.7, y: 0, z: 23.5}
+  m_LocalPosition: {x: 11.7, y: -0.0245874, z: 24.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -73560,7 +73159,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -74205,7 +73804,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -74463,7 +74062,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -74592,7 +74191,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -74721,7 +74320,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -74979,7 +74578,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -75108,7 +74707,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -75366,7 +74965,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -75495,7 +75094,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -75624,7 +75223,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -75753,7 +75352,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -75882,7 +75481,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -76269,7 +75868,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -76449,7 +76048,7 @@ Transform:
   m_GameObject: {fileID: 35340}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 31.204, y: -1.56, z: 3.027}
+  m_LocalPosition: {x: 31.12, y: -1.56, z: 3.027}
   m_LocalScale: {x: 0.894, y: 0.894, z: 0.894}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -76527,7 +76126,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -77043,7 +76642,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -78204,7 +77803,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -78333,7 +77932,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -78720,7 +78319,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -79236,7 +78835,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3

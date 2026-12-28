@@ -25,7 +25,7 @@ namespace Chameleon.Cage
         public Transform Anchor(ulong id)
         {
             int index = Slot(id);
-            if (index >= 0 && index < Prisoners.Humans && _events.Round && _events.Round.Departing) return _events.Round.Passenger(index);
+            if (index >= 0 && index < Prisoners.Capacity && _events.Round && _events.Round.Departing) return _events.Round.Passenger(index);
             return index <= 0 ? Seat : _extraSeats[index - 1];
         }
         public int Count
@@ -45,8 +45,15 @@ namespace Chameleon.Cage
                 return LobbyState.Nobody;
             }
         }
-        public bool CanPlace(Vector3 position) => IsSpawned && _roster.Value.Index(LobbyState.Nobody) >= 0 &&
-            Vector3.Distance(position, transform.position) <= _config.Radius;
+        public bool CanPlace(Vector3 position)
+        {
+            var hunter = _events.Hunter;
+            if (!IsSpawned || !hunter || _roster.Value.Index(LobbyState.Nobody) < 0 ||
+                Vector3.Distance(position, transform.position) > _config.Radius) return false;
+            var height = Vector3.up * hunter.Motor.center.y;
+            return Poacher.CaptureQuery.Visible(position + height, transform.position + height,
+                hunter.transform, transform);
+        }
 
         private void Awake()
         {
@@ -91,23 +98,28 @@ namespace Chameleon.Cage
             if (!IsServer || !CanPlace(position) || !victim ||
                 Slot(victim.ActorId) >= 0 || victim.State != PlayerCaptureState.Caught) return false;
             var seats = _roster.Value;
-            if (!seats.Admit(victim.ActorId, victim.IsBot)) return false;
+            if (!seats.Admit(victim.ActorId)) return false;
             _roster.Value = seats;
             if (victim.ServerCage()) return true;
             Vacate(victim.ActorId);
             return false;
         }
 
-        internal bool Rescue(ulong id)
+        internal bool Unlock(ref Chameleon.Evidence.Contribution file, PlayerCapture rescuer)
         {
-            if (!IsServer || Slot(id) < 0 || !_events.Players.TryGetValue(id, out var player) || !player) return false;
+            if (!IsServer || !IsSpawned || !rescuer || !rescuer.IsFree || rescuer.Mask.IsProp ||
+                file.Owner != rescuer.ActorId || file.Key == 0 || !_events.Round ||
+                !_events.Round.Reach(rescuer, transform, _events.Round.Config.KeyRange)) return false;
+            ulong id = OccupantClientId;
+            if (Slot(id) < 0 || !_events.Players.TryGetValue(id, out var player) || !player) return false;
             if (!TryReturn(player.Motor, out var feet) ||
                 !player.ServerRescue(feet, Random.Range(0f, 360f))) return false;
+            file.Key = 0;
             Vacate(id);
             return true;
         }
 
-        internal bool TryReturn(CharacterController motor, out Vector3 feet)
+        private bool TryReturn(CharacterController motor, out Vector3 feet)
         {
             feet = default;
             if (!IsSpawned || !IsServer || !_events.Hunter) return false;

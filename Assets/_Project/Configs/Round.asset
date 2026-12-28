@@ -14,27 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundConfig
   HunterGoal: 250
   CaptureReward: 10
+  BotCapturePenalty: 10
   ScoutingSeconds: 12
   DriveSeconds: 6
   DriveDistance: 35
-  BotCount: 12
-  BotTickRate: 12
-  BotSpawnGap: 0.25
-  BotThink: 0.42
-  BotWalk: 1.65
-  BotRun: 3.15
-  BotLookAhead: 1.25
-  BotBoundary: 39
-  BotAlert: 9
-  BotTurn: 32
-  BotHideChance: 0.35
-  BotMaskSearch: 1.5
-  BotHideCooldown: 20
-  BotCageSeconds: 35
-  BotRepath: 3
-  BotStuck: 1.65
-  BotVisit: 38
-  BotPeekChance: 0.36
   FurnitureReach: 1.67
   FurnitureDelay: 0.32
   RopeSpeed: 4
@@ -42,11 +25,6 @@ MonoBehaviour:
   Journal: 80
   Photo: 10
   CarryPhoto: 25
-  Recording: 40
-  MicHeight: 0.25
-  MicRange: 7
-  MicSeconds: 4
-  MicCooldown: 25
   CameraRange: 18
   AimTolerance: 13
   PhotoCooldown: 5
@@ -68,17 +46,16 @@ MonoBehaviour:
   - "0409"
   - "7316"
   KeyRange: 3.3
-  FoodHeal: 2
-  FoodRange: 6
-  FoodCooldown: 12
   KeyCooldown: 35
-  ThrowSeconds: 0.65
-  Boss: {fileID: 11400000, guid: 22d6687446c1569fb881b37278a22065, type: 2}
   ZoneRadius: 8
   ArrestSeconds: 5
   BaitSeconds: 25
   BaitCooldown: 6
   NoticeSeconds: 2.5
+  ReachSeconds: 0.45
+  RaiseCamera: 0.22
+  FlashDuration: 0.12
+  LowerCamera: 0.28
   HearingRange: 28
   StepLength: 1.15
   TwitchInterval: 1.2

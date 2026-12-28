@@ -121,7 +121,15 @@ namespace Chameleon.Camp
             bool hidden = _view.InShelter;
             _camera.cullingMask = hidden && (_view.Aperture <= 0 || ChameleonInput.Suspended) ? 0 : _gameLayers;
             _camera.nearClipPlane = _gameNear;
-            if (hidden && _view.Target.Capture.Mask.State != Camouflage.CamoState.EnteringObject)
+            if (_view.FirstPerson && _view.Target)
+            {
+                var config = (Poacher.PoacherConfig)_view.Target.Config;
+                _camera.nearClipPlane = config.NearPlane;
+                _camera.fieldOfView = config.FirstPersonFov;
+                _lastTarget = null;
+                _view.DrawHands(_camera);
+            }
+            else if (hidden && _view.Target.Capture.Mask.State != Camouflage.CamoState.EnteringObject)
             {
                 var config = _view.Target.Capture.Mask.Config;
                 _camera.fieldOfView = config.PeekFov;

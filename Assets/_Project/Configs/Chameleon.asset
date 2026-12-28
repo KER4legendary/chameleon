@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Players.ChameleonConfig
   <WalkSpeed>k__BackingField: 2
   <RunSpeed>k__BackingField: 4.6
+  SprintDrain: 0.18
+  RestRecovery: 0.24
+  ResumeSprint: 0.25
   <WaterMultiplier>k__BackingField: 0.5
   <Acceleration>k__BackingField: 12
   <TurnSpeed>k__BackingField: 540
@@ -25,7 +28,7 @@ MonoBehaviour:
   <BodyRollDegrees>k__BackingField: 9
   <SquashStretchAmount>k__BackingField: 0.09
   <PivotHeight>k__BackingField: 0.86
-  <LookSensitivity>k__BackingField: 0.15
+  <LookSensitivity>k__BackingField: 0.09
   <ZoomStep>k__BackingField: 0.6
   <MinDistance>k__BackingField: 1.4
   <MaxDistance>k__BackingField: 8

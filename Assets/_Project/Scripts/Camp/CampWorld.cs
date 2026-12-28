@@ -83,7 +83,6 @@ namespace Chameleon.Camp
         [SerializeField] private Light[] _lights;
         [SerializeField] private PropBook _book;
         internal readonly SurfacePalette Palette = new();
-        internal readonly CampRoutes Routes = new CampRoutes();
         internal PropBook Book => _book;
         internal Transform[] Sites => _sites;
         private readonly NetworkVariable<uint> _seed = new NetworkVariable<uint>();
@@ -99,6 +98,7 @@ namespace Chameleon.Camp
         private void Awake()
         {
             _match = GetComponent<RoundDirector>();
+            foreach (var hand in _hands) if (hand) hand.gameObject.SetActive(false);
             foreach (var group in _groups) group.Cache();
             _panel = _fixtures[0].GetComponent<BoxCollider>();
             _sash = _fixtures[Window].GetComponent<BoxCollider>();
@@ -111,7 +111,6 @@ namespace Chameleon.Camp
             if (IsServer)
             {
                 ResetWorld();
-                Routes.Build();
                 Palette.Prepare();
             }
             _seed.OnValueChanged += Arrange;
@@ -122,7 +121,6 @@ namespace Chameleon.Camp
 
         public override void OnNetworkDespawn()
         {
-            Routes.Clear();
             _seed.OnValueChanged -= Arrange;
             _switches.OnValueChanged -= Apply;
             Arrange(0, 0);
@@ -164,19 +162,11 @@ namespace Chameleon.Camp
             Physics.SyncTransforms();
         }
 
-        private void Update()
-        {
-            if (!IsSpawned || _match.State.Phase == RoundPhase.Lobby) return;
-            float seconds = (float)(_match.Now % 43200);
-            _hands[0].rotation = Quaternion.Euler(0, 0, -.1f * seconds);
-            _hands[1].rotation = Quaternion.Euler(0, 0, -seconds / 120f);
-        }
-
         private ChameleonController Player(ulong id)
         {
             if (!IsSpawned || _match.Ended || _match.State.Phase == RoundPhase.Lobby) return null;
             if (_match.Actors.Players.TryGetValue(id, out var actor))
-                return actor && actor.IsSpawned && actor.IsFree && !actor.Mask.IsProp && !actor.IsBot ? actor.Movement : null;
+                return actor && actor.IsSpawned && actor.IsFree && !actor.Mask.IsProp ? actor.Movement : null;
             var hunter = _match.Actors.Hunter;
             return hunter && hunter.IsSpawned && hunter.NetworkObject.IsPlayerObject && hunter.OwnerClientId == id
                 ? hunter.Movement : null;
@@ -264,6 +254,7 @@ namespace Chameleon.Camp
                 RideRpc(id, up, deck, end);
                 return;
             }
+            player.Gesture(false, default);
             _switches.Value = expected ^ (1 << index);
             _match.DoorSound(p);
         }

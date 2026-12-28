@@ -50,12 +50,31 @@ namespace Chameleon.EditorTools
                     for (int i = 0; i < fps; i++) motion.Step(cfg, input, dt);
                     Check(motion.Contacts == count, "no footsteps during carry " + fps);
                 }
+                var gestures = new CharacterPerformance();
+                var photo = gestures.Step(cfg, new MotionInput { Camera = 1 }, .016f);
+                Check(photo.ArmL.x < -80 && photo.ArmR.x < -80 && photo.ArmL.y > 0 && photo.ArmR.y < 0,
+                    "raise camera with both hands");
+                var reach = gestures.Step(cfg, new MotionInput { Reach = 1 }, .016f);
+                Check(reach.ArmL.x < -45 && reach.ElbowL < -15, "interact");
+                var left = gestures.Step(cfg, new MotionInput { Lean = -1 }, .016f);
+                var right = gestures.Step(cfg, new MotionInput { Lean = 1 }, .016f);
+                Check(left.Head.z > right.Head.z && left.KneeL < right.KneeL && left.KneeR > right.KneeR,
+                    "opposite shelter poses");
                 var draw = SwingPose.Sample(net.Windup * net.DrawFraction, net);
                 var contact = SwingPose.Sample(net.Windup, net);
                 var finish = SwingPose.Sample(net.Windup + net.Recovery, net);
                 Check(draw.Draw > .999f && draw.Hit < .001f, "anticipation");
                 Check(contact.Draw < .001f && contact.Hit > .999f, "impact during catch");
                 Check(finish.Draw + finish.Hit + finish.Follow == 0, "recovery");
+                var reserve = SprintReserve.Full;
+                reserve.Step(cfg, true, .5f);
+                Check(Mathf.Approximately(reserve.Level, 1 - .5f * cfg.SprintDrain), "sprint drain");
+                reserve.Step(cfg, true, 100);
+                Check(reserve.Level == 0 && reserve.Exhausted, "sprint exhausted");
+                reserve.Step(cfg, false, cfg.ResumeSprint / (2 * cfg.RestRecovery));
+                Check(reserve.Level > 0 && reserve.Exhausted, "no sprint flicker");
+                reserve.Step(cfg, false, 100);
+                Check(reserve.Level == 1 && !reserve.Exhausted, "sprint restored");
                 var pose = new StealthPose().Change(true, false, new Vector2(17, -10), new Vector2(-4, 8));
                 var held = pose.Change(true, true, Vector2.zero, Vector2.zero);
                 Check(held.Locked && held.Breath && held.Left.x == 17 && held.Right.y == 8, "independent locks");
