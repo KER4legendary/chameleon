@@ -6,7 +6,7 @@ namespace Chameleon.Core
     public enum RoundPhase : byte { Lobby, Scouting, CaseBuilding, Finale, Results }
     public enum RoundResult : byte { None, Arrest, HunterGoal, AllCaged }
     public enum RoundCommand : byte { Photograph, Submit, Safe, Key, Bait }
-    public enum CampCue : byte { Shutter, Deposit, Key, Food, Siren, Knock, Safe, Launch, Explosion, CabinHinge }
+    public enum CampCue : byte { Shutter, Deposit, Key, Food, Siren, Knock, Safe, Launch, Explosion, CabinHinge, NetSnap }
     public enum Response : byte { Miss, Photo, Submitted, Open, WrongCode, Freed, Bait, Confiscated, KeyUnavailable }
 
     public struct RoundState : INetworkSerializeByMemcpy, IEquatable<RoundState>

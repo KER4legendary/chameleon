@@ -21,6 +21,39 @@ namespace Chameleon.Players
         }
     }
 
+    // Move the capsule once per frame. Resolve floor and ceiling contacts from that same move.
+    public struct JumpMotion
+    {
+        public VerticalPhase Phase { get; private set; }
+        private float _velocity;
+
+        public float Displacement(ChameleonConfig config, bool grounded, bool pressed, float dt)
+        {
+            if (grounded && Phase == VerticalPhase.Grounded)
+            {
+                if (!pressed) return -config.GroundStickSpeed * dt;
+                _velocity = Mathf.Sqrt(2 * config.Gravity * config.JumpHeight);
+                Phase = VerticalPhase.Rising;
+            }
+            float distance = (_velocity - .5f * config.Gravity * dt) * dt;
+            _velocity -= config.Gravity * dt;
+            return distance;
+        }
+
+        public void Resolve(CollisionFlags collisions, ChameleonConfig config)
+        {
+            if ((collisions & CollisionFlags.Above) != 0 && _velocity > 0) _velocity = 0;
+            if ((collisions & CollisionFlags.Below) != 0 && _velocity <= 0)
+            {
+                _velocity = 0;
+                Phase = VerticalPhase.Grounded;
+            }
+            // Ignore momentary losses of contact on stairs and uneven ground.
+            else if (_velocity <= 0 && (Phase == VerticalPhase.Rising || _velocity < -config.GroundStickSpeed))
+                Phase = VerticalPhase.Falling;
+        }
+    }
+
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController), typeof(NetworkLocomotion))]
     public sealed class ChameleonController : NetworkBehaviour
@@ -35,8 +68,10 @@ namespace Chameleon.Players
         private ChameleonInput _input;
         private Transform _movementFrame;
         private Vector3 _horizontalVelocity;
-        private float _verticalVelocity;
+        private JumpMotion _jump;
         internal PlayerCapture Capture => _capture;
+        internal bool Sheltered => _capture && _capture.Mask && _capture.Mask.IsProp;
+        internal bool HoldingBreath => _input?.BreathHeld(Sheltered) == true;
 
         private SprintReserve _reserve;
         public float Stamina => _reserve.Level;
@@ -127,7 +162,7 @@ namespace Chameleon.Players
         {
             var delta = (_align ? _approach : _waypoint) - transform.position;
             _motor.Move(Vector3.ClampMagnitude(delta, _ropeSpeed * dt));
-            _network.Publish(0, false);
+            _network.Publish(0, false, VerticalPhase.Rope);
             if (_align)
             {
                 _align = (_approach - transform.position).sqrMagnitude > .012f;
@@ -142,7 +177,7 @@ namespace Chameleon.Players
         {
             _ropeSpeed = 0;
             _horizontalVelocity = Vector3.zero;
-            _verticalVelocity = 0f;
+            _jump = default;
         }
 
         // Play transient actions only after the server has accepted them.
@@ -171,7 +206,7 @@ namespace Chameleon.Players
                 return;
 
             var dt = Time.deltaTime;
-            if (!_motor.enabled || (_capture && _capture.Mask && _capture.Mask.IsProp) || Riding)
+            if (!_motor.enabled || Sheltered || Riding)
             {
                 if (!_hunter) _reserve.Step(_config, false, dt);
                 if (_motor.enabled && Riding) Ride(dt);
@@ -187,20 +222,17 @@ namespace Chameleon.Players
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(_horizontalVelocity), _config.TurnSpeed * dt);
 
-            if (_motor.isGrounded && _verticalVelocity <= 0f)
-                _verticalVelocity = -_config.GroundStickSpeed;
-            else
-                _verticalVelocity -= _config.Gravity * dt;
-
+            float vertical = _jump.Displacement(_config, _motor.isGrounded, _input.JumpPressed, dt);
             var before = transform.position;
-            _motor.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);
+            var collisions = _motor.Move(_horizontalVelocity * dt + Vector3.up * vertical);
+            _jump.Resolve(collisions, _config);
             var delta = transform.position - before;
             var speed = new Vector2(delta.x, delta.z).magnitude / dt;
             if (speed < _config.StopSpeedEpsilon)
                 speed = 0f;
             bool running = sprint && speed > 0;
             if (!_hunter) _reserve.Step(_config, running, dt);
-            _network.Publish(speed, running);
+            _network.Publish(speed, running, _jump.Phase);
         }
     }
 }

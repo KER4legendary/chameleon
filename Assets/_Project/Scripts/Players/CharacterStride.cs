@@ -122,13 +122,10 @@ namespace Chameleon.Players
                 {
                     _pendingShot = false;
                     match.Shutter(_capture.Center);
-                    // Even a delayed packet or a dropped frame must show one flash.
-                    if (sinceFlash >= config.FlashDuration)
-                    {
-                        _photoAt = match.Now - config.RaiseCamera;
-                        age = config.RaiseCamera;
-                        sinceFlash = 0;
-                    }
+                    // Even a delayed packet or a dropped frame must show the peak once.
+                    _photoAt = match.Now - config.RaiseCamera;
+                    age = config.RaiseCamera;
+                    sinceFlash = 0;
                 }
                 if (_capture.IsFree && (!mask || !mask.IsProp))
                 {
@@ -139,10 +136,12 @@ namespace Chameleon.Players
                     if (sinceFlash >= 0) flash = Mathf.SmoothStep(1, 0, sinceFlash / config.FlashDuration);
                 }
             }
+            var motion = _motor.Motion;
             var input = new MotionInput
             {
                 Hunter = _hunter,
-                Speed = _motor.Motion.PlanarSpeed,
+                Speed = motion.PlanarSpeed,
+                Vertical = motion.Vertical,
                 Yaw = transform.eulerAngles.y,
                 Time = (float)(_motor.NetworkManager.ServerTime.Time % 3600d) + (_motor.NetworkObjectId % 23) * .27f,
                 Mask = mask ? mask.Blend : 0,
@@ -164,7 +163,7 @@ namespace Chameleon.Players
                     _visual.rotation = Quaternion.Slerp(_visual.rotation, Quaternion.LookRotation(flat), camera);
                 var rotation = Quaternion.Slerp(_visual.rotation, Quaternion.LookRotation(_aim), camera);
                 var grip = (_handL.position + _handR.position) * .5f;
-                match.Effects.DrawCamera(grip + rotation * Vector3.forward * .026f, rotation, camera, flash);
+                match.Effects.DrawCamera(grip, rotation, camera, flash);
             }
             _posed = true;
         }
@@ -204,7 +203,8 @@ namespace Chameleon.Players
             _left.Pose(pose.HipL, pose.KneeL, pose.ToeL, pose.ArmL, pose.ElbowL);
             _right.Pose(pose.HipR, pose.KneeR, pose.ToeR, pose.ArmR, pose.ElbowR);
             _pelvis.localPosition = _pelvisRest;
-            _pelvis.localPosition += new Vector3(pose.Sway, _soleHeight - LowestContact() + pose.Lift, 0);
+            float plant = (_soleHeight - LowestContact()) * (1 - _motion.Airborne);
+            _pelvis.localPosition += new Vector3(pose.Sway, plant + pose.Lift, 0);
         }
 
         private void OnDisable() => Restore();

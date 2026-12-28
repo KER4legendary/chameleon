@@ -98,7 +98,7 @@ namespace Chameleon.UI
                     Box(x, y+42, 34*Mathf.Clamp01(10*_view.MaskSeconds/_view.MaskLimit-i), 7,
                         _view.MaskSeconds <= 1 ? Honey : Leaf);
                 }
-                Label(w/2-210, y+55, 420, _view.Eyes ? "Глаза видны охотнику" : "Удерживай ПКМ, чтобы выглянуть",
+                Label(w/2-210, y+55, 420, _view.Eyes ? "Глаза видны охотнику  ·  Пробел  Дыхание" : "Удерживай ПКМ, чтобы выглянуть",
                     _view.Eyes ? Honey : Leaf, 16, true);
                 Label(w/2-210, y+79, 420, "Q  Поза · " + _view.Mask + "      E / ЛКМ  Выйти", Mist, 14, true);
             }

@@ -69,11 +69,19 @@ namespace Chameleon.EditorTools
                 if (Vector2.Distance(input.Move, Vector2.one.normalized) > 0.01f || !input.Sprint ||
                     input.Look.x <= 0f || input.Look.y >= 0f || input.Zoom <= 0f || !input.MaskPressed || !input.CancelMaskPressed)
                     throw new InvalidOperationException($"Action check failed: {input.Move}, {input.Sprint}, {input.Look}, {input.Zoom}");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+                InputSystem.Update();
+                if (!input.JumpPressed || input.BreathHeld(false) || !input.BreathHeld(true))
+                    throw new InvalidOperationException("Space must jump outside and hold breath inside a shelter.");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.LeftCtrl));
+                InputSystem.Update();
+                if (!input.BreathHeld(false))
+                    throw new InvalidOperationException("Ctrl must hold breath outside a shelter.");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 InputSystem.Update();
-                if (input.Move != Vector2.zero || input.Sprint)
+                if (input.Move != Vector2.zero || input.Sprint || input.BreathHeld(true))
                     throw new InvalidOperationException("Actions did not return to neutral.");
-                Debug.Log("[Week 1] New Input System: WASD, shift, look, wheel, mask LMB, cancel E, and release PASS.");
+                Debug.Log("[Week 1] Movement, jump, breath, look, wheel, mask and release PASS.");
             }
             finally
             {

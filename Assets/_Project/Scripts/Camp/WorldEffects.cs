@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Chameleon.Camp
 {
     // One shared set of meshes and one existing spatial voice pool for the whole map.
-    [RequireComponent(typeof(CampWorld), typeof(CampSound))]
+    [DefaultExecutionOrder(100), RequireComponent(typeof(CampWorld), typeof(CampSound))]
     public sealed class WorldEffects : MonoBehaviour
     {
         [SerializeField] private Mesh[] _bits;
@@ -21,6 +21,13 @@ namespace Chameleon.Camp
         private Camera _camera;
         private double _nextSound;
         private int _site;
+        // CharacterStride submits one burst per photographer before this component's LateUpdate.
+        private readonly Vector4[] _bursts = new Vector4[LobbyState.Capacity - 1];
+        private readonly Light[] _bulbs = new Light[LobbyState.Capacity - 1];
+        private int _burstCount, _lit;
+        private static readonly int Bursts = Shader.PropertyToID("_PhotoBursts");
+        private static readonly int BurstCount = Shader.PropertyToID("_PhotoCount");
+        private static readonly int Falloff = Shader.PropertyToID("_PhotoFalloff");
 
         private void Awake()
         {
@@ -29,11 +36,26 @@ namespace Chameleon.Camp
             _camera = Camera.main;
         }
 
-        internal void DrawCamera(Vector3 position, Quaternion rotation, float raised, float flash)
+        internal void DrawCamera(Vector3 grip, Quaternion rotation, float raised, float flash)
         {
-            DrawEye(_photoBody, position, rotation, Mathf.SmoothStep(0, 1, raised * 3));
-            if (flash > 0)
-                DrawEye(_flash, position + rotation * new Vector3(.008f, .076f, .054f), rotation, .14f * flash);
+            float scale = Mathf.SmoothStep(0, 1, raised * 1.4f);
+            float kick = 4 * flash * (1 - flash);
+            rotation *= Quaternion.Euler(-14 * kick, 0, 7 * kick - 12 * (1 - raised));
+            Vector3 position = grip + rotation * Vector3.forward * (.139f * scale);
+            DrawEye(_photoBody, position, rotation, scale);
+            if (flash <= 0) return;
+            Vector3 bulb = position + rotation * new Vector3(0, .316f, .105f);
+            var cfg = _match.Config;
+            var facing = _camera ? _camera.transform.rotation : rotation;
+            DrawEye(_flash, bulb, facing * Quaternion.Euler(0, 0, 24 * (1 - flash)), cfg.FlashSize * flash);
+            if (_burstCount < _bursts.Length)
+                _bursts[_burstCount++] = new Vector4(bulb.x, bulb.y, bulb.z, cfg.FlashIntensity * flash);
+        }
+
+        private void OnDisable()
+        {
+            _burstCount = 0;
+            UpdateFlashes();
         }
 
         internal void DrawEye(Mesh mesh, Vector3 position, Quaternion rotation, float scale)
@@ -54,7 +76,9 @@ namespace Chameleon.Camp
 
         private void Wake(ChameleonController player, float time)
         {
-            if (!player || player.Motion.PlanarSpeed < .16f) return;
+            if (!player) return;
+            var motion = player.Motion;
+            if (motion.Vertical != VerticalPhase.Grounded || motion.PlanarSpeed < .16f) return;
             Vector3 p = player.transform.position;
             if (!WaterZone.Submerged(p) && !(WaterZone.Pond(p, out float surface) &&
                 Mathf.Abs(p.y - surface) < .035f)) return;
@@ -65,8 +89,41 @@ namespace Chameleon.Camp
                 Draw(5, p + player.transform.right * (i * .27f*t) + Vector3.up*(t*(1-t)*.645f), Quaternion.identity, .64f*(1-t));
         }
 
+        private void UpdateFlashes()
+        {
+            // The terrain and morph shaders use the array. URP Lit meshes need real point lights.
+            Shader.SetGlobalFloat(BurstCount, _burstCount);
+            for (int i = _burstCount; i < _lit; ++i)
+                if (_bulbs[i]) _bulbs[i].enabled = false;
+            _lit = _burstCount;
+            if (_burstCount > 0)
+            {
+                float range = _match.Config.FlashRange;
+                Shader.SetGlobalFloat(Falloff, 1 / (range * range));
+                Shader.SetGlobalVectorArray(Bursts, _bursts);
+                for (int i = 0; i < _burstCount; ++i)
+                {
+                    if (!_bulbs[i])
+                    {
+                        var bulb = new GameObject("Camera flash");
+                        bulb.transform.SetParent(transform, false);
+                        var lamp = _bulbs[i] = bulb.AddComponent<Light>();
+                        lamp.type = LightType.Point;
+                        lamp.color = new Color(.88f, .96f, 1f);
+                        lamp.shadows = LightShadows.None;
+                    }
+                    _bulbs[i].transform.position = _bursts[i];
+                    _bulbs[i].range = range;
+                    _bulbs[i].intensity = _bursts[i].w;
+                    _bulbs[i].enabled = true;
+                }
+                _burstCount = 0;
+            }
+        }
+
         private void LateUpdate()
         {
+            if (_burstCount > 0 || _lit > 0) UpdateFlashes();
             if (!_match.IsSpawned || _match.Ended || _match.State.Phase == RoundPhase.Lobby) return;
             var hunter = _match.Actors.Hunter;
             var sites = _match.World.Sites;

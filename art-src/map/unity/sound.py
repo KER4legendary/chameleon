@@ -33,6 +33,9 @@ def layer(song, offset, part, gain=1):
 
 
 def save(name, seconds, events):
+    # Keep the original RNG sequence for the remaining cues, but preserve the edited foley.
+    if name in ('Steps', 'Shutter') and (audio/(name+'.wav')).exists():
+        return
     song=t(seconds)*0
     for event in events: layer(song,*event)
     if name!='Pursuit':

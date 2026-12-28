@@ -21,6 +21,8 @@ MonoBehaviour:
   <Acceleration>k__BackingField: 12
   <TurnSpeed>k__BackingField: 540
   <Gravity>k__BackingField: 20
+  JumpHeight: 0.85
+  LandingSeconds: 0.18
   <GroundStickSpeed>k__BackingField: 2
   <RemoteSmoothing>k__BackingField: 14
   <StopSpeedEpsilon>k__BackingField: 0.02

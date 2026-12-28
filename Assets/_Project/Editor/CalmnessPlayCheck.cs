@@ -81,7 +81,7 @@ namespace Chameleon.EditorTools
                     Near(rate,value.Config.DrainRate*.5f,.012f,"Measured drain per second at half radius despite distant gaze override");
                     Near(cam.Calmness,value.Calmness,.000001f,"Live interface");Near(ChameleonCalmness.Decode(value.EncodedCalmness),value.Calmness,.0021f,"Replicated byte");
                     Debug.Log($"[Calmness] Measured near drain={rate:F4}/s; owner={value.Calmness:F4}; network byte={value.EncodedCalmness}.");
-                    Keys(Key.Space,Key.D);Next(4);
+                    Keys(Key.LeftCtrl,Key.D);Next(4);
                 }
                 else if(p==4 && value.IsHoldingBreath && drive.Motion.PlanarSpeed>.54f)
                 {_start=now;_held=cam.Calmness;_walkStart=obj.transform.position;Next(5);}
@@ -109,25 +109,25 @@ namespace Chameleon.EditorTools
                     so.FindProperty("_skinMaterial").objectReferenceValue=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/BootGround.mat");
                     so.ApplyModifiedPropertiesWithoutUndo();go.SetActive(true);Physics.SyncTransforms();cam.TryMorphTo(_vase);
                     Check(cam.State==CamoState.Morphing,"Regression: mask entry");
-                    Debug.Log($"[Calmness] Measured no-threat recovery={rate:F4}/s, Space froze both directions, unmasked walk={_walk:F3}m/s.");
+                    Debug.Log($"[Calmness] Measured no-threat recovery={rate:F4}/s, Ctrl froze both directions, unmasked walk={_walk:F3}m/s.");
                     Next(9);
                 }
                 else if(p==9 && cam.State==CamoState.Hidden)
-                {Keys(Key.Space,Key.D);_start=now;_walkStart=obj.transform.position;Next(10);}
+                {Keys(Key.LeftCtrl,Key.D);_start=now;_walkStart=obj.transform.position;Next(10);}
                 else if(p==10 && now-_start>.40d && value.IsHoldingBreath)
                 {
                     Near(drive.CurrentSpeedMultiplier,.15f,.00001f,"Hidden and breath multiplication");var delta=obj.transform.position-_walkStart;float average=new Vector2(delta.x,delta.z).magnitude/(float)(now-_start);
                     Near(average,.30f,.045f,"Physical combined walk");
                     Check(cam.State==CamoState.Hidden,"Slow hidden walk should preserve mask");
-                    Debug.Log($"[Calmness] Hidden+Space physical walk={average:F3}m/s multiplier={drive.CurrentSpeedMultiplier:F3}.");
-                    Keys(Key.Space);Next(11);
+                    Debug.Log($"[Calmness] Hidden+Ctrl physical walk={average:F3}m/s multiplier={drive.CurrentSpeedMultiplier:F3}.");
+                    Keys(Key.LeftCtrl);Next(11);
                 }
                 else if(p==11 && drive.Motion.PlanarSpeed<.025f)
                 {motor.Move(Vector3.up*1.6f);Next(12);}
                 else if(p==12 && cam.State==CamoState.Normal)
                 {
                     Check(value.IsHoldingBreath&&cam.TargetId==0 && Mathf.Approximately(drive.CurrentSpeedMultiplier,.3f),"External push must break only mask");
-                    Keys();nm.Shutdown();Debug.Log("[Calmness] Stage 2 PASS: exact duration/radius/boundary/clamps/byte; actual Boot owner drain, release recovery and Space freeze; NGO write/read permissions; real combined movement; external push breaks hidden while breathing.");Finish(0);
+                    Keys();nm.Shutdown();Debug.Log("[Calmness] Stage 2 PASS: exact duration/radius/boundary/clamps/byte; actual Boot owner drain, release recovery and Ctrl freeze; NGO write/read permissions; real combined movement; external push breaks hidden while breathing.");Finish(0);
                 }
             }catch(Exception e){Debug.LogException(e);Finish(1);}
         }

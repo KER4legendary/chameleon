@@ -16,6 +16,7 @@ namespace Chameleon.Players
     {
         public float Speed, Yaw, Mask, Time, Reach, Camera, Lean;
         public bool Hunter, Carry, HeldBreath;
+        public VerticalPhase Vertical;
         public PlayerCaptureState Capture;
         public CaptureAction Action;
         public SwingPose Swing;
@@ -29,8 +30,12 @@ namespace Chameleon.Players
         public float Weight { get; private set; }
         public float Hidden { get; private set; }
         public int Contacts { get; private set; }
+        public float Airborne { get; private set; }
+        public float Landing { get; private set; }
 
         private float _yaw, _speed, _drive, _breath, _caught, _caged, _carry, _place, _inspect;
+        private float _tuck, _landingTime;
+        private bool _inAir;
         private bool _ready;
 
         private static float Blend(float a, bool enabled, float t) => Mathf.Lerp(a, enabled ? 1f : 0f, t);
@@ -38,7 +43,8 @@ namespace Chameleon.Players
         public JointPose Step(ChameleonConfig cfg, MotionInput input, float dt)
         {
             dt = Mathf.Max(dt, 0);
-            float speed = input.Capture == PlayerCaptureState.Free ? input.Speed : 0;
+            bool free = input.Capture == PlayerCaptureState.Free && input.Vertical != VerticalPhase.Rope;
+            float speed = free ? input.Speed : 0;
             float ratio = Mathf.Clamp01(speed / Mathf.Max(cfg.RunSpeed, .01f));
             float follow = 1 - Mathf.Exp(-dt * cfg.PoseResponse);
             float ease = _ready ? follow : 1f;
@@ -49,7 +55,15 @@ namespace Chameleon.Players
             _ready = true;
             _yaw = input.Yaw;
             _speed = speed;
-            Weight = Mathf.Lerp(Weight, Mathf.Sqrt(ratio), ease);
+            bool jumping = free && input.Vertical != VerticalPhase.Grounded;
+            if (!free || jumping || input.Mask >= 1) _landingTime = 0;
+            else if (_inAir) _landingTime = cfg.LandingSeconds;
+            _inAir = jumping;
+            _landingTime = Mathf.Max(0, _landingTime - dt);
+            Landing = Mathf.Sin(Mathf.PI * _landingTime / cfg.LandingSeconds);
+            Airborne = Blend(Airborne, jumping, ease);
+            _tuck = Blend(_tuck, jumping && input.Vertical == VerticalPhase.Rising, ease);
+            Weight = Mathf.Lerp(Weight, jumping ? 0 : Mathf.Sqrt(ratio), ease);
             Hidden = Mathf.Lerp(Hidden, input.Mask, ease);
             _breath = Blend(_breath, !input.HeldBreath, ease);
             _caught = Blend(_caught, input.Capture == PlayerCaptureState.Caught, ease);
@@ -60,7 +74,7 @@ namespace Chameleon.Players
             float reach = input.Reach;
 
             // Each foot lands at the forward extreme. Sound uses these same crossings.
-            float advance = dt * speed / Mathf.Max(cfg.StrideLength, .01f);
+            float advance = jumping ? 0 : dt * speed / Mathf.Max(cfg.StrideLength, .01f);
             float start = Mathf.Repeat(Phase + .25f, .5f);
             Contacts += Mathf.FloorToInt((start + advance) * 2f);
             Phase = Mathf.Repeat(Phase + advance, 1f);
@@ -106,6 +120,22 @@ namespace Chameleon.Players
                 ElbowL = -20 * ratio - 25 * Hidden - 21 * reach - 28 * _inspect - 17 * _caged,
                 ElbowR = -20 * ratio - 25 * Hidden - 16 * reach - 17 * _caged
             };
+            // Pull the leading knee up, reach for the ground on descent, then absorb the landing.
+            if (Airborne > .001f || Landing > 0)
+            {
+                float bend = 44 * Landing;
+                p.HipL = Mathf.Lerp(p.HipL, -23 - 44 * _tuck, Airborne) - .55f * bend;
+                p.HipR = Mathf.Lerp(p.HipR, 8 - 19 * _tuck, Airborne) - .55f * bend;
+                p.KneeL = Mathf.Lerp(p.KneeL, 28 + 56 * _tuck, Airborne) + bend;
+                p.KneeR = Mathf.Lerp(p.KneeR, 24 + 44 * _tuck, Airborne) + bend;
+                p.ToeL = Mathf.Lerp(p.ToeL, 12 * _tuck, Airborne);
+                p.ToeR = Mathf.Lerp(p.ToeR, 26 + 17 * _tuck, Airborne);
+                p.Chest.x += 14 * Landing - 9 * _tuck;
+                p.Head.x -= 8 * Landing + 6 * _tuck;
+                float spread = Airborne * (1 - Mathf.Max(reach, _carry));
+                p.ArmL += new Vector3(-42, 0, -38) * spread;
+                p.ArmR += new Vector3(15, 0, 38) * spread;
+            }
             if (input.Camera > 0)
             {
                 p.ArmL = Vector3.Lerp(p.ArmL, new Vector3(-84, 15, 0), input.Camera);

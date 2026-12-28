@@ -168,6 +168,7 @@ namespace Chameleon.Core
             if (!IsServer || !_events.Players.TryGetValue(id, out var actor) ||
                 actor.State != PlayerCaptureState.Caught ||
                 !RoundRules.ScoreCapture(ref state, Now, _config, _caught, id, !actor.NetworkObject.IsPlayerObject)) return;
+            CueRpc(CampCue.NetSnap, actor.Center, 0);
             if (!actor.NetworkObject.IsPlayerObject)
             {
                 _state.Value = state;

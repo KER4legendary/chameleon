@@ -18,6 +18,7 @@ Shader "Chameleon/URP/Mask Morph"
             Name "Forward"
             Tags { "LightMode"="UniversalForwardOnly" }
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -68,7 +69,8 @@ Shader "Chameleon/URP/Mask Morph"
                 half rim = 1 - saturate(dot(n, GetWorldSpaceNormalizeViewDir(i.positionWS)));
                 albedo += _Adapt.x * t * .045 * rim*rim;
                 half3 glow = half3(1.0, .35, .045) * (.45 + 1.65 * rim * rim);
-                return half4(albedo * diffuse + _Reveal * glow, 1);
+                half3 flash = (albedo + .12) * PhotoLight(i.positionWS, n, room);
+                return half4(albedo * diffuse + flash + _Reveal * glow, 1);
             }
             ENDHLSL
         }

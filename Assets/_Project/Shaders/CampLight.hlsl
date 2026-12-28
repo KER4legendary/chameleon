@@ -6,12 +6,29 @@ float4 _CabinEntry; // hinge world position, opening width
 float4 _CabinLeaf;  // XZ offset of the moving edge, height, unused
 float4 _CampPoints[8];
 float4 _CampTints[8];
+float4 _PhotoBursts[5]; // One position and peak brightness per chameleon.
+float _PhotoCount, _PhotoFalloff;
 
 half CabinInterior(float3 p)
 {
     // The front alcove is recessed; the fixed walls keep the room lamps off the roof.
     float distanceToWall = min(2.84 - abs(p.x), min(28.99 - p.z, 3.60 - p.y));
     return _CampLighting * smoothstep(-.075, .16, min(distanceToWall, p.z - 23.54));
+}
+
+half3 PhotoLight(float3 p, half3 normal, half room)
+{
+    half power = 0;
+    [loop] for (int i = 0; i < (int)_PhotoCount; ++i)
+    {
+        float3 delta = _PhotoBursts[i].xyz - p;
+        float d2 = dot(delta, delta);
+        half edge = saturate(1 - d2 * _PhotoFalloff);
+        half facing = .18 + .82 * saturate(dot(normal, delta) * rsqrt(.02 + d2));
+        half sameRoom = 1 - abs(room - CabinInterior(_PhotoBursts[i].xyz));
+        power += _PhotoBursts[i].w * edge * edge * facing * sameRoom;
+    }
+    return half3(.88, .96, 1) * min(power, 2);
 }
 
 half3 CabinSun(float3 p, half3 n, Light sun, half room)

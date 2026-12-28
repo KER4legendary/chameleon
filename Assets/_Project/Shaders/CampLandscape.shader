@@ -118,7 +118,7 @@ Shader "Chameleon/URP/Camp Landscape"
                 lighting += .79 * CampBounce(i.world, n, room) + .89 * CabinSun(i.world, n, sun, room);
                 // Keep detail in nearby wood and metal even directly under a lamp.
                 lighting = min(lighting, 1.0) + .66 * (1.0 - rcp(1.0 + max(0,lighting - 1.0)));
-                half3 col = albedo*lighting;
+                half3 col = albedo*lighting + (albedo + .17) * PhotoLight(i.world, n, room);
                 // On props alpha marks fire and illuminated glass.
                 half flicker = .93 + .07*sin(time*8.6+i.world.x*2.7) + .035*sin(time*13.4);
                 col = lerp(col, albedo*(1.55*flicker), i.paint.a*(1-_Grass));
