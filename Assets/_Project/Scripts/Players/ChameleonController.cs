@@ -71,7 +71,7 @@ namespace Chameleon.Players
         private JumpMotion _jump;
         internal PlayerCapture Capture => _capture;
         internal bool Sheltered => _capture && _capture.Mask && _capture.Mask.IsProp;
-        internal bool HoldingBreath => _input?.BreathHeld(Sheltered) == true;
+        internal bool HoldingBreath => _input?.BreathHeld == true;
 
         private SprintReserve _reserve;
         public float Stamina => _reserve.Level;

@@ -3,6 +3,7 @@ Shader "Chameleon/URP/Camp Landscape"
     Properties
     {
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
+        [HideInInspector] _AimGlow("Local aim highlight", Vector) = (0,0,0,0)
         [ToggleUI] _Water("Stream", Float) = 0
         [ToggleUI] _Grass("Ground", Float) = 0
         _Wind("Motion", Float) = 0
@@ -29,7 +30,7 @@ Shader "Chameleon/URP/Camp Landscape"
             #include "CampLight.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _BaseColor;
+                half4 _BaseColor, _AimGlow;
                 half _Water, _Grass, _Wind;
             CBUFFER_END
 
@@ -128,6 +129,12 @@ Shader "Chameleon/URP/Camp Landscape"
                     col *= .31;
                 float3 fire = i.world - float3(0,1.07,18);
                 col += half3(1,.38,.07) * (.16*flicker / (1 + dot(fire,fire))) * saturate(n.y+.15);
+                // Screen blend in the same display space as the painted vertices.
+                if (_AimGlow.a > 0)
+                {
+                    half rim = 1 - saturate(dot(n, GetWorldSpaceNormalizeViewDir(i.world)));
+                    col += (1 - saturate(col)) * _AimGlow.rgb * _AimGlow.a * (.45h + rim * rim);
+                }
                 #ifndef UNITY_COLORSPACE_GAMMA
                     col = SRGBToLinear(col);
                 #endif

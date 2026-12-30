@@ -11,6 +11,8 @@ namespace Chameleon.Camouflage
         private ChameleonController _player;
         private CharacterController _motor;
         private ChameleonCamouflage _camouflage;
+        private readonly AimHighlight _trainingHighlight = new();
+        private static RaycastHit[] _hits = new RaycastHit[16];
         public CamouflageConfig Config => _config;
         public event Action<MaskTarget> PrimaryPressed;
         public event Action CancelPressed;
@@ -44,6 +46,21 @@ namespace Chameleon.Camouflage
                 _player.Capture && _player.Capture.Match));
         }
 
+        private void OnDisable() => _trainingHighlight.Clear();
+
+        private void LateUpdate()
+        {
+            // Camp draws the preview together with its interaction prompt in RoundClient.
+            if (!_player.IsSpawned || !_player.IsClient || !_player.IsOwner || _player.LocalInput == null ||
+                (_player.Capture && _player.Capture.Match) || ChameleonInput.Suspended || !_motor.enabled ||
+                !_config || !_camouflage || _camouflage.State != CamoState.Normal || _camouflage.Revealed)
+            {
+                _trainingHighlight.Clear();
+                return;
+            }
+            _trainingHighlight.Show(Pick(Camera.main, transform, _motor.bounds.center, _config), _config.AimGlow);
+        }
+
         public static MaskTarget Pick(Camera camera, Transform actor, Vector3 actorCenter, CamouflageConfig config, bool camp = false)
         {
             if (!camera || !config) return null;
@@ -69,18 +86,27 @@ namespace Chameleon.Camouflage
         private static bool FirstHit(Ray ray, float length, LayerMask mask, Transform actor,
             out RaycastHit first, out MaskTarget target)
         {
-            var hits = Physics.RaycastAll(ray, length, mask, QueryTriggerInteraction.Collide);
-            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            foreach (var h in hits)
+            // NonAlloc returns an unordered subset if full. Retry before choosing the nearest surface.
+            int count;
+            while ((count = Physics.RaycastNonAlloc(ray, _hits, length, mask, QueryTriggerInteraction.Collide)) == _hits.Length)
+                Array.Resize(ref _hits, _hits.Length * 2);
+            first = default;
+            target = null;
+            bool found = false;
+            for (int i = 0; i < count; i++)
             {
+                var h = _hits[i];
+                if (found && h.distance >= first.distance) continue;
                 if (actor && h.collider.transform.IsChildOf(actor)) continue;
                 MaskTarget candidate;
                 if (Application.isPlaying) MaskTargetRegistry.TryGet(h.collider, out candidate);
                 else candidate = h.collider.GetComponentInParent<MaskTarget>();
                 if (!candidate && h.collider.isTrigger) continue;
-                first = h; target = candidate; return true;
+                first = h;
+                target = candidate;
+                found = true;
             }
-            first = default; target = null; return false;
+            return found;
         }
     }
 }

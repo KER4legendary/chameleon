@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Text;
 using Chameleon.Players;
 using Chameleon.Camouflage;
 using UnityEngine;
@@ -16,6 +15,7 @@ namespace Chameleon.Core
         private RoundDirector _match;
         private RoundConfig _config;
         private readonly RoundView _view = new RoundView();
+        private readonly AimHighlight _highlight = new();
         private Texture2D _lastPhoto;
         private string _pin, _message;
         private bool _typing, _presenting, _readClue;
@@ -45,6 +45,7 @@ namespace Chameleon.Core
 
         private void Close()
         {
+            _highlight.Clear();
             _presenting = false;
             _feed.Clear();
             _typing = _readClue = false;
@@ -52,7 +53,8 @@ namespace Chameleon.Core
             _shot = 0;
             _noticeUntil = _nextScores = _nextPreview = 0;
             _view.Potential = _view.PhotoValue = 0;
-            _view.Mask = _view.Scores = null;
+            _view.Mask = null;
+            _view.Scores.Clear();
             _view.Photo = null;
             if (_lastPhoto) Destroy(_lastPhoto);
             _lastPhoto = null;
@@ -80,8 +82,7 @@ namespace Chameleon.Core
 
         private void LateUpdate()
         {
-            if (!_match.IsSpawned || !_match.IsClient) return;
-            if (_match.State.Phase == RoundPhase.Lobby)
+            if (!_match.IsSpawned || !_match.IsClient || _match.State.Phase == RoundPhase.Lobby)
             {
                 if (_presenting) Close();
                 return;
@@ -128,6 +129,7 @@ namespace Chameleon.Core
             _view.HasPhoto = _lastPhoto && (_view.ShowScore || _match.Now < _noticeUntil) && actor && actor.IsFree;
             if (!_match.Ended && actor && actor.IsFree && (active || actor.Mask.IsProp)) Explore(actor, kb);
             else { _typing = false; _view.Mask = null; _view.Potential = 0; }
+            PreviewShelter(actor);
             if (active && (!actor || actor.IsFree) && !_typing && !_view.ShowScore && _match.Door)
             {
                 string hint = _match.Door.Interact(id, kb.gKey.wasPressedThisFrame);
@@ -151,13 +153,12 @@ namespace Chameleon.Core
 
         private void Scoreboard()
         {
-            var lines = new StringBuilder();
+            _view.Scores.Clear();
             for (int i = 0; i < _match.Scores.Count; i++)
             {
                 var file = _match.Scores[i];
-                lines.Append(_match.NameOf(file.Owner)).Append("      •      ").Append(file.Delivered).Append(" очк.\n");
+                _view.Scores.Add((_match.NameOf(file.Owner), file.Delivered, file.Owner == _match.NetworkManager.LocalClientId));
             }
-            _view.Scores = lines.ToString();
             _nextScores = _match.Ended ? double.MaxValue : _match.Now + .5;
         }
 
@@ -224,6 +225,24 @@ namespace Chameleon.Core
             }
         }
 
+        private void PreviewShelter(PlayerCapture actor)
+        {
+            _view.AimName = null;
+            if (!_view.Show || _view.ShowScore || _typing || _view.Pin != null || _view.Disguised ||
+                _view.MaskSeconds <= 0 || _view.MaskLimit <= 0 || !actor || actor.BlocksMask ||
+                actor.Movement.Riding || !actor.Motor.enabled || actor.Mask.Refusal != null)
+            {
+                _highlight.Clear();
+                return;
+            }
+
+            var config = actor.Mask.Config;
+            var target = CamouflageAim.Pick(_camera, actor.transform, actor.Center, config, true);
+            if (target && !target.HasShape) target = null;
+            _highlight.Show(target, config.AimGlow);
+            if (target) _view.AimName = target.DisplayName;
+        }
+
         private void AimFeedback(PlayerCapture actor, Keyboard kb)
         {
             var mask = actor.Mask;
@@ -248,14 +267,8 @@ namespace Chameleon.Core
                     _view.Mask = charge.Posture == 1 ? "Наклон влево" : charge.Posture == 2 ? "Наклон вправо" : "Прямо";
                     _view.Eyes = mask.State == CamoState.ObjectPeeking;
                 }
-                else if (mask.Refusal != null) _view.Mask = mask.Refusal;
-                else if (actor.BlocksMask) _view.Mask = "Маскировка недоступна";
-                else if (_match.Now >= _nextPreview || _view.Mask == null)
-                {
-                    var item = CamouflageAim.Pick(_camera, actor.transform, actor.Center, mask.Config, true);
-                    _view.Mask = _view.MaskSeconds <= 0 ? (item ? item.DisplayName + " · Нужна муха" : "Найди муху и подойди к ней") :
-                        item ? "ЛКМ · Спрятаться · " + item.DisplayName : "ЛКМ · Наведи прицел на укрытие";
-                }
+                else _view.Mask = mask.Refusal ??
+                    (actor.BlocksMask || actor.Movement.Riding ? "Пока нельзя спрятаться" : null);
                 if (!_view.Disguised && _view.MaskSeconds < _view.MaskLimit && _match.Flies &&
                     _match.Flies.Nearest(actor.Center, out var fly))
                 {
@@ -347,7 +360,8 @@ namespace Chameleon.Core
                 target == _match.Clue ? "Записка" :
                 target == transform ? "Клетка" : "Наряд";
             if (_view.Distance > _config.ReadDistance)
-                _view.Objective += $"    ·    {marker}  {_view.Distance:0} м";
+                _view.Objective += target == _match.Mail || target == transform ?
+                    $"    ·    {_view.Distance:0} м" : $"    ·    {marker}  {_view.Distance:0} м";
         }
     }
 }

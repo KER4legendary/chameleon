@@ -137,23 +137,29 @@ namespace Chameleon.EditorTools
         {
             yield return new WaitForEndOfFrame();
             if (!hud || Screen.width < 260 || Screen.height < 100) yield break;
-            var image = new Texture2D(206, 50, TextureFormat.RGB24, false);
+            float scale = BreathStyle.HudScale(Screen.width, Screen.height, MenuPreferences.HudSize);
+            var panel = CalmnessHud.Panel(Screen.width / scale);
+            var track = CalmnessHud.Track(panel);
+            int width = Mathf.RoundToInt(panel.width * scale), height = Mathf.RoundToInt(panel.height * scale);
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {
-                image.ReadPixels(new Rect(Screen.width-222, Screen.height-66, 206, 50), 0, 0);
+                image.ReadPixels(new Rect(Mathf.Round(panel.x * scale), Screen.height - Mathf.Round(panel.yMax * scale),
+                    width, height), 0, 0);
                 image.Apply();
                 Directory.CreateDirectory("Logs/Camp");
                 string path = $"Logs/Camp/Calmness-{hud.Percent}.png";
                 File.WriteAllBytes(path, image.EncodeToPNG());
-                int light = 0;
-                for (int y=18; y<45; ++y)
-                for (int x=9; x<198; ++x)
-                    if (image.GetPixel(x,y).grayscale > .68f) light++;
-                if (light < 20) throw new InvalidOperationException("Missing HUD text in " + path);
+                int ink = 0;
+                for (int y = Mathf.RoundToInt(height * .47f); y < height; ++y)
+                for (int x = Mathf.RoundToInt(width * .12f); x < width; ++x)
+                    if (image.GetPixel(x,y).grayscale < .35f) ink++;
+                if (ink < 20) throw new InvalidOperationException("Missing HUD text in " + path);
                 var meter = hud.GetComponent<ChameleonCalmness>();
                 if (hud.Percent >= 5)
                 {
-                    Color pixel = image.GetPixel(13, 11);
+                    Color pixel = image.GetPixel(Mathf.RoundToInt((track.x - panel.x + 5) * scale),
+                        Mathf.RoundToInt((panel.yMax - track.center.y) * scale));
                     var expected = CalmnessHud.FillColor(meter.Calmness, meter.Config);
                     if (Mathf.Min(Difference(pixel, expected), Difference(pixel, expected.gamma),
                         Difference(pixel, expected.linear)) > .2f)

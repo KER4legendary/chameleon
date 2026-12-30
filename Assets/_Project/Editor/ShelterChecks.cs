@@ -46,6 +46,10 @@ namespace Chameleon.EditorTools
             bool trigger = shape.isTrigger;
             bool colored = mask.Colored;
             float seconds = mask.SecondsLeft;
+            var beforeBlock = new MaterialPropertyBlock();
+            var afterBlock = new MaterialPropertyBlock();
+            var glow = Shader.PropertyToID("_AimGlow");
+            var tint = Shader.PropertyToID("_BaseColor");
             void Original()
             {
                 Check(target && MaskTargetRegistry.TryResolve(target.TargetId, out var item) && item == target &&
@@ -61,6 +65,13 @@ namespace Chameleon.EditorTools
 
             try
             {
+                var frame = new WaitForEndOfFrame();
+                yield return frame;
+                target.Paint.GetPropertyBlock(beforeBlock);
+                var glowColor = mask.Config.AimGlow;
+                Check(target.Paint.sharedMaterial.HasProperty(glow) &&
+                    (glowColor.a > 0 ? beforeBlock.GetVector(glow) == (Vector4)glowColor : !beforeBlock.HasVector(glow)),
+                    "Подсветка не соответствует настройке. Не двигайте прицел и закройте меню.");
                 mask.SetColor(true);
                 Check(mask.Colored && mask.SecondsLeft == seconds && mask.Tint.To.a > 0, "Окраска или расход.");
                 Check(mask.Enter(target), "Нет безопасного входа. Выберите доступное укрытие.");
@@ -71,10 +82,12 @@ namespace Chameleon.EditorTools
                 Check(book.Owns(actor.ActorId, target.TargetId, visit.Version) &&
                     !actor.Motor.enabled && !mask.EatFly(mask.Now), "Резервирование, движение или муха.");
                 Catch();
-                var frame = new WaitForEndOfFrame();
                 yield return new WaitForSecondsRealtime(mask.Config.EnterSeconds + mask.Config.ReopenDelay);
                 yield return frame;
                 Original();
+                target.Paint.GetPropertyBlock(afterBlock);
+                Check(!afterBlock.HasVector(glow) && beforeBlock.HasColor(tint) == afterBlock.HasColor(tint) &&
+                    beforeBlock.GetColor(tint) == afterBlock.GetColor(tint), "Подсветка осталась или изменила цвет укрытия.");
                 Check(mask.State == CamoState.ObjectHidden && mask.Eyes == 0 && orbit.Aperture == 0 &&
                     camera.cullingMask == 0 && mask.SecondsLeft < seconds &&
                     actor.transform.position == visit.Entry && mask.Visual.GetComponentsInChildren<Renderer>()

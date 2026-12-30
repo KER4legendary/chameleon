@@ -10,6 +10,8 @@ namespace Chameleon.Camouflage
         [field: SerializeField, Range(0f, 1f)] public float HiddenMoveMultiplier { get; private set; } = 0.5f;
         [field: SerializeField, Min(0f)] public float BreakSpeed { get; private set; } = 1.5f;
         [field: SerializeField] public LayerMask AimMask { get; private set; } = Physics.DefaultRaycastLayers;
+        [Tooltip("Local highlight on the targeted prop. Alpha controls strength.")]
+        public Color AimGlow = new(1f, .82f, .09f, .22f);
         [Header("Camp disguise")]
         [Min(.1f)] public float CapacitySeconds = 10f;
         [Min(.1f)] public float SecondsPerFly = 1f;
