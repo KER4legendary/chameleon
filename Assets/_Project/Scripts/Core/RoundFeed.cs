@@ -5,9 +5,20 @@ using Chameleon.Evidence;
 
 namespace Chameleon.Core
 {
+    internal struct TutorialView
+    {
+        public TutorialStep Step;
+        public int Completed, Total, MatchGoal;
+        public bool Hidden, TargetInCage;
+        public string Target, Clue;
+        public float Reach, FlySeconds;
+    }
+
     // Presentation data only. HUD components have no access to the match or its actors.
     public sealed class RoundView
     {
+        internal TutorialView Tutorial;
+        internal readonly List<(TutorialStep Step, bool Done)> Checklist = new();
         public RoundState Round;
         public Contribution Local;
         public int Goal, HunterGoal, Players, PhotoValue, Potential;

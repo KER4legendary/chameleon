@@ -63,7 +63,7 @@ namespace Chameleon.Poacher
                     IsOwner ? transform.eulerAngles.y : input.Yaw, 0) * Vector3.forward;
             }
         }
-        private Vector3 Origin => transform.TransformPoint(_motor.center);
+        internal Vector3 Origin => transform.TransformPoint(_motor.center);
         private double Now => NetworkManager.ServerTime.Time;
         private float Duration
         {
@@ -201,6 +201,7 @@ namespace Chameleon.Poacher
                 {
                     foreach (var player in _events.Players.Values)
                         if (player) player.ServerInspect(_inspecting);
+                    if (_events.Round) _events.Round.Tutorial?.Credit(TutorialStep.Inspect);
                     _inspectReady.Value = Now + _config.InspectCooldown;
                     ResetAction();
                 }

@@ -19,11 +19,12 @@ namespace Chameleon.Core
         private Manager _manager;
         private RoundDirector _round;
         private Transform[] _points;
-        private NetworkObject _hunter, _chameleon;
+        private NetworkObject _hunter, _chameleon, _practiceTarget;
         private Vector3 _practicePosition;
         private bool _practice, _practiceHunter, _hostConnected;
         public LobbyState State => _state.Value;
         public bool Practice => _practice;
+        internal TutorialProgress Tutorial { get; private set; }
 
         private void Awake() => _round = GetComponent<RoundDirector>();
 
@@ -37,6 +38,7 @@ namespace Chameleon.Core
             _chameleon = manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkObject>();
             _practicePosition = practicePosition;
             _channel.Requested += Send;
+            _channel.TutorialRestarted += RestartTutorial;
             _manager.ConnectionApprovalCallback = Approve;
             _manager.OnClientConnectedCallback += Connected;
             _manager.OnClientDisconnectCallback += Disconnected;
@@ -46,6 +48,7 @@ namespace Chameleon.Core
         internal void Unbind()
         {
             if (_channel != null) _channel.Requested -= Send;
+            if (_channel != null) _channel.TutorialRestarted -= RestartTutorial;
             if (!_manager) return;
             _manager.ConnectionApprovalCallback = null;
             _manager.OnClientConnectedCallback -= Connected;
@@ -53,11 +56,21 @@ namespace Chameleon.Core
             _manager.OnServerStopped -= Stopped;
         }
 
-        internal void Prepare(bool multiplayer, bool practiceHunter)
+        internal void Prepare(SessionMode mode, bool practiceHunter)
         {
             Clear();
-            _practice = !multiplayer;
+            _practice = mode != SessionMode.Multiplayer;
             _practiceHunter = _practice && practiceHunter;
+            if (mode == SessionMode.Tutorial) Tutorial = new TutorialProgress(_practiceHunter);
+        }
+
+        private void RestartTutorial(bool hunter)
+        {
+            if (Tutorial == null || !IsSpawned || !IsHost || _manager.ShutdownInProgress) return;
+            ClearMatch();
+            _practiceHunter = hunter;
+            Tutorial = new TutorialProgress(hunter);
+            // Update admits the host again after the old PlayerObject has despawned.
         }
 
         private void Stopped(bool wasHost) => Clear();
@@ -65,6 +78,8 @@ namespace Chameleon.Core
         private void Clear()
         {
             _practice = _practiceHunter = _hostConnected = false;
+            _practiceTarget = null;
+            Tutorial = null;
             _reserved.Clear();
             _locations.Clear();
             _used.Clear();
@@ -76,6 +91,7 @@ namespace Chameleon.Core
         public override void OnNetworkSpawn()
         {
             if (IsServer) { _state.Value = LobbyState.Empty; _hostConnected = _manager.IsHost; }
+            else Clear(); // A previous attempt to start a local host could have failed before spawning.
             _state.OnValueChanged += Changed;
             Changed(default, State);
         }
@@ -131,10 +147,18 @@ namespace Chameleon.Core
             if (_practice)
             {
                 Spawn(id, _practiceHunter);
-                if (_practiceHunter) return;
+                if (_practiceHunter)
+                {
+                    if (Tutorial == null) return;
+                    _practiceTarget = Instantiate(_chameleon, _practicePosition, _points[0].rotation);
+                    _practiceTarget.Spawn(true);
+                    _practiceTarget.GetComponent<PlayerCapture>().RegisterTutorialTarget();
+                    return;
+                }
                 var marker = _points[_points.Length - 1];
                 var post = new Vector3(marker.position.x - 1.64f, .01f, marker.position.z - 1.42f);
-                Instantiate(_hunter, post, marker.rotation).Spawn(true);
+                _practiceTarget = Instantiate(_hunter, post, marker.rotation);
+                _practiceTarget.Spawn(true);
                 return;
             }
             var next = State;
@@ -227,6 +251,8 @@ namespace Chameleon.Core
 
         private void ClearMatch()
         {
+            if (_practiceTarget && _practiceTarget.IsSpawned) _practiceTarget.Despawn(true);
+            _practiceTarget = null;
             foreach (var actor in _avatars.Values)
                 if (actor && actor.IsSpawned) actor.Despawn(true);
             _avatars.Clear();

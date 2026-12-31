@@ -99,6 +99,14 @@ namespace Chameleon.EditorTools
             var spots = Field(root, "_evidenceSpots");
             if (spots.arraySize < 3)
                 throw new InvalidOperationException("Need at least three spots to move both items each round.");
+            var shelter = Link<MaskTarget>(client, "_tutorialShelter");
+            var surface = shelter.GetComponent<Collider>();
+            if (!shelter.IsConfigured || !shelter.enabled || !shelter.gameObject.activeInHierarchy ||
+                !surface || !surface.enabled || config.TutorialClueSpot < 0 ||
+                config.TutorialSafeSpot < 0 || config.TutorialClueSpot >= spots.arraySize ||
+                config.TutorialSafeSpot >= spots.arraySize || config.TutorialSafeSpot == config.TutorialClueSpot ||
+                config.TutorialWalkMeters <= 0 || config.TutorialRunMeters <= 0)
+                throw new InvalidOperationException("Check tutorial shelter, evidence spots and movement distances.");
             var markers = Enumerable.Range(0, spots.arraySize)
                 .Select(i => spots.GetArrayElementAtIndex(i).objectReferenceValue as Transform).ToArray();
             if (markers.Any(t => !t)) throw new InvalidOperationException("Missing evidence spot.");

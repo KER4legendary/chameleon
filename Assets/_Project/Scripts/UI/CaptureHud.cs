@@ -62,7 +62,7 @@ namespace Chameleon.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float x = Screen.width / scale * .5f;
             float y = Screen.height / scale - 76;
-            if (_status.Occupant != LobbyState.Nobody)
+            if (_status.Occupant != LobbyState.Nobody && _status.Occupant != TutorialProgress.TargetId)
             {
                 string line = _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из {Chameleon.Cage.Prisoners.Capacity}" :
                     $"В клетке   ·   {_status.OccupantName}";

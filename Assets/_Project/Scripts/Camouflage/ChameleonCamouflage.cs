@@ -390,7 +390,9 @@ namespace Chameleon.Camouflage
             if (!IsServer || !IsSpawned || !InCamp || !_capture.IsFree || _capture.RoundOver ||
                 _capture.Match.State.Phase == RoundPhase.Lobby) return false;
             var charge = _charge.Value;
-            if (!charge.Eat(now, Config.SecondsPerFly, Config.CapacitySeconds)) return false;
+            // A beginner who ran out while reading should have time for a full second attempt.
+            float gain = _capture.Match.Tutorial != null ? Config.CapacitySeconds : Config.SecondsPerFly;
+            if (!charge.Eat(now, gain, Config.CapacitySeconds)) return false;
             _charge.Value = charge;
             return true;
         }

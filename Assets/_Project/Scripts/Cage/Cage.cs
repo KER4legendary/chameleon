@@ -110,11 +110,17 @@ namespace Chameleon.Cage
             if (!IsServer || !IsSpawned || !rescuer || !rescuer.IsFree || rescuer.Mask.IsProp ||
                 file.Owner != rescuer.ActorId || file.Key == 0 || !_events.Round ||
                 !_events.Round.Reach(rescuer, transform, _events.Round.Config.KeyRange)) return false;
-            ulong id = OccupantClientId;
-            if (Slot(id) < 0 || !_events.Players.TryGetValue(id, out var player) || !player) return false;
+            if (!Release(OccupantClientId)) return false;
+            file.Key = 0;
+            return true;
+        }
+
+        internal bool Release(ulong id)
+        {
+            if (!IsServer || !IsSpawned || Slot(id) < 0 ||
+                !_events.Players.TryGetValue(id, out var player) || !player) return false;
             if (!TryReturn(player.Motor, out var feet) ||
                 !player.ServerRescue(feet, Random.Range(0f, 360f))) return false;
-            file.Key = 0;
             Vacate(id);
             return true;
         }

@@ -69,13 +69,21 @@ namespace Chameleon.UI
                 GUI.depth = -5;
                 GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
                 float w = Screen.width / scale, h = Screen.height / scale;
-                if (_view.ShowScore) Board(w, h);
-                else if (_view.Disguised) Shelter(w, h);
+                if (_view.ShowScore)
+                {
+                    if (_view.Tutorial.Total > 0) TutorialHud.Checklist(_view, _hints, w, h);
+                    else Board(w, h);
+                }
                 else
                 {
-                    Scores(w);
-                    Equipment(w, h);
-                    Actions(w, h);
+                    if (_view.Tutorial.Total > 0) TutorialHud.Draw(_view, _hints, w);
+                    if (_view.Disguised) Shelter(w, h);
+                    else
+                    {
+                        Scores(w);
+                        Equipment(w, h);
+                        Actions(w, h);
+                    }
                 }
             }
             finally
@@ -96,7 +104,7 @@ namespace Chameleon.UI
             Label(x + 32, y + 73, 113, _view.Hunter ? $"Сейф   {_view.Round.Safe}" : $"С собой   {local.Pocket}", Ink);
             Label(x + 148, y + 73, 111, _view.Hunter ? $"Игроки   {_view.Players}" : $"Сдано   {local.Delivered}", Ink);
             _hints.Key(new Rect(x + 32, y + 109, 39, 23), "Tab", 13);
-            Label(x + 81, y + 106, 165, "Вклад команды", Navy);
+            Label(x + 81, y + 106, 165, _view.Tutorial.Total > 0 ? "Все задания" : "Вклад команды", Navy);
         }
 
         private void ScorePair(float x, float y, float width)
@@ -165,7 +173,7 @@ namespace Chameleon.UI
             }
 
             var p = _view.FlyScreen;
-            if (guide && p.z > 0 && p.x > .035f && p.x < .965f && p.y > .18f && p.y < .86f)
+            if (guide && _view.Tutorial.Target == null && p.z > 0 && p.x > .035f && p.x < .965f && p.y > .18f && p.y < .86f)
             {
                 float left = p.x * w, top = (1-p.y)*h - 25;
                 for (int i = 0; i < 5; i++)
@@ -224,17 +232,20 @@ namespace Chameleon.UI
                     _hints.Draw(w/2, h/2+85, _view.Mask, maxWidth: w-640);
             }
             float band = h-123;
-            if (!string.IsNullOrEmpty(_view.Objective))
+            string objective = _view.Tutorial.Target == null ? _view.Objective :
+                $"{_view.Tutorial.Target}    ·    {_view.Distance:0.#} м";
+            if (!string.IsNullOrEmpty(objective))
             {
-                float width = Mathf.Min(568, _hints.Width(_view.Objective, 15) + 36);
+                float width = Mathf.Min(568, _hints.Width(objective, 15) + 36);
                 float x = (w-width)/2;
                 Box(x, band, width, 34, Navy);
-                Label(x+8, band+3, width-16, _view.Objective, Paper, 15, true);
+                Label(x+8, band+3, width-16, objective, Paper, 15, true);
                 if (_view.Suspicious) Box(x, band+30, width * _view.Arrest, 4, Honey);
             }
             _hints.Draw(w/2, band-44, _view.Context, maxWidth: 650);
             if (_view.Notice != null || _view.Suspicious)
-                _hints.Draw(w/2, 91, _view.Notice ?? "Охотник заметил приманку", maxWidth: w-620);
+                _hints.Draw(w/2, _view.Tutorial.Total > 0 && !_view.Tutorial.Hidden ? 187 : 91,
+                    _view.Notice ?? "Охотник заметил приманку", maxWidth: w-620);
             if (_view.Note != null)
             {
                 using var sheet = new HintPainter.Page(new Rect(w-286, 255, 264, 139), -1, 22);
@@ -268,6 +279,11 @@ namespace Chameleon.UI
                 float top = Mathf.Clamp((1-suspect.y) * h - 24, 108, h-200);
                 Box(left, top, 160, 25, Ink);
                 Label(left, top-2, 160, $"ПОДОЗРЕНИЕ   {_view.Arrest:0%}", Honey, 12, true);
+            }
+            if (_view.Tutorial.Target != null)
+            {
+                TutorialHud.Marker(_view, w, h);
+                return;
             }
             Vector3 p = _view.Marker;
             if (p.z == 0 || _view.Distance < 4) return;

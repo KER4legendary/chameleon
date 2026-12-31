@@ -74,7 +74,7 @@ namespace Chameleon.Camouflage
             point = default;
             if (!IsSpawned) return false;
             double now = _match.Now;
-            float best = Config.FlyHintDistance * Config.FlyHintDistance;
+            float best = _match.Tutorial != null ? float.PositiveInfinity : Config.FlyHintDistance * Config.FlyHintDistance;
             bool found = false;
             for (int i = 0; i < _meals.Count; ++i)
             {

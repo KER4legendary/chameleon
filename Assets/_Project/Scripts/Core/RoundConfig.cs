@@ -5,6 +5,9 @@ namespace Chameleon.Core
     [CreateAssetMenu(menuName = "Chameleon/Round")]
     public sealed class RoundConfig : ScriptableObject
     {
+        [Header("Tutorial")]
+        [Min(.1f)] public float TutorialWalkMeters = 2, TutorialRunMeters = 4;
+        [Min(0)] public int TutorialClueSpot, TutorialSafeSpot = 3;
         [Header("Flies")]
         [Min(.1f)] public float FlyReach = 1.55f;
         [Min(1f)] public float FlyRespawnSeconds = 14f;

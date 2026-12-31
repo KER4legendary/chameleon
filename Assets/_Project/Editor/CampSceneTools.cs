@@ -208,6 +208,7 @@ namespace Chameleon.EditorTools
             PerformanceChecks.Validate();
             RoundChecks.Validate();
             LobbyChecks.Validate();
+            TutorialChecks.Validate();
             var room = All<Chameleon.Core.LobbySync>().Single();
             DisguiseChecks.Validate();
             var swarm = All<FlyHunt>().Single();
