@@ -3367,6 +3367,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundClient
   _feed: {fileID: 11400000, guid: 823c12952e5752ea836e7fa35479842f, type: 2}
   _camera: {fileID: 1707069598}
+  _tutorialShelter: {fileID: 21225}
 --- !u!114 &20049
 MonoBehaviour:
   m_ObjectHideFlags: 0

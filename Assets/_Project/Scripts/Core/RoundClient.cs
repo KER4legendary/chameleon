@@ -12,9 +12,11 @@ namespace Chameleon.Core
     {
         [SerializeField] private RoundFeed _feed;
         [SerializeField] private Camera _camera;
+        [SerializeField] private MaskTarget _tutorialShelter;
         private RoundDirector _match;
         private RoundConfig _config;
         private readonly RoundView _view = new RoundView();
+        private readonly AimHighlight _highlight = new();
         private Texture2D _lastPhoto;
         private string _pin, _message;
         private bool _typing, _presenting, _readClue;
@@ -44,6 +46,7 @@ namespace Chameleon.Core
         private void Close()
         {
             _presenting = false;
+            _highlight.Clear();
             _feed.Clear();
             _typing = _readClue = false;
             _message = _pin = null;
@@ -52,12 +55,15 @@ namespace Chameleon.Core
             _view.Potential = _view.PhotoValue = 0;
             _view.Scores = _view.Caller = _view.Objective = null;
             _view.Photo = null;
+            _view.Tutorial = default;
+            _view.Checklist.Clear();
             if (_lastPhoto) Destroy(_lastPhoto);
             _lastPhoto = null;
         }
 
         private void Notice(ulong id, Response response, int amount)
         {
+            _match.Tutorial?.Feedback(response);
             _noticeUntil = _match.Now + _match.Config.NoticeSeconds;
             switch (response)
             {
@@ -97,7 +103,7 @@ namespace Chameleon.Core
             _view.Captive = actor && !actor.IsFree;
             _view.Show = !ChameleonInput.Suspended;
             _view.ShowScore = _match.Ended || (active && kb.tabKey.isPressed);
-            _view.Goal = _view.Hunter ? _config.HunterGoal : _config.Goal;
+            _view.Goal = _view.Hunter ? _config.HunterGoal : _match.CaseGoal;
             _view.Rematch = _match.Ended && _match.IsServer && _match.Multiplayer;
             _view.Caller = actor && state.Result == RoundResult.Arrest ? _match.NameOf(state.Caller) : null;
             _view.Players = actors.Players.Count;
@@ -121,10 +127,99 @@ namespace Chameleon.Core
                 if (_view.Context == null && (nearby != null || hint != null))
                     _view.Context = nearby != null && hint != null ? hint + "    " + nearby : nearby ?? hint;
             }
-            Objective(actor);
-            if (_view.ShowScore && !_view.Hunter && (_match.Now >= _nextScores || _match.Ended && _nextScores != double.MaxValue))
+            if (active && actor && actor.IsFree && !_match.Ended && !_view.ShowScore && !_typing &&
+                _view.Pin == null && actor.Mask.PreviewSurface(_camera, out var target))
+            {
+                _highlight.Show(target, actor.Mask.Config.AimGlow);
+                _view.Context ??= target ? $"ЛКМ / V   Прилипнуть   ·   {target.DisplayName}" : "ЛКМ / V   Прилипнуть";
+            }
+            else _highlight.Clear();
+            _view.Tutorial = default;
+            if (_match.Tutorial != null && _match.Tutorial.Hunter == _view.Hunter && actors.Hunter)
+                Guide(_match.Tutorial, actor, kb, active);
+            if (_view.Tutorial.Total == 0 || _view.Tutorial.Hidden) Objective(actor);
+            if (_match.Tutorial == null && _view.ShowScore && !_view.Hunter && (_match.Now >= _nextScores || _match.Ended && _nextScores != double.MaxValue))
                 Scoreboard(report);
             _feed.Publish(_view);
+        }
+
+        private void Guide(TutorialProgress lesson, PlayerCapture actor, Keyboard kb, bool active)
+        {
+            var hunter = _match.Actors.Hunter;
+            var player = actor ? actor.Movement : hunter.Movement;
+            var cell = _match.Actors.Cell;
+            bool targetInCage = lesson.Hunter && cell && cell.Slot(TutorialProgress.TargetId) >= 0;
+            if (active)
+            {
+                lesson.Move(player.Motion, Time.deltaTime, _config);
+                if (!_view.ShowScore && kb.tKey.wasPressedThisFrame)
+                    lesson.Hidden = !lesson.Hidden;
+                if (actor)
+                {
+                    lesson.Disguise(actor.Mask.State, actor.Mask.Cling.Pose, actor.Mask.Pose.Breath);
+                    if (_readClue) lesson.Credit(TutorialStep.Clue);
+                }
+                else
+                {
+                    if (hunter.Carrying) lesson.Credit(TutorialStep.Catch);
+                    if (targetInCage) lesson.Credit(TutorialStep.Cage);
+                    if (targetInCage && !_view.ShowScore && kb.rKey.wasPressedThisFrame)
+                        targetInCage = !_match.ReturnTutorialTarget();
+                }
+            }
+
+            var step = _typing || _view.Pin != null ? TutorialStep.Safe :
+                lesson.Next(_view.Clinging, hunter.Carrying, _view.Round.Phase);
+            _view.Tutorial = new TutorialView
+            {
+                Step = step, Completed = lesson.Completed, Total = lesson.Total, Hidden = lesson.Hidden,
+                MatchGoal = _config.Goal, Clue = _readClue ? _config.Answers[_view.Round.Pair] : null,
+                TargetInCage = targetInCage
+            };
+            if (_match.Now - lesson.LastArrest < _config.NoticeSeconds)
+                _view.Notice = "Охотник арестован! Можно собрать новое дело";
+            if (_view.ShowScore)
+            {
+                lesson.Checklist(_view.Checklist);
+                return;
+            }
+            if (lesson.Hidden) return;
+
+            _view.Objective = null;
+            // Project the marker above the object, but measure to the point used by gameplay.
+            void Point(string name, Vector3 position, float distance)
+            {
+                _view.Tutorial.Target = name;
+                _view.Marker = _camera.WorldToViewportPoint(position);
+                _view.Distance = distance;
+            }
+            void Place(string name, Transform target) => Point(name, target.position + Vector3.up,
+                Vector3.Distance(target.position, player.transform.position));
+
+            switch (step)
+            {
+                case TutorialStep.Cling:
+                    _view.Tutorial.Reach = actor.Mask.Config.SurfaceReach;
+                    var surface = _tutorialShelter.Surface;
+                    Point(_tutorialShelter.DisplayName, surface.bounds.center,
+                        Vector3.Distance(actor.Center, surface.bounds.center));
+                    break;
+                case TutorialStep.Photo:
+                    if (_view.Potential == 0) Place("Охотник", hunter.transform);
+                    break;
+                case TutorialStep.Clue: Place("Записка", _match.Clue); break;
+                case TutorialStep.Safe:
+                    if (!_typing && _view.Pin == null) Place("Сейф", _match.Safe);
+                    break;
+                case TutorialStep.CallPolice: Place("Телефон 112", _match.Phone); break;
+                case TutorialStep.Free when lesson.Hunter && !targetInCage:
+                case TutorialStep.Catch:
+                    _view.Tutorial.Reach = hunter.Config.Reach;
+                    if (_match.Actors.Players.TryGetValue(TutorialProgress.TargetId, out var target) && target)
+                        Place(target.Escaping ? "Мишень под защитой" : "Хамелеон", target.transform);
+                    break;
+                case TutorialStep.Cage: Place("Клетка", _match.transform); break;
+            }
         }
 
         private float Remaining(double until) => Mathf.Max(0, (float)(until - _match.Now));

@@ -62,9 +62,9 @@ namespace Chameleon.Core
                 SafeSpot = safeSpot, ClueSpot = clueSpot, PhoneSpot = phoneSpot
             };
 
-        public static bool CallPolice(ref RoundState state, double now, RoundConfig cfg, ulong caller)
+        public static bool CallPolice(ref RoundState state, double now, RoundConfig cfg, ulong caller, int? goal = null)
         {
-            if (state.Phase != RoundPhase.CallReady || state.Total < cfg.Goal) return false;
+            if (state.Phase != RoundPhase.CallReady || state.Total < (goal ?? cfg.Goal)) return false;
             state.Caller = caller;
             state.Result = RoundResult.Arrest;
             state.Phase = RoundPhase.Results;
@@ -100,11 +100,11 @@ namespace Chameleon.Core
             state.Finish = now;
         }
 
-        public static void Step(ref RoundState state, RoundConfig cfg, double now)
+        public static void Step(ref RoundState state, RoundConfig cfg, double now, int? goal = null)
         {
             if (state.Phase == RoundPhase.Lobby || state.Phase == RoundPhase.Results ||
-                now < state.Start + cfg.ScoutingSeconds) return;
-            state.Phase = state.Total >= cfg.Goal ? RoundPhase.CallReady : RoundPhase.CaseBuilding;
+                (state.Phase == RoundPhase.Scouting && now < state.Start + cfg.ScoutingSeconds)) return;
+            state.Phase = state.Total >= (goal ?? cfg.Goal) ? RoundPhase.CallReady : RoundPhase.CaseBuilding;
         }
     }
 }

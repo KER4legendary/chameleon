@@ -15,6 +15,7 @@ namespace Chameleon.Camouflage
         public bool IsConfigured => _targetId != 0 && _skinMaterial;
 
         public MeshRenderer Paint { get; private set; }
+        internal MeshRenderer[] Renderers { get; private set; }
         private Collider _surface;
         internal Collider Surface => _surface;
         internal Collider[] Surfaces { get; private set; }
@@ -63,7 +64,8 @@ namespace Chameleon.Camouflage
         {
             _surface = GetComponent<Collider>();
             Surfaces = GetComponentsInChildren<Collider>();
-            Paint = GetComponentInChildren<MeshRenderer>();
+            Renderers = GetComponentsInChildren<MeshRenderer>();
+            Paint = Renderers.Length > 0 ? Renderers[0] : null;
             if (Application.isPlaying) MaskTargetRegistry.Add(this);
         }
         private void OnDisable() { if (Application.isPlaying) MaskTargetRegistry.Remove(this); }

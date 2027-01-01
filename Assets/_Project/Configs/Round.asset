@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f97181ce11aa508baf63fb9c7611d621, type: 3}
   m_Name: Round
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundConfig
+  TutorialWalkMeters: 2
+  TutorialRunMeters: 4
+  TutorialClueSpot: 0
+  TutorialSafeSpot: 3
   HunterGoal: 250
   CaptureReward: 10
   BotCapturePenalty: 10

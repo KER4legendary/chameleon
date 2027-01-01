@@ -5,6 +5,8 @@ using Unity.Netcode;
 
 namespace Chameleon.Core
 {
+    // Local launch choice. Only multiplayer hosts publish a lobby.
+    internal enum SessionMode { Multiplayer, Solo, Tutorial }
     public enum LobbyPhase : byte { Waiting, Countdown, Playing }
     public enum HunterMode : byte { Volunteer, Random }
     public enum LobbyCommand : byte { Ready, Wait, Volunteer, Withdraw, RandomMode, VolunteerMode, Start, Cancel, Rematch }
@@ -212,6 +214,8 @@ namespace Chameleon.Core
         public bool Pending { get; internal set; }
         public event Action<LobbyCommand> Requested;
         public event Action<LobbyState> Changed;
+        internal event Action<bool> TutorialRestarted;
+        internal void RestartTutorial(bool hunter) => TutorialRestarted?.Invoke(hunter);
         public void Send(LobbyCommand command) => Requested?.Invoke(command);
         internal void Publish(LobbyState state)
         {

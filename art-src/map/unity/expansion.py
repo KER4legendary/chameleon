@@ -158,8 +158,11 @@ def scripts():
 {spots}  _phone: {tr('Police phone')}
   _van: {tr('Overgrown van')}
 """
+    barrel=next(row for row in u.nodes if row[1]=='cover_barrel_01')
+    shelter=next(barrel[-1]+i+2 for i,(_,part) in enumerate(barrel[-2]) if '_targetId:' in part)
     controls=f"""  _feed: {config('RoundFeed')}
   _camera: {{fileID: 1707069598}}
+  _tutorialShelter: {u.local(shelter)}
 """
     return [u.script('Core/RoundDirector',fields),u.script('Core/RoundClient',controls),
             u.script('UI/RoundHud','  _feed: '+config('RoundFeed')+'\n'),u.script('Camp/CampSound',sound_fields()),

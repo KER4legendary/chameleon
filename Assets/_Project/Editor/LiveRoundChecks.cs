@@ -58,10 +58,12 @@ namespace Chameleon.EditorTools
             }
             else if (!(player.Stamina >= 0 && player.Stamina <= 1))
                 throw new InvalidOperationException("Выносливость вне допустимых границ.");
+            TutorialChecks.ValidateLive(player);
             foreach (var actor in Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None))
             {
                 if (!actor.IsSpawned || !actor.Mask) continue;
-                if (!actor.NetworkObject.IsPlayerObject)
+                if (!actor.NetworkObject.IsPlayerObject && !(actor.Match && actor.Match.Tutorial?.Hunter == true &&
+                    actor.ActorId == TutorialProgress.TargetId && actor.Movement.LocalInput == null))
                     throw new InvalidOperationException("Обнаружен неигровой хамелеон.");
                 var mask = actor.Mask;
                 if (!mask.Immobilized) continue;

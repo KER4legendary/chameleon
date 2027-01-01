@@ -126,21 +126,41 @@ namespace Chameleon.Camouflage
         private bool Authorized(RpcParams rpc, uint version) => IsServer && Playing && NetworkObject.IsPlayerObject &&
             rpc.Receive.SenderClientId == OwnerClientId && Attachment.Version == version;
 
+        private int SurfaceUnderAim(Camera camera, out RaycastHit hit, out MaskTarget target)
+        {
+            var ray = camera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
+            float length = Vector3.Distance(ray.origin, _capture.Center) + Config.SurfaceReach + Config.DropperReach;
+            return CamouflageAim.FirstHit(ray, length, Physics.DefaultRaycastLayers, transform, out hit, out target,
+                QueryTriggerInteraction.Ignore) ? _capture.Match.World.Palette.Identify(hit.collider) : 0;
+        }
+
+        // Local preview only. The server also checks free space, other players and a safe exit.
+        internal bool PreviewSurface(Camera camera, out MaskTarget target)
+        {
+            target = null;
+            if (!ControlsMask || !Playing || !camera || IsClinging ||
+                _capture.Movement.Motion.Vertical != VerticalPhase.Grounded ||
+                SurfaceUnderAim(camera, out var hit, out target) == 0 ||
+                Mathf.Abs(hit.normal.y) > Config.MaxNormalY) return false;
+            return InReach(hit.collider, _capture.Center, hit.point, Config.SurfaceReach, out _);
+        }
+
         internal void AimSurface(Camera camera, bool sample)
         {
             if (!ControlsMask || !Playing || !camera || sample != IsClinging) return;
-            var ray = camera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
-            float length = Vector3.Distance(ray.origin, _capture.Center) + Config.SurfaceReach + Config.DropperReach;
-            RaycastHit first = default;
-            foreach (var hit in Physics.RaycastAll(ray, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (hit.transform.IsChildOf(transform) || hit.distance >= length) continue;
-                first = hit;
-                length = hit.distance;
-            }
-            int id = _capture.Match.World.Palette.Identify(first.collider);
+            int id = SurfaceUnderAim(camera, out var hit, out _);
             if (id == 0) { SurfaceHint(sample); return; }
-            SurfaceRpc(id, first.point, sample, Attachment.Version);
+            SurfaceRpc(id, hit.point, sample, Attachment.Version);
+        }
+
+        private static bool InReach(Collider support, Vector3 origin, Vector3 point, float reach, out RaycastHit hit)
+        {
+            hit = default;
+            Vector3 delta = point - origin;
+            return delta.sqrMagnitude > .0001f && delta.sqrMagnitude <= reach * reach &&
+                Physics.Raycast(origin, delta, out hit, delta.magnitude + .035f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                hit.collider == support && (hit.point - point).sqrMagnitude <= .035f * .035f;
         }
 
         private void SurfaceHint(bool sample)
@@ -172,12 +192,8 @@ namespace Chameleon.Camouflage
             var visit = Attachment;
             var cling = visit.Cling;
             var origin = sample ? cling.Point + cling.Normal * .32f : _capture.Center;
-            Vector3 delta = point - origin;
             float reach = sample ? Config.DropperReach : Config.SurfaceReach;
-            if (!(delta.sqrMagnitude > .0001f && delta.sqrMagnitude <= reach * reach)) return false;
-            if (!Physics.Raycast(origin, delta, out var hit, delta.magnitude + .035f,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
-                hit.collider != support || (hit.point - point).sqrMagnitude > .035f * .035f) return false;
+            if (!InReach(support, origin, point, reach, out var hit)) return false;
             if (!sample)
             {
                 if (Mathf.Abs(hit.normal.y) > Config.MaxNormalY || _capture.Movement.Motion.Vertical != VerticalPhase.Grounded)

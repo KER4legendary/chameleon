@@ -9,7 +9,7 @@ namespace Chameleon.UI
         [SerializeField] private CaptureEvents _events;
         private CaptureStatus _status;
         private bool _visible;
-        private GUIStyle _message, _small;
+        private readonly HintPainter _hints = new();
         private static readonly Color Leaf = BreathStyle.Lime, Amber = BreathStyle.Sun;
 
         private void OnEnable()
@@ -30,8 +30,8 @@ namespace Chameleon.UI
 
         private string Hint()
         {
-            if (_status.State == PlayerCaptureState.Caged) return "Ты в клетке    ·    Мышь — осмотреться";
-            if (_status.State == PlayerCaptureState.Caught) return "Ты пойман    ·    Дождись посадки в клетку";
+            if (_status.State == PlayerCaptureState.Caged) return "Ты в клетке. Осмотрись мышью";
+            if (_status.State == PlayerCaptureState.Caught) return "Охотник несёт тебя в клетку";
             string action = _status.Action switch
             {
                 CaptureAction.Swing => "Замах",
@@ -50,37 +50,26 @@ namespace Chameleon.UI
         private void OnGUI()
         {
             if (!_visible || Players.ChameleonInput.Suspended || Event.current.type != EventType.Repaint) return;
-            if (_message == null)
-            {
-                _message = new GUIStyle(GUI.skin.label)
-                    { richText = false, fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-                _small = new GUIStyle(_message) { fontSize = 13 };
-                _small.normal.textColor = Amber;
-            }
             var matrix = GUI.matrix;
             float scale = BreathStyle.HudScale(Screen.width,Screen.height,MenuPreferences.HudSize);
             if (scale <= 0) return;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float x = Screen.width / scale * .5f;
             float y = Screen.height / scale - 76;
-            if (_status.Role == PlayerRole.Poacher && _status.Occupant != LobbyState.Nobody)
+            if (_status.Role == PlayerRole.Poacher && _status.Occupant != LobbyState.Nobody &&
+                _status.Occupant != TutorialProgress.TargetId)
             {
-                var cell = new Rect(x - 138, 16, 276, 32);
-                BreathStyle.Panel(cell, BreathStyle.Pine, 11);
                 string line = _status.Prisoners > 1 ? $"В клетке   ·   {_status.Prisoners} из {Chameleon.Cage.Prisoners.Capacity}" :
                     $"В клетке   ·   {_status.OccupantName}";
-                GUI.Label(cell, BreathStyle.Fit(_small, line, cell.width-20), _small);
+                _hints.Draw(x, 34, line, maxWidth: 350);
             }
             string text = Hint();
             if (text != null)
             {
-                var box = new Rect(x - 250, y, 500, 48);
-                BreathStyle.Panel(box, _status.Action == CaptureAction.None ? BreathStyle.Pine : BreathStyle.Shade, 14);
+                _hints.Draw(x, y+24, text);
                 Color color = _status.State != PlayerCaptureState.Free ? Amber : Leaf;
-                _message.normal.textColor = color;
-                GUI.Label(box, BreathStyle.Fit(_message,text,472), _message);
                 if (_status.Duration > 0)
-                    BreathStyle.Meter(new Rect(box.x+14,box.yMax-10,box.width-28,6),1-_status.Remaining/_status.Duration,color);
+                    BreathStyle.Meter(new Rect(x-102,y+58,204,6),1-_status.Remaining/_status.Duration,color);
             }
             GUI.matrix = matrix;
         }

@@ -8,6 +8,7 @@ namespace Chameleon.UI
         [SerializeField] private RoundFeed _feed;
         private RoundView _view;
         private GUIStyle _style;
+        private readonly HintPainter _hints = new();
         private static readonly Color Ink = BreathStyle.Ink, Mist = BreathStyle.Mist, Leaf = BreathStyle.Lime,
             Honey = BreathStyle.Sun, Paper = BreathStyle.Cream;
 
@@ -46,9 +47,15 @@ namespace Chameleon.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float w = Screen.width / scale, h = Screen.height / scale;
             var s = _view.Round;
-            if (_view.ShowScore) Board(w, h);
+            bool tutorial = _view.Tutorial.Total > 0;
+            if (_view.ShowScore)
+            {
+                if (tutorial) TutorialHud.Checklist(_view, _hints, w, h);
+                else Board(w, h);
+            }
             else
             {
+                if (tutorial) TutorialHud.Draw(_view, _hints, w);
                 float y = 69;
                 var local = _view.Local;
                 bool urgent = s.Phase == RoundPhase.CallReady;
@@ -78,23 +85,19 @@ namespace Chameleon.UI
                     }
                     if (_view.Potential > 0)
                     {
-                        Box(w/2-57, h/2+23, 114, 29, Ink);
-                        Label(w/2-57, h/2+23, 114, $"X   +{_view.Potential} очк.", Leaf, 15, true);
+                        _hints.Draw(w/2, h/2-57, $"Снимок  +{_view.Potential}", "X");
                     }
                 }
-                float band = h-123;
-                Box(w/2-284, band, 568, 34, Ink);
-                Label(w/2-280, band+2, 560, _view.Objective, Paper, 15, true);
-                if (!string.IsNullOrEmpty(_view.Context))
+                string objective = _view.Tutorial.Target == null ? _view.Objective :
+                    $"{_view.Tutorial.Target}    ·    {_view.Distance:0.#} м";
+                if (!string.IsNullOrEmpty(objective))
                 {
-                    Box(w/2-311, band-39, 622, 34, Ink);
-                    Label(w/2-305, band-36, 610, _view.Context, Leaf, 16, true);
+                    Box(w/2-284, h-123, 568, 34, Ink);
+                    Label(w/2-280, h-121, 560, objective, Paper, 15, true);
                 }
+                _hints.Draw(w/2, h-153, _view.Context, maxWidth: 650);
                 if (_view.Notice != null)
-                {
-                    BreathStyle.Panel(new Rect(w/2-210,63,420,36),Honey,11);
-                    Label(w/2-210, 67, 420, _view.Notice, Honey, 15, true);
-                }
+                    _hints.Draw(w/2, tutorial && !_view.Tutorial.Hidden ? 187 : 97, _view.Notice);
                 if (_view.Note != null)
                 {
                     Box(w-308, 148, 288, 139, Paper);
@@ -112,6 +115,7 @@ namespace Chameleon.UI
                     Label(w/2-206, h/2-40, 412, _view.Pin, Paper, 40, true, 60);
                     Label(w/2-206, h/2+34, 412, "0–9   Набор     Enter   Открыть     R   Отмена", Mist, 14, true);
                 }
+                else if (_view.Tutorial.Target != null) TutorialHud.Marker(_view, w, h);
                 else DrawMarker(w,h);
             }
             GUI.matrix = old;

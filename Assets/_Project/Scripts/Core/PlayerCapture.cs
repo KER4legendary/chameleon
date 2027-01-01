@@ -69,7 +69,18 @@ namespace Chameleon.Core
         {
             if (IsServer) _role.Value = _hunter ? PlayerRole.Poacher : PlayerRole.Chameleon;
             if (_hunter || !NetworkObject.IsPlayerObject) return;
-            ActorId = OwnerClientId;
+            Register(OwnerClientId);
+        }
+
+        internal void RegisterTutorialTarget()
+        {
+            if (IsServer && IsSpawned && !NetworkObject.IsPlayerObject && !_hunter)
+                Register(TutorialProgress.TargetId);
+        }
+
+        private void Register(ulong id)
+        {
+            ActorId = id;
             _events.Players[ActorId] = this;
             _state.OnValueChanged += Changed;
             _release.OnValueChanged += Released;
