@@ -1,4 +1,3 @@
-using Chameleon.Camouflage;
 using Chameleon.Core;
 using UnityEngine;
 
@@ -42,27 +41,18 @@ namespace Chameleon.Poacher
             foreach (var player in events.Players.Values)
             {
                 if (!player || !player.CanBeCaught || !player.Mask) continue;
-                float distance;
-                if (player.Mask.IsProp)
-                {
-                    if (!MaskTargetRegistry.TryResolve(player.Mask.TargetId, out var item) ||
-                        !InReach(item, actor, origin, limit, config, aim, out distance)) continue;
-                }
-                else
-                {
-                    distance = player.Mask.IsClinging ? Vector3.Distance(player.Center, origin) :
-                        Vector3.Distance(player.transform.position, actor.position);
-                    var forward = Facing(actor, aim);
-                    var delta = player.Center - origin;
-                    var closest = origin + forward * Mathf.Clamp(Vector3.Dot(delta, forward), 0, limit);
-                    var motor = player.Motor;
-                    float half = Mathf.Max(0, .5f * motor.height - motor.radius);
-                    var axis = player.Center + Vector3.up * Mathf.Clamp(closest.y - player.Center.y, -half, half);
-                    if (distance > limit || !InCone(forward, delta, config.ConeDegrees) ||
-                        Vector3.Distance(closest, axis) > config.CastRadius + motor.radius ||
-                        !Visible(origin, player.Center, actor, player.transform) ||
-                        !InView(actor, player.Center, player.transform, config, aim)) continue;
-                }
+                float distance = player.Mask.IsClinging ? Vector3.Distance(player.Center, origin) :
+                    Vector3.Distance(player.transform.position, actor.position);
+                var forward = Facing(actor, aim);
+                var delta = player.Center - origin;
+                var closest = origin + forward * Mathf.Clamp(Vector3.Dot(delta, forward), 0, limit);
+                var motor = player.Motor;
+                float half = Mathf.Max(0, .5f * motor.height - motor.radius);
+                var axis = player.Center + Vector3.up * Mathf.Clamp(closest.y - player.Center.y, -half, half);
+                if (distance > limit || !InCone(forward, delta, config.ConeDegrees) ||
+                    Vector3.Distance(closest, axis) > config.CastRadius + motor.radius ||
+                    !Visible(origin, player.Center, actor, player.transform) ||
+                    !InView(actor, player.Center, player.transform, config, aim)) continue;
                 limit = distance;
                 best = player;
             }
@@ -78,30 +68,6 @@ namespace Chameleon.Poacher
             Vector3 eye = actor.position + Vector3.up * config.PivotHeight;
             return Vector3.Dot(aim, (point - eye).normalized) >= Mathf.Cos(.5f * config.ConeDegrees * Mathf.Deg2Rad)
                 && Visible(eye, point, actor, target);
-        }
-
-        private static bool InReach(MaskTarget item, Transform actor, Vector3 origin, float limit,
-            PoacherConfig config, Vector3 aim, out float distance)
-        {
-            distance = 0;
-            if (!item.ContactFrom(origin, actor, limit, out var point)) return false;
-            distance = Vector3.Distance(origin, point);
-            return InCone(Facing(actor, aim), point - origin, config.ConeDegrees) && InView(actor, point, item.transform, config, aim);
-        }
-
-        internal static MaskTarget Inspect(Transform actor, Vector3 origin, PoacherConfig config, Vector3 aim)
-        {
-            // Select the very same surface whether occupied or empty. Resolve the occupant only on completion.
-            MaskTarget best = null;
-            float limit = config.InspectReach;
-            foreach (var col in Physics.OverlapSphere(origin, limit, Layers, QueryTriggerInteraction.Collide))
-            {
-                if (!MaskTargetRegistry.TryGet(col, out var item) ||
-                    !InReach(item, actor, origin, limit, config, aim, out float distance)) continue;
-                limit = distance;
-                best = item;
-            }
-            return best;
         }
     }
 }

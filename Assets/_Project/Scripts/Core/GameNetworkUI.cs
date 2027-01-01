@@ -16,10 +16,15 @@ namespace Chameleon.Core
     [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
     public sealed class GameNetworkUI : MonoBehaviour
     {
+        private const string CodeHelp = "Введи 6 символов. Подойдут латинские буквы и цифры.";
+        private static string LinkHelp => Application.isEditor
+            ? "Привяжи проект через Chameleon → Camp → Set up Unity Relay."
+            : "Для этой сборки доступен вход по адресу.";
         private static readonly Color Ink = BreathStyle.Ink, Leaf = BreathStyle.Lime, Cream = BreathStyle.Cream,
             Muted = BreathStyle.Mist, Pine = BreathStyle.Pine, Shade = BreathStyle.Shade, Amber = BreathStyle.Sun;
         private AudioSource _click;
         private readonly Dictionary<Vector2, float> _lift = new();
+        private readonly HintPainter _hints = new();
         private bool _pauseSettings;
         private float _opened;
         private int _screen = -1;
@@ -31,29 +36,35 @@ namespace Chameleon.Core
 
         private NetworkManager _manager;
         private UnityTransport _transport;
-        private GUIStyle _title, _caption, _button, _field, _small;
-        private string _ip = "127.0.0.1", _port = DirectAddress.DefaultPort.ToString();
+        private GUIStyle _title, _caption, _button, _field, _small, _codeLabel;
+        private string _ip = "", _port = DirectAddress.DefaultPort.ToString();
         private string _nickname = "", _status = "", _endpoint = "";
-        private bool _hunter, _menu, _joined, _connecting, _practice, _online;
-        private List<string> _addresses;
+        private bool _hunter, _menu, _joined, _connecting, _online;
+        private SessionMode _mode;
+        private List<(string Network, string Host)> _addresses;
+        private string _publicAddress = "";
         private int _address;
         private ushort _activePort;
         private float _copiedUntil;
         private Task<IPAddress[]> _lookup;
+        private RelayRequest _relay;
+        private bool _byCode, _resetTransport;
+        private string _inputCode = "", _roomCode;
 
-        public event Action<bool, bool> HostStarting;
+        internal event Action<SessionMode, bool> HostStarting;
         public LobbyChannel Room { get; } = new LobbyChannel();
         public bool ShowMap => _front != null && _front.Page != MenuPage.Friends &&
-            !_manager.IsListening && !_connecting;
+            !_manager.IsListening && !_manager.ShutdownInProgress && !_connecting;
         internal Pose Overview(float aspect, out float size) => _menuArt.Overview(_front.Flight, aspect, out size);
         private bool Camp => HostStarting != null;
-        private bool Waiting => Camp && !_practice && Room.Snapshot.Count > 0 &&
+        private bool Waiting => Camp && _mode == SessionMode.Multiplayer && Room.Snapshot.Count > 0 &&
             Room.Snapshot.Phase != LobbyPhase.Playing;
 
         private void Awake()
         {
             _manager = GetComponent<NetworkManager>();
             _transport = GetComponent<UnityTransport>();
+            _byCode = RelayRequest.Linked;
             if (_menuArt && !Application.isBatchMode)
             {
                 _front = new StartMenu(_menuArt);
@@ -82,8 +93,30 @@ namespace Chameleon.Core
 
         private void Update()
         {
+            if (_relay != null)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Exit();
+                else if (_relay.Completed) FinishRelay();
+                return;
+            }
+            if (_resetTransport)
+            {
+                if (_manager.IsListening || _manager.ShutdownInProgress) return;
+                _transport.SetConnectionData("127.0.0.1", DirectAddress.DefaultPort);
+                _resetTransport = false;
+            }
             if (_front != null && !_connecting && !_manager.IsListening && !_manager.ShutdownInProgress)
+            {
+                var previous = _front.Page;
                 _front.Tick(Mathf.Min(Time.unscaledDeltaTime, .1f));
+                if (previous != _front.Page) Click();
+                if (_front.Page == MenuPage.Tutorial)
+                {
+                    _front.Go(MenuPage.Title);
+                    if (Camp) StartHost(SessionMode.Tutorial);
+                    return;
+                }
+            }
             if (_lookup != null)
             {
                 if (!_lookup.IsCompleted) return;
@@ -104,6 +137,7 @@ namespace Chameleon.Core
                 {
                     string reason = _manager.DisconnectReason;
                     _status = !string.IsNullOrEmpty(reason) && reason.Length <= 80 ? reason :
+                        _roomCode != null ? "Связь с комнатой потеряна. Проверь интернет и код у хоста." :
                         _connecting ? "Хост недоступен. Проверьте адрес и порт." : "Соединение закрыто.";
                     ResetSession();
                 }
@@ -116,7 +150,7 @@ namespace Chameleon.Core
             {
                 _joined = true;
                 _connecting = false;
-                if (!_practice) _hunter = Camp && Room.Snapshot.Hunter == _manager.LocalClientId;
+                if (_mode == SessionMode.Multiplayer) _hunter = Camp && Room.Snapshot.Hunter == _manager.LocalClientId;
                 SetMenu(false);
             }
             if (_joined && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
@@ -138,8 +172,19 @@ namespace Chameleon.Core
 
         private void ResetSession()
         {
+            _relay?.Cancel();
+            _relay = null;
+            if (_roomCode != null)
+            {
+                _resetTransport = true;
+                _roomCode = null;
+                _inputCode = "";
+            }
+            _addresses = null;
+            _endpoint = "";
             _lookup = null;
-            _joined = _connecting = _online = _practice = _hunter = false;
+            _joined = _connecting = _online = _hunter = false;
+            _mode = SessionMode.Multiplayer;
             _copiedUntil = 0;
             Room.Publish(LobbyState.Empty);
             SetMenu(false);
@@ -154,7 +199,7 @@ namespace Chameleon.Core
 
         private void Exit()
         {
-            if (_manager.IsListening) _manager.Shutdown();
+            if (_manager.IsListening && !_manager.ShutdownInProgress) _manager.Shutdown();
             ResetSession();
             _status = "";
         }
@@ -169,22 +214,95 @@ namespace Chameleon.Core
             GUI.FocusControl(null);
         }
 
-        private void StartHost(bool multiplayer, bool practiceHunter = false)
+        private void BeginRelay(bool hosting)
         {
-            _practice = Camp && !multiplayer;
-            if (_practice) _activePort = DirectAddress.DefaultPort;
+            if (!Camp || _connecting || _manager.IsListening || _manager.ShutdownInProgress) return;
+            if (!RelayRequest.Linked)
+            {
+                _status = LinkHelp;
+                return;
+            }
+            string code = "";
+            if (!hosting && !RelayRequest.TryCode(_inputCode, out code))
+            {
+                _status = CodeHelp;
+                return;
+            }
+
+            Identity();
+            _inputCode = code;
+            _connecting = true;
+            _relay = new RelayRequest(hosting, code);
+        }
+
+        // Consume a completed request once, on the main thread, before NGO starts.
+        private void FinishRelay()
+        {
+            var request = _relay;
+            _relay = null;
+            if (request.Error != null)
+            {
+                _connecting = false;
+                _status = request.Error;
+                return;
+            }
+            _roomCode = request.Code;
+            _mode = SessionMode.Multiplayer;
+            _hunter = false;
+            try
+            {
+                request.Configure(_transport);
+                if (request.Hosting) HostStarting?.Invoke(_mode, false);
+                if (request.Hosting ? _manager.StartHost() : _manager.StartClient())
+                {
+                    _online = true;
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning($"[Camp] Relay transport: {error.GetType().Name}");
+            }
+            Exit();
+            _status = "Не удалось подключиться к Relay. Проверь интернет и попробуй снова.";
+        }
+
+        private void StartHost(SessionMode mode, bool practiceHunter = false)
+        {
+            bool practice = mode != SessionMode.Multiplayer;
+            // Training never takes the multiplayer port, even when another build is running.
+            if (mode == SessionMode.Tutorial) _activePort = 0;
+            else if (practice) _activePort = DirectAddress.DefaultPort;
             else if (!ushort.TryParse(_port, out _activePort) || _activePort == 0)
             {
                 _status = "Введите порт от 1 до 65535.";
                 return;
             }
-            Identity();
+            _mode = mode;
+            if (mode == SessionMode.Tutorial)
+            {
+                // The title shortcut also runs from Update, outside the IMGUI form.
+                _manager.NetworkConfig.ConnectionData = Array.Empty<byte>();
+                _status = "";
+            }
+            else Identity();
             _address = 0;
-            _addresses = DirectAddress.Local();
-            _transport.SetConnectionData("127.0.0.1", _activePort, _practice ? "127.0.0.1" : "0.0.0.0");
-            _hunter = _practice && practiceHunter;
-            HostStarting?.Invoke(multiplayer, _hunter);
-            if (!_manager.StartHost()) { ResetSession(); _status = "Порт недоступен. Попробуйте другой."; }
+            if (!practice) _addresses = DirectAddress.Local();
+            _transport.SetConnectionData(mode == SessionMode.Tutorial, "127.0.0.1", _activePort,
+                practice ? "127.0.0.1" : "0.0.0.0");
+            _hunter = practice && practiceHunter;
+            HostStarting?.Invoke(mode, _hunter);
+            if (!_manager.StartHost())
+            {
+                ResetSession();
+                if (mode == SessionMode.Tutorial)
+                {
+                    _front.Notice = "Не удалось открыть лагерь. Попробуй ещё раз.";
+                    return;
+                }
+                _status = practice ? "Не удалось открыть лагерь. Проверь, свободен ли локальный порт." :
+                    "Порт недоступен. Попробуйте другой.";
+            }
             else _online = true;
         }
 
@@ -202,7 +320,7 @@ namespace Chameleon.Core
                 return;
             }
             Identity();
-            _practice = false;
+            _mode = SessionMode.Multiplayer;
             _connecting = true;
             _endpoint = host + ":" + _activePort;
             if (IPAddress.TryParse(host, out var parsed) && parsed.AddressFamily == AddressFamily.InterNetwork)
@@ -299,6 +417,8 @@ namespace Chameleon.Core
             if (_title == null)
             {
                 _title = Label(33, Cream, true);
+                _codeLabel = Label(26, Cream, true);
+                _codeLabel.alignment = TextAnchor.MiddleCenter;
                 _caption = Label(13, Leaf, true);
                 _small = Label(13, Muted);
                 _button = Label(15, Cream, true);
@@ -314,6 +434,15 @@ namespace Chameleon.Core
                 _front.Draw();
                 if (page != _front.Page) Click();
                 if (page == MenuPage.Settings || page == MenuPage.ConfirmExit) DrawPanel(page);
+                if (_front.Notice != null)
+                {
+                    float zoom = BreathStyle.HudScale(Screen.width, Screen.height, 1);
+                    if (zoom <= 0) return;
+                    var matrix = GUI.matrix;
+                    GUI.matrix = Matrix4x4.Scale(new Vector3(zoom, zoom, 1));
+                    _hints.Draw(Screen.width / zoom * .71f, Screen.height / zoom * .5f, _front.Notice);
+                    GUI.matrix = matrix;
+                }
                 return;
             }
 
@@ -326,9 +455,7 @@ namespace Chameleon.Core
                 var center = new Vector2(Screen.width/zoom*.5f, Screen.height/zoom*.5f);
                 Fill(new Rect(center.x-4,center.y-4,8,8), Ink);
                 Fill(new Rect(center.x-2,center.y-2,4,4), Cream);
-                BreathStyle.Panel(new Rect(16,16,198,42),_hunter ? Amber : Leaf,14);
-                BreathStyle.Badge(23,19,_hunter,36);
-                Text(67,25,142,_hunter ? "Охотник    ·    Esc" : "Хамелеон    ·    Esc", Cream, true);
+                if (!Camp) _hints.Draw(126, 44, _hunter ? "Охотник" : "Хамелеон", "Esc");
                 GUI.matrix = matrix;
                 return;
             }
@@ -341,10 +468,10 @@ namespace Chameleon.Core
                 GUI.depth = depth;
                 return;
             }
-            bool room = Waiting && _manager.IsListening;
-            bool home = !_connecting && !_manager.IsListening;
+            bool room = Waiting && _manager.IsListening && !_manager.ShutdownInProgress && !_resetTransport;
+            bool home = !_connecting && !_manager.IsListening && !_manager.ShutdownInProgress && !_resetTransport;
             float width = room ? 474 : 424;
-            float height = room ? 668 : home ? 598 : _joined ? 550 : 254;
+            float height = room ? 668 : home ? 598 : _joined ? 642 : 254;
             float scale = Mathf.Min(Screen.width / 1024f, Screen.height / 728f);
             if (scale <= 0f) return;
             var previous = GUI.matrix;
@@ -370,40 +497,142 @@ namespace Chameleon.Core
 
         private void Home()
         {
-            Text(26, 93, 376, Camp ? "2–6 игроков    /    Один из вас охотник" : "Тест движения хамелеона", Muted);
-            Text(26, 134, 244, "ВАШ НИК", Cream, true);
-            Text(306, 134, 90, "ПОРТ", Cream, true);
-            _nickname = Field(new Rect(26, 161, 268, 39), _nickname, 16, "nickname");
-            _port = Field(new Rect(306, 161, 92, 39), _port, 5, "port");
-            if (Button(new Rect(26, 212, 372, 46), Camp ? "Создать лобби" : "Создать игру", true)) StartHost(true);
-            Fill(new Rect(26, 279, 372, 1), Pine);
-            Text(26, 293, 372, "ПОДКЛЮЧИТЬСЯ К ХОСТУ", Cream, true);
-            _ip = Field(new Rect(26, 321, 249, 42), _ip, 260, "ip");
-            if (Button(new Rect(285, 321, 113, 42), "Войти")) StartClient();
-            if (Camp) Text(26, 377, 372, "СОЛО   ·   ТРЕНИРОВКА", Leaf, true);
             if (Camp)
             {
-                if (RoleCard(26, false)) StartHost(false);
-                if (RoleCard(216, true)) StartHost(false, true);
+                if (Button(new Rect(26, 92, 181, 35), "По коду", _byCode)) SelectMode(true);
+                if (Button(new Rect(217, 92, 181, 35), "По адресу", !_byCode)) SelectMode(false);
+            }
+            else Text(26, 93, 376, "Тест движения хамелеона", Muted);
+            bool code = Camp && _byCode;
+            bool available = !code || RelayRequest.Linked;
+            Text(26, 134, 244, "ВАШ НИК", Cream, true);
+            _nickname = Field(new Rect(26, 161, code ? 372 : 268, 39), _nickname, 16, "nickname");
+            if (!code)
+            {
+                Text(306, 134, 90, "ПОРТ", Cream, true);
+                _port = Field(new Rect(306, 161, 92, 39), _port, 5, "port");
+            }
+            string create = code ? "Создать комнату" : Camp ? "Создать лобби" : "Создать игру";
+            if (Button(new Rect(26, 212, 372, 46), create, true, available))
+            {
+                if (code) BeginRelay(true);
+                else StartHost(SessionMode.Multiplayer);
+            }
+            Fill(new Rect(26, 279, 372, 1), Pine);
+            Text(26, 293, 372, code ? "КОД ОТ ДРУГА" : "ПРИГЛАШЕНИЕ ОТ ДРУГА", Cream, true);
+            string key = code ? "code" : "ip";
+            string value = Field(new Rect(26, 321, 186, 42), code ? _inputCode : _ip, code ? 32 : 260, key);
+            if (code) _inputCode = value;
+            else _ip = value;
+            if (value.Length == 0 && GUI.GetNameOfFocusedControl() != key)
+                Text(38, 330, 158, code ? "6 символов" : "IP или домен", Muted);
+            if (Button(new Rect(220, 321, 94, 42), "Вставить", false, available)) PasteInvitation(code);
+            if (Button(new Rect(322, 321, 76, 42), "Войти", false, available && !string.IsNullOrWhiteSpace(value)))
+            {
+                if (code) BeginRelay(false);
+                else StartClient();
+            }
+            if (Camp)
+            {
+                Text(26, 377, 372, "СОЛО   ·   ТРЕНИРОВКА", Leaf, true);
+                if (RoleCard(26, false)) StartHost(SessionMode.Solo);
+                if (RoleCard(216, true)) StartHost(SessionMode.Solo, true);
                 if (_front != null && Button(new Rect(26, 502, 372, 37), "Назад в меню"))
                 {
                     GUI.FocusControl(null);
                     _front.Go(MenuPage.Title);
                 }
             }
-            _small.normal.textColor = string.IsNullOrEmpty(_status) ? Muted : Amber;
+            string help = !available ? LinkHelp : code ? "2–6 игроков. Код для друзей появится в лобби." :
+                Camp ? "Создай лобби и скопируй приглашение для друзей." : "Ник необязателен. Можно указать порт в адресе.";
+            _small.normal.textColor = available && string.IsNullOrEmpty(_status) ? Muted : Amber;
             _small.wordWrap = true;
-            GUI.Label(new Rect(26, 545, 372, 45), string.IsNullOrEmpty(_status) ?
-                "Можно указать порт в IP. Ник необязателен." : _status, _small);
+            GUI.Label(new Rect(26, 545, 372, 45), string.IsNullOrEmpty(_status) ? help : _status, _small);
             _small.wordWrap = false;
+        }
+
+        private void SelectMode(bool byCode)
+        {
+            GUI.FocusControl(null);
+            _byCode = byCode;
+            _status = "";
+        }
+
+        private void PasteInvitation(bool code)
+        {
+            string value = GUIUtility.systemCopyBuffer?.Trim() ?? "";
+            GUI.FocusControl(null);
+            _status = "";
+            if (code)
+            {
+                if (!RelayRequest.TryCode(value, out _inputCode)) _status = CodeHelp;
+            }
+            else if (value.Length <= 260 && DirectAddress.Parse(value, out _, out _)) _ip = value;
+            else _status = "В буфере нет адреса. Попроси друга скопировать приглашение из лобби.";
         }
 
         private void Connecting()
         {
-            Text(26, 102, 372, _lookup != null ? "Поиск адреса…" : _manager.ShutdownInProgress ?
-                "Закрываем соединение…" : "Подключаемся…", Leaf, true);
-            Text(26, 129, 372, _manager.IsHost ? "Подготовка лагеря" : _endpoint, Cream);
+            bool closing = _manager.ShutdownInProgress || _resetTransport;
+            string progress = closing ? "Закрываем соединение…" : _relay != null ?
+                (_relay.Hosting ? "Создаём комнату…" : "Ищем комнату…") :
+                _lookup != null ? "Поиск адреса…" : "Подключаемся…";
+            Text(26, 102, 372, progress, Leaf, true);
+            if (closing) return;
+            Text(26, 129, 372, _relay != null || _roomCode != null ? "Unity Relay" :
+                _manager.IsHost ? "Подготовка лагеря" : _endpoint, Cream);
             if (Button(new Rect(26, 176, 372, 44), "Отменить")) Exit();
+        }
+
+        private void CopyInvite(Rect area, string value)
+        {
+            if (!Button(area, Time.unscaledTime < _copiedUntil ? "Скопировано" : "Копировать", false,
+                !string.IsNullOrEmpty(value))) return;
+            GUIUtility.systemCopyBuffer = value;
+            _copiedUntil = Time.unscaledTime + 1.4f;
+        }
+
+        private void DrawInvitation(bool host)
+        {
+            if (_roomCode != null)
+            {
+                Fill(new Rect(26, 98, 422, 55), Shade);
+                Text(38, 114, 110, "КОД КОМНАТЫ", Leaf, true);
+                GUI.Label(new Rect(146, 100, 165, 51), _roomCode, _codeLabel);
+                CopyInvite(new Rect(319, 107, 121, 36), _roomCode);
+                Text(26, 156, 422, "Поделись кодом с друзьями. Он действует, пока хост в игре.", Muted);
+                return;
+            }
+            bool choose = host && _addresses != null;
+            bool custom = choose && _address == _addresses.Count;
+            string endpoint = _endpoint;
+            Fill(new Rect(26, 98, 422, 55), Shade);
+            if (custom)
+            {
+                string previous = _publicAddress;
+                _publicAddress = Field(new Rect(32, 107, 184, 36), previous, 260, "public");
+                if (_publicAddress != previous) _copiedUntil = 0;
+                if (_publicAddress.Length == 0 && GUI.GetNameOfFocusedControl() != "public")
+                    Text(43, 113, 164, "Внешний IP или домен", Muted);
+                DirectAddress.TryInvitation(_publicAddress, _activePort, out endpoint);
+            }
+            else
+            {
+                if (choose) endpoint = _addresses[_address].Host + ":" + _activePort;
+                Text(38, 101, 175, choose ? _addresses[_address].Network : "Адрес хоста", Muted);
+                Text(38, 123, choose ? 179 : 262, endpoint, Cream, true);
+            }
+            if (choose && Button(new Rect(223, 107, 89, 36), $"Сеть {_address + 1}/{_addresses.Count + 1}"))
+            {
+                GUI.FocusControl(null);
+                _address = (_address + 1) % (_addresses.Count + 1);
+                _copiedUntil = 0;
+            }
+            CopyInvite(new Rect(319, 107, 121, 36), endpoint);
+            string hint = custom ? "Для входа извне нужен проброс UDP на порт " + _activePort + "." :
+                endpoint.StartsWith("127.") ? "Вход только с этого компьютера." :
+                host ? "Отправь приглашение друзьям в той же сети." : "Ты в лобби.";
+            Text(26, 156, 422, hint, Muted);
         }
 
         private void DrawRoom(LobbyState state)
@@ -414,20 +643,7 @@ namespace Chameleon.Core
             bool countdown = state.Phase == LobbyPhase.Countdown;
             bool choose = state.Mode == HunterMode.Volunteer;
             Text(358, 56, 95, $"{state.Count} ИЗ 6", Leaf, true);
-            string endpoint = host && _addresses != null ? _addresses[_address] + ":" + _activePort : _endpoint;
-            Fill(new Rect(26, 98, 422, 55), Shade);
-            Text(38, 101, 225, host ? "АДРЕС ДЛЯ ДРУЗЕЙ" : "АДРЕС ХОСТА", Muted, true);
-            Text(38, 123, 224, endpoint, Cream, true);
-            if (host && _addresses != null && _addresses.Count > 1 &&
-                Button(new Rect(261, 107, 50, 36), $"{_address+1}/{_addresses.Count}"))
-                _address = (_address + 1) % _addresses.Count;
-            if (Button(new Rect(319, 107, 121, 36), Time.unscaledTime < _copiedUntil ? "Скопировано" : "Копировать"))
-            {
-                GUIUtility.systemCopyBuffer = endpoint;
-                _copiedUntil = Time.unscaledTime + 1.4f;
-            }
-            Text(26, 156, 422, endpoint.StartsWith("127.") ? "Этот адрес работает только на этом ПК." :
-                host ? "Кнопка с номером меняет адрес локальной сети или VPN." : "Вы подключены к комнате.", Muted);
+            DrawInvitation(host);
 
             Text(26, 190, 258, "УЧАСТНИКИ", Leaf, true);
             Text(334, 190, 114, $"Готовы   {state.ReadyCount} / {state.Count}", Cream, true);
@@ -573,21 +789,61 @@ namespace Chameleon.Core
 
         private void Pause()
         {
-            Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
-            Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
-            if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска    V   Прижаться    Q   Поза", Leaf);
-            Text(26, 178, 372, "WASD  Ходьба   Shift  Бег   Пробел  Прыжок   Мышь  Обзор", Cream);
-            Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Укрытие / пипетка    E   Выйти", Cream);
-            Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Выглянуть     Ctrl   Дыхание", Cream);
-            if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
-                "X Фото   R Улики и ключ   G Дверь   H Предметы", Cream);
-            if (Camp) Text(26, 289, 372, _hunter ?
-                (_practice ? "Вид от первого лица   •   Тренировка" : "Цель   •   Все в клетке или 250 очков") :
-                "400 в ящик   •   Затем приманка и арест", Leaf);
-            if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
-            if (_front != null && Button(new Rect(26,370,372,43),"Настройки")) _pauseSettings = true;
-            if (Room.CanRematch && Button(new Rect(26, 423, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
-            if (Button(new Rect(26, 476, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();
+            Text(26, 103, 116, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
+            if (Camp) Text(148, 103, 250, _hunter ? "Поймай всех или набери очки" : "Собери улики и вызови наряд", Cream);
+            if (_roomCode != null)
+            {
+                Text(26, 132, 233, $"Код комнаты    {_roomCode}", Amber, true);
+                CopyInvite(new Rect(277, 129, 121, 30), _roomCode);
+            }
+            else Text(26, 132, 372, _mode == SessionMode.Tutorial ? "Обучение    ·    T   Скрыть или вернуть подсказки" :
+                _mode == SessionMode.Solo ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
+            Text(26, 165, 372, "WASD   Ходьба       Shift   Бег       Пробел   Прыжок", Cream);
+            Text(26, 193, 372, _hunter ? "Мышь   Обзор от первого лица" : "Мышь   Обзор       Колесо   Зум", Cream);
+            if (_hunter)
+            {
+                Text(26, 221, 372, "Удерживай ЛКМ для замаха сачком", Cream);
+                Text(26, 249, 372, "Удерживай F у клетки, чтобы посадить пленника", Cream);
+            }
+            else
+            {
+                Text(26, 221, 372, Camp ? "ЛКМ / V   Прилипнуть     V / E   Отлипнуть" : "ЛКМ   Маскировка       E   Снять", Cream);
+                Text(26, 249, 372, "Удерживай Ctrl, чтобы задержать дыхание", Cream);
+                Text(26, 277, 372, Camp ? "ПКМ   Взгляд     ЛКМ на стене   Пипетка" : "ПКМ   Фиксация взгляда", Cream);
+                if (Camp)
+                {
+                    Text(26, 305, 372, "C   Окраска       Q   Сменить позу", Cream);
+                    Text(26, 333, 372, "X   Фото       R   Сейф, ключ и звонок 112", Cream);
+                }
+            }
+            if (Camp)
+            {
+                float y = _hunter ? 277 : 361;
+                Text(26, y, 372, "G   Дверь       H   Предметы и канат       L   Свет", Cream);
+                Text(26, y + 24, 372, _mode == SessionMode.Tutorial ? "Tab   Все задания" : _hunter ? "Tab   Очки охотника" : "Tab   Вклад команды", Leaf);
+                if (_hunter && _mode == SessionMode.Tutorial)
+                    Text(26, y + 48, 372, "R   Вернуть мишень из клетки на карту", Cream);
+            }
+            if (Button(new Rect(26, 419, 372, 43), "Продолжить", true)) SetMenu(false);
+            if (_mode == SessionMode.Tutorial)
+            {
+                if (Button(new Rect(26, 472, 181, 43), "Начать заново")) RestartTutorial(_hunter);
+                if (Button(new Rect(217, 472, 181, 43), "Настройки")) _pauseSettings = true;
+                if (Button(new Rect(26, 525, 372, 43), _hunter ? "Обучение за хамелеона" : "Обучение за охотника"))
+                    RestartTutorial(!_hunter);
+                if (Button(new Rect(26, 578, 372, 43), "В главное меню")) Exit();
+                return;
+            }
+            if (_front != null && Button(new Rect(26,472,372,43),"Настройки")) _pauseSettings = true;
+            if (Room.CanRematch && Button(new Rect(26, 525, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);
+            if (Button(new Rect(26, 578, 372, 43), _manager.IsHost ? "Завершить сессию" : "Выйти из сессии")) Exit();
+        }
+
+        private void RestartTutorial(bool hunter)
+        {
+            _hunter = hunter;
+            Room.RestartTutorial(hunter);
+            SetMenu(false);
         }
     }
 }

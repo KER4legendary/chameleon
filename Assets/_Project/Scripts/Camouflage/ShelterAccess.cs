@@ -10,18 +10,8 @@ namespace Chameleon.Camouflage
         private const int Layers = Physics.AllLayers;
         private const QueryTriggerInteraction Solid = QueryTriggerInteraction.Ignore;
 
-        internal static bool Reach(MaskTarget item, Vector3 center, Transform actor, float distance, out Vector3 point)
-        {
-            if (item.ContactFrom(center, actor, distance, out point) &&
-                !Physics.Linecast(center, point, Physics.IgnoreRaycastLayer, Solid)) return true;
-            Vector3 head = center + Vector3.up * .26f;
-            return !Physics.Linecast(center, head, Layers, Solid) &&
-                item.ContactFrom(head, actor, distance, out point) &&
-                !Physics.Linecast(head, point, Physics.IgnoreRaycastLayer, Solid);
-        }
-
         // Keep the entry and the fallback out of the full sweep of moving doors and panels.
-        // Hidden characters must never jam a door or be crushed if somebody closes it.
+        // Attached characters must never jam a door or be crushed if somebody closes it.
         internal static bool Stable(PlayerCapture actor, Vector3 feet)
         {
             var motor = actor.Motor;
@@ -83,13 +73,13 @@ namespace Chameleon.Camouflage
             return false;
         }
 
-        internal static bool FindExit(PlayerCapture actor, DisguiseCharge visit, out Vector3 exit)
+        internal static bool FindExit(PlayerCapture actor, SurfaceAttachment visit, out Vector3 exit)
         {
             var motor = actor.Motor;
             var config = actor.Mask.Config;
             Vector3 start = visit.Entry;
             if (Candidate(actor, config, start, start, out exit) && Stable(actor, exit)) return true;
-            Vector3 away = Vector3.ProjectOnPlane(start - visit.Contact, Vector3.up).normalized;
+            Vector3 away = Vector3.ProjectOnPlane(start - visit.Cling.Point, Vector3.up).normalized;
             if (away == Vector3.zero) away = -actor.transform.forward;
             const int directions = 16;
             for (int ring = 1; ring <= 3; ring++)
@@ -98,9 +88,9 @@ namespace Chameleon.Camouflage
                 float angle = (i % 2 == 0 ? 1 : -1) * ((i+1)/2) * (360f / directions);
                 var offset = Quaternion.Euler(0, angle, 0) * away * (ring * config.ExitSearch / 3);
                 var goal = start + offset;
-                if (Vector3.Dot(goal - visit.Contact, away) < 0 ||
-                    Vector3.Distance(goal + motor.center, visit.Contact) >
-                        (visit.Cling.Active ? config.SurfaceReach : config.ObjectReach) + motor.radius) continue;
+                if (Vector3.Dot(goal - visit.Cling.Point, away) < 0 ||
+                    Vector3.Distance(goal + motor.center, visit.Cling.Point) >
+                        config.SurfaceReach + motor.radius) continue;
                 if (Candidate(actor, config, start, goal, out exit) && Stable(actor, exit)) return true;
             }
             return false;

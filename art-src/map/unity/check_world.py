@@ -3,7 +3,6 @@ from functools import lru_cache
 import math
 import re
 import wave
-from effects import SOUNDS
 import numpy as np
 from check_routes import vector
 from placement import surface, SOLID_PROPS
@@ -81,21 +80,20 @@ def approaches(solids, starts, radius, body):
         assert cell(u,v) in reached,('unreachable',name)
     line=[cell(32,j/3) for j in range(-6,31)]
     assert all(c in reached for c in line) and all(abs(floor[a]-floor[b])<=.334 for a,b in zip(line,line[1:])), 'mine'
-    print('Radius',radius,len(reached),'reachable cells, landmarks, spawns, cabin, cage, pier, stairs and ropes clear')
+    print('Radius',radius,len(reached),'reachable cells, landmarks, all phone approaches, spawns, cabin, cage, pier, stairs and ropes clear')
 
 
 def check():
-    for clip in SOUNDS:
-        with wave.open(str(P/'Audio'/(clip+'.wav')),'rb') as sound:
-            assert sound.getnchannels()==1 and sound.getframerate()==24000 and sound.getnframes()>3000,clip
     scene=(P/'Scenes/Camp.unity').read_text()
-    book=(P/'Configs/PropBook.asset').read_text()
     art={re.search('guid: (.*)',p.read_text())[1]:p.with_suffix('') for p in (P/'Art/Camp').glob('*.asset.meta')}
     ids=set(re.findall(r'^--- !u!\d+ &(\d+)',scene,re.M))
     assert set(re.findall(r'\{fileID: (-?\d+)\}',scene)) <= ids|{'0'}
-    assert 'ProtocolVersion: 18' in scene
+    assert 'ProtocolVersion: 19' in scene
+    assert scene.count('m_Name: CanvasTent') == scene.count('m_Name: Tent lantern') == 2
+    assert 'm_Name: Police phone' in scene and all(name not in scene for name in
+        ('CanvasTent3','Tent lantern 3','Police mailbox','Police ring','Golden bait','_lure:','_zone:','_mail:'))
     for key,name in [('_photoBody','Field camera'),('_flash','Shutter flash'),
-                     ('_glove','Hunter glove'),('_handNet','Hunter hand net')]:
+                     ('_glove','Hunter glove'),('_sleeve','Hunter sleeve'),('_handNet','Hunter hand net')]:
         guid=re.search(key+r': \{fileID: 4300000, guid: (\w+),',scene)[1]
         assert art[guid].stem==name and art[guid].is_file(),name
     assert np.ptp(vertices(P/'Art/Camp/Field camera.asset')[:,0]) > .76
@@ -107,29 +105,29 @@ def check():
         else:
             assert path.read_bytes()[:4]==b'OggS'
         return re.search('guid: (.*)',path.with_suffix(path.suffix+'.meta').read_text())[1]
-    for key,name in dict(_music='Grove.ogg',_twitch='Twitch.wav',_jump='Jump.wav',_landing='Landing.wav',
+    for key,name in dict(_birds='ForestBirds.ogg',_fire='Fireplace.ogg',_water='MineDrops.ogg',
+                         _music='Grove.ogg',_twitch='Twitch.wav',_jump='Jump.wav',_landing='Landing.wav',
                          _splash='Splash.wav',_netSwipe='NetSwipe.wav').items():
         assert audio_guid(name) in field(scene,key),name
     for key,names in [('_steps',['Steps','StepDirt','StepLeaves','StepTrail']),
-                      ('_cues',['Shutter','Deposit','Key','Food','Siren','Knock','Safe','Launch','Explosion','CabinHinge','NetSnap'])]:
+                      ('_cues',['Shutter','Key','Siren','Safe','CabinHinge','NetSnap'])]:
         assert re.findall(r'guid: ([a-f0-9]{32})',field(scene,key))==[audio_guid(n+'.wav') for n in names],key
     assert '_recorder:' not in scene and 'm_Name: Recorder' not in scene
-    for key,count in dict(_bits=10,_sounds=19,_spots=50,_returns=76,_traps=7,_sites=8,
-                          _fixtures=6,_lights=2,_hands=2,_evidenceSpots=6).items():
+    for key,count in dict(_bits=10,_lamps=7,_spots=50,_returns=76,_traps=7,_sites=8,
+                          _fixtures=6,_lights=2,_hands=2,_evidenceSpots=10).items():
         assert field(scene,key).count('  - {')==count,key
-    labels=re.findall('  - Name: (.*)',book.split('  Rules:')[1])
-    assert len(set(labels))==len(labels)
-    assert len(labels)==85 and book.count('    Sockets:')==85
-    assert 'Ability:' not in book and 'Reaction:' not in book
-    assert book.count('    - Position:')==book.count('      Direction:')>=85
+    assert '_book:' not in scene and '_rule:' not in scene and '_sounds:' not in scene
     solids=[]
     starts={'Practice':(-4,19.03), 'Photo target':(-1.64,21.58)}
+    spots={}
+    transforms={}
     collision_meshes=[]
     props={}
     masks={}
     for obj in scene.split('--- !u!1 &')[1:]:
         if 'm_LocalPosition:' not in obj:continue
         name=obj.split('  m_Name: ')[1].splitlines()[0]
+        transforms[re.search(r'--- !u!4 &(\d+)',obj)[1]]=name
         angle=-2*math.asin(vector(obj,'m_LocalRotation')[1])
         s=vector(obj,'m_LocalScale')[0]
         p=xyz(obj,'m_LocalPosition')
@@ -138,6 +136,9 @@ def check():
         for block in obj.split('BoxCollider:')[1:]:
             if 'm_IsTrigger: 1' in block.split('--- !u!')[0]:continue
             solids.append((name,p+s*rot@xyz(block,'m_Center'),xyz(block,'m_Size')*.5*s,rot))
+        if name.startswith('Spot '):
+            # Leave space for the phone and check a position within reach in front of its keypad.
+            spots[name]=(p,rot)
         if name.startswith('Chameleon_') or name=='Poacher':
             starts[name]=p[:2]
         if name.startswith(('cover_tree_', 'Sapling_', 'cover_barrel_', 'cover_stump_', 'Crate_')) or name in ('OldOak','Tool shelter','Moored skiff'):
@@ -159,7 +160,7 @@ def check():
         if '_targetId:' in obj:
             target=int(re.search(r'_targetId: (\d+)',obj)[1])
             label=re.search('_displayName: (.*)',obj)[1]
-            assert target not in masks and labels[int(re.search(r'_rule: (\d+)',obj)[1])]==label,name
+            assert target > 0 and target not in masks and label,name
             assert not name.startswith(('Safe','Police','Iron cage','Clue','Trap','Recorder','Chameleon','Poacher')),name
             masks[target]=label
         if not name.startswith('Prop ') and name not in ('Cattails','ShoreBoulders'):continue
@@ -174,8 +175,8 @@ def check():
         ref=obj.rsplit('--- !u!114 &',1)[1].splitlines()[0]
         props[ref]=(name,p,v.min(0),v.max(0),np.linalg.norm(local[:,:2],axis=1).max(),v)
     assert sorted(masks)==list(range(300001,300001+len(masks)))
-    assert set(masks.values())==set(labels)
-    assert len(props)==len(masks)-108 and len(labels)>=18+40
+    labels=set(masks.values())
+    assert len(props)==len(masks)-108 and len(labels)==85
 
     # Check every permitted permutation by reserving the largest rotated/scaled footprint at every slot.
     reserved={}
@@ -234,8 +235,37 @@ def check():
             ray=(dest-origin)@rot+1e-10
             a,b=(-e-base)/ray,(e-base)/ray
             assert max(0,np.minimum(a,b).max())>=min(1,np.maximum(a,b).min()),(name,other)
-    assert len(starts)==8
+    assert len(starts)==8 and len(spots)==10
+    for key,name in dict(_safe='Safe',_phone='Police phone',_clue='Clue board',
+                         _campfire='Campfire',_mine='Mine').items():
+        assert transforms[re.search(r'fileID: (\d+)',field(scene,key))[1]]==name,key
+    assert {transforms[i] for i in re.findall(r'fileID: (\d+)',field(scene,'_evidenceSpots'))}==set(spots)
     routes=[v for v in solids if not v[0].startswith(('cover_log','cover_rock'))]+collision_meshes
+    # Reserve the largest of the three colliders at every potential site at once.
+    # This is stricter than a round, which only places one of each object.
+    moving={'Safe','Clue board','Police phone'}
+    items=[s for s in routes if s[0] in moving]
+    assert {s[0] for s in items}==moving
+    routes=[s for s in routes if s[0] not in moving]
+    size=np.max([2*s[2] for s in items],axis=0)
+    for name,(place,rotation) in spots.items():
+        assert all(np.linalg.norm((place-p)[:2])>8 for key,(p,_) in spots.items() if key != name),name
+        center=place+np.array((0,0,size[2]*.5))
+        approach=place-rotation[:,1]*1.4
+        starts[name]=approach[:2]
+        origin=approach.copy()
+        origin[2]=surface(*approach[:2])[0]+.38
+        for other,pos,e,rot in routes:
+            if np.linalg.norm(pos-center)>np.linalg.norm(e)+3:continue
+            local=(center-pos)@rot
+            overlap=(abs(local)<e+abs(rot.T@rotation)@(size*.5)).all()
+            assert not overlap or (abs((center-pos)@rotation)>=size*.5+abs(rotation.T@rot)@e).any(),(name,other)
+            # Same chest-height visibility ray as RoundDirector.Reach.
+            base=(origin-pos)@rot
+            ray=(place+[0,0,.38]-origin)@rot+1e-10
+            a,b=(-e-base)/ray,(e-base)/ray
+            assert max(0,np.minimum(a,b).max())>=min(1,np.maximum(a,b).min()),(name,other,'blocked call')
+        routes.append((name,center,size*.5,rotation))
     for role in ('Player','Poacher'):
         motor=(P/('Prefabs/'+role+'.prefab')).read_text().split('CharacterController:')[1]
         radius,body=[float(re.search('m_'+k+': (.*)',motor)[1]) for k in ('Radius','Height')]

@@ -8,7 +8,7 @@ namespace Chameleon.Camp
     public sealed class CampLighting : MonoBehaviour
     {
         [SerializeField] private Light[] _lamps;
-        private const int Count = 8;
+        private const int Count = 7;
         private static readonly int Points = Shader.PropertyToID("_CampPoints");
         private static readonly int Tints = Shader.PropertyToID("_CampTints");
         private static readonly int Active = Shader.PropertyToID("_CampLighting");

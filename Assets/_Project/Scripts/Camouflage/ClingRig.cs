@@ -65,7 +65,7 @@ namespace Chameleon.Camouflage
         {
             var cling = mask.Cling;
             var frame = mask.Visual;
-            var visit = mask.Charge;
+            var visit = mask.Attachment;
             var now = mask.Now;
             float weight = cling.Weight(now, mask.Config);
             float blend = cling.Transition(now, mask.Config);

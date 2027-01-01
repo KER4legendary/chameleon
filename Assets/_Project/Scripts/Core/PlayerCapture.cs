@@ -1,11 +1,27 @@
 using Chameleon.Camouflage;
 using Chameleon.Players;
+using Chameleon.Evidence;
+using Unity.Collections;
 using Chameleon.Poacher;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace Chameleon.Core
 {
+    internal struct TeamEntry
+    {
+        internal ulong Owner;
+        internal int Pocket;
+    }
+
+    // One atomic snapshot per player, also used by the local host. At most five chameleons.
+    internal struct RoundReport : INetworkSerializeByMemcpy
+    {
+        internal RoundState Round;
+        internal Contribution Local;
+        internal FixedList128Bytes<TeamEntry> Team;
+    }
+
     [DefaultExecutionOrder(-50), DisallowMultipleComponent, RequireComponent(typeof(ChameleonController))]
     public sealed class PlayerCapture : NetworkBehaviour
     {
@@ -13,11 +29,12 @@ namespace Chameleon.Core
         [SerializeField] private PoacherConfig _config;
         private readonly NetworkVariable<PlayerRole> _role = new NetworkVariable<PlayerRole>(PlayerRole.Chameleon);
         private readonly NetworkVariable<PlayerCaptureState> _state = new NetworkVariable<PlayerCaptureState>();
-        private readonly NetworkVariable<double> _revealUntil = new NetworkVariable<double>();
         private readonly NetworkVariable<ReleasePose> _release = new NetworkVariable<ReleasePose>();
+        private readonly NetworkVariable<RoundReport> _report =
+            new(default, NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+        internal RoundReport Report { get => _report.Value; set => _report.Value = value; }
         private CharacterController _motor;
         private ChameleonController _player;
-        private Transform _mouth;
         private NetworkLocomotion _movement;
         private ChameleonCamouflage _mask;
         private PoacherController _hunter;
@@ -34,19 +51,14 @@ namespace Chameleon.Core
         internal bool CanBeCaught => IsFree && !Escaping && !RoundOver;
         internal ChameleonCamouflage Mask => _mask;
         internal RoundDirector Match => _events ? _events.Round : null;
-        public bool Revealed => IsSpawned && _revealUntil.Value > Now;
-        public bool BlocksMask => RoundOver || !IsFree || Revealed || (_movement && !_movement.CurrentVersion);
+        public bool BlocksMask => RoundOver || !IsFree || (_movement && !_movement.CurrentVersion);
         public uint ReleaseVersion => _release.Value.Version;
-        internal Transform RestingTongue => _mouth;
-        internal Vector3 Mouth => _mouth ? _mouth.position : Center;
         internal Vector3 Center => _mask && _mask.IsClinging ? _mask.Cling.Center : transform.TransformPoint(_motor.center);
         internal CharacterController Motor => _motor;
 
         private void Awake()
         {
             _motor = GetComponent<CharacterController>();
-            var rig = GetComponent<ChameleonRig>();
-            if (rig) _mouth = rig.Tongue;
             _player = GetComponent<ChameleonController>();
             _movement = GetComponent<NetworkLocomotion>();
             _mask = GetComponent<ChameleonCamouflage>();
@@ -57,14 +69,23 @@ namespace Chameleon.Core
         {
             if (IsServer) _role.Value = _hunter ? PlayerRole.Poacher : PlayerRole.Chameleon;
             if (_hunter || !NetworkObject.IsPlayerObject) return;
-            ActorId = OwnerClientId;
+            Register(OwnerClientId);
+        }
+
+        internal void RegisterTutorialTarget()
+        {
+            if (IsServer && IsSpawned && !NetworkObject.IsPlayerObject && !_hunter)
+                Register(TutorialProgress.TargetId);
+        }
+
+        private void Register(ulong id)
+        {
+            ActorId = id;
             _events.Players[ActorId] = this;
             _state.OnValueChanged += Changed;
-            _revealUntil.OnValueChanged += RevealChanged;
             _release.OnValueChanged += Released;
             if (!IsFree) Changed(PlayerCaptureState.Free, State);
             else if (!_movement.CurrentVersion) Released(default, _release.Value);
-            if (Revealed) _mask.ForceNormal();
         }
 
         public override void OnNetworkDespawn()
@@ -73,7 +94,6 @@ namespace Chameleon.Core
             // The player flag can be cleared before the despawn callback during a rematch.
             if (_hunter) return;
             _state.OnValueChanged -= Changed;
-            _revealUntil.OnValueChanged -= RevealChanged;
             _release.OnValueChanged -= Released;
             if (_events.Players.TryGetValue(ActorId, out var current) && current == this)
                 _events.Players.Remove(ActorId);
@@ -99,28 +119,15 @@ namespace Chameleon.Core
             if (IsFree) _movement.Publish(0, false);
         }
 
-        private void RevealChanged(double previous, double until)
-        {
-            if (until > Now) _mask.ForceNormal();
-        }
-
         internal bool ServerCatch()
         {
             if (!IsServer || !IsSpawned || !CanBeCaught || Role != PlayerRole.Chameleon)
                 return false;
-            _revealUntil.Value = 0;
             _state.Value = PlayerCaptureState.Caught;
             return true;
         }
 
         internal void PublishExit() => _movement.Publish(0, false);
-
-        internal void ServerInspect(MaskTarget target)
-        {
-            if (!IsServer || !IsSpawned || !IsFree || !_mask || !target || _mask.TargetId != target.TargetId) return;
-            if (!_mask.IsProp && (_mask.State != CamoState.Hidden || !target.InReach(Center, _mask.Config.AimDistance))) return;
-            _revealUntil.Value = Now + _config.RevealSeconds;
-        }
 
         internal bool ServerCage()
         {
@@ -135,6 +142,12 @@ namespace Chameleon.Core
             _release.Value = new ReleasePose { Position = position, Yaw = yaw, Version = ReleaseVersion + 1, SafeUntil = Now + _config.EscapeSeconds };
             _state.Value = PlayerCaptureState.Free;
             return true;
+        }
+
+        [Rpc(SendTo.Owner)]
+        internal void FeedbackRpc(Response response, int amount)
+        {
+            if (Match) Match.Notify(OwnerClientId, response, amount);
         }
 
         internal void Send(RoundCommand action, int value = 0, Vector3 aim = default)
@@ -158,12 +171,6 @@ namespace Chameleon.Core
                 status.Action = CaptureAction.Escape;
                 status.Duration = _config.EscapeSeconds;
                 status.Remaining = (float)(_release.Value.SafeUntil - Now);
-            }
-            else if (Revealed)
-            {
-                status.Action = CaptureAction.Reveal;
-                status.Duration = _config.RevealSeconds;
-                status.Remaining = (float)(_revealUntil.Value - Now);
             }
             _events.Show(status);
         }

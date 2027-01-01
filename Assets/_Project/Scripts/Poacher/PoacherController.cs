@@ -16,10 +16,8 @@ namespace Chameleon.Poacher
         private ChameleonController _player;
         private CharacterController _motor;
         private NetSwing _swing;
-        private MaskTarget _inspecting;
         private readonly NetworkVariable<double> _started = new NetworkVariable<double>();
         private readonly NetworkVariable<double> _swingReady = new NetworkVariable<double>();
-        private readonly NetworkVariable<double> _inspectReady = new NetworkVariable<double>();
         private readonly NetworkVariable<CaptureAction> _current = new NetworkVariable<CaptureAction>();
         private CaptureAction _action { get => _current.Value; set => _current.Value = value; }
         internal CaptureAction Action => _action;
@@ -27,16 +25,15 @@ namespace Chameleon.Poacher
 
         private struct ToolInput
         {
-            public const byte Net = 1, Inspect = 2, Place = 4;
+            public const byte Net = 1, Place = 2;
             public byte Bits;
             public bool MaskHeld => (Bits & Net) != 0;
-            public bool HoldEyesHeld => (Bits & Inspect) != 0;
             public bool InteractHeld => (Bits & Place) != 0;
             public static ToolInput Read(ChameleonInput local)
             {
                 if (local == null) return default;
                 return new ToolInput { Bits = (byte)((local.MaskHeld ? Net : 0) |
-                    (local.HoldEyesHeld ? Inspect : 0) | (local.InteractHeld ? Place : 0)) };
+                    (local.InteractHeld ? Place : 0)) };
             }
         }
 
@@ -48,7 +45,7 @@ namespace Chameleon.Poacher
         public bool Carrying => CarriedClientId != LobbyState.Nobody;
         public Vector3 Position => _aimPoint.position;
         internal ChameleonController Movement => _player;
-        public bool IsSuspicious => IsSpawned && ((_events.Round && _events.Round.Suspicious) || _swing.Active || Carrying);
+        public bool IsSuspicious => IsSpawned && (_swing.Active || Carrying);
         public float SpeedMultiplier => !Carrying ? 1f : _config.CarryMultiplier;
         public PoacherState State => _action == CaptureAction.Place ? PoacherState.Placing :
             Carrying ? PoacherState.Carrying :
@@ -72,7 +69,6 @@ namespace Chameleon.Poacher
                 switch (_action)
                 {
                     case CaptureAction.Swing: return _config.Swing.Windup;
-                    case CaptureAction.Inspect: return _config.InspectSeconds;
                     case CaptureAction.Place: return _config.Cage.PlaceSeconds;
                     default: return 0;
                 }
@@ -111,7 +107,6 @@ namespace Chameleon.Poacher
         private void ResetAction()
         {
             _action = CaptureAction.None;
-            _inspecting = null;
         }
 
         private void StartAction(CaptureAction action)
@@ -127,7 +122,7 @@ namespace Chameleon.Poacher
         private void ToolRpc(byte keys, RpcParams rpc = default)
         {
             if (!IsServer || !IsSpawned || !NetworkObject.IsPlayerObject ||
-                rpc.Receive.SenderClientId != OwnerClientId || keys > 7) return;
+                rpc.Receive.SenderClientId != OwnerClientId || keys > (ToolInput.Net | ToolInput.Place)) return;
             _held = keys;
         }
 
@@ -154,11 +149,6 @@ namespace Chameleon.Poacher
             {
                 if (!IsOwner) input.Bits = _held;
                 if (Carrying) Carry(input, near);
-                else if (_events.Round && _events.Round.Guarded)
-                {
-                    if (_action == CaptureAction.Swing) _swing.Cancel();
-                    ResetAction();
-                }
                 else Hunt(input);
             }
             if (!IsOwner) return;
@@ -169,8 +159,7 @@ namespace Chameleon.Poacher
                 Action = _action, Duration = Duration,
                 CageDistance = _events.Cell ? Vector3.Distance(transform.position, _events.Cell.transform.position) : 0,
                 Remaining = Mathf.Max(0, (float)(_started.Value + Duration - Now)),
-                SwingCooldown = Mathf.Max(0, (float)(_swingReady.Value - Now)),
-                InspectCooldown = Mathf.Max(0, (float)(_inspectReady.Value - Now))
+                SwingCooldown = Mathf.Max(0, (float)(_swingReady.Value - Now))
             });
         }
 
@@ -192,27 +181,8 @@ namespace Chameleon.Poacher
                 }
                 return;
             }
-            if (_action == CaptureAction.Inspect)
-            {
-                if (!input.HoldEyesHeld || !_inspecting ||
-                    CaptureQuery.Inspect(transform, Origin, _config, Aim) != _inspecting)
-                    ResetAction();
-                else if (Now - _started.Value >= Duration)
-                {
-                    foreach (var player in _events.Players.Values)
-                        if (player) player.ServerInspect(_inspecting);
-                    _inspectReady.Value = Now + _config.InspectCooldown;
-                    ResetAction();
-                }
-                return;
-            }
             if (input.MaskHeld && Now >= _swingReady.Value)
                 StartAction(CaptureAction.Swing);
-            else if (input.HoldEyesHeld && Now >= _inspectReady.Value)
-            {
-                _inspecting = CaptureQuery.Inspect(transform, Origin, _config, Aim);
-                if (_inspecting) StartAction(CaptureAction.Inspect);
-            }
         }
 
         private void Carry(ToolInput input, bool near)

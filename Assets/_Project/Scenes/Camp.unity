@@ -293,7 +293,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkManager
   NetworkManagerExpanded: 0
   NetworkConfig:
-    ProtocolVersion: 18
+    ProtocolVersion: 19
     NetworkTransport: {fileID: 469952598}
     PlayerPrefab: {fileID: 286378384048290371, guid: df341aff49957dd478b85c4c4e2bf2eb, type: 3}
     Prefabs:
@@ -1815,7 +1815,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10211}
   m_Layer: 0
-  m_Name: MailboxTrail
+  m_Name: PondTrail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1960,8 +1960,6 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 33201}
-  - {fileID: 33281}
-  - {fileID: 33301}
   - {fileID: 34021}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1996,7 +1994,6 @@ Transform:
   m_Children:
   - {fileID: 33221}
   - {fileID: 33241}
-  - {fileID: 33261}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &10260
@@ -2009,7 +2006,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10261}
   m_Layer: 0
-  m_Name: Snacks
+  m_Name: Evidence spots
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2028,9 +2025,16 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
+  - {fileID: 33261}
+  - {fileID: 33281}
+  - {fileID: 33301}
   - {fileID: 33321}
-  - {fileID: 33341}
-  - {fileID: 33361}
+  - {fileID: 33901}
+  - {fileID: 33921}
+  - {fileID: 33941}
+  - {fileID: 33961}
+  - {fileID: 33981}
+  - {fileID: 34001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &10270
@@ -2043,7 +2047,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10271}
   m_Layer: 0
-  m_Name: Cabin
+  m_Name: Snacks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2062,22 +2066,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
+  - {fileID: 33341}
+  - {fileID: 33361}
   - {fileID: 33381}
-  - {fileID: 33401}
-  - {fileID: 33421}
-  - {fileID: 33441}
-  - {fileID: 33461}
-  - {fileID: 33481}
-  - {fileID: 33501}
-  - {fileID: 33521}
-  - {fileID: 33541}
-  - {fileID: 33561}
-  - {fileID: 33581}
-  - {fileID: 33601}
-  - {fileID: 33621}
-  - {fileID: 33641}
-  - {fileID: 33661}
-  - {fileID: 33681}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &10280
@@ -2090,7 +2081,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10281}
   m_Layer: 0
-  m_Name: Lighting
+  m_Name: Cabin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2109,15 +2100,22 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
+  - {fileID: 33401}
+  - {fileID: 33421}
+  - {fileID: 33441}
+  - {fileID: 33461}
+  - {fileID: 33481}
+  - {fileID: 33501}
+  - {fileID: 33521}
+  - {fileID: 33541}
+  - {fileID: 33561}
+  - {fileID: 33581}
+  - {fileID: 33601}
+  - {fileID: 33621}
+  - {fileID: 33641}
+  - {fileID: 33661}
+  - {fileID: 33681}
   - {fileID: 33701}
-  - {fileID: 33721}
-  - {fileID: 33741}
-  - {fileID: 33761}
-  - {fileID: 33781}
-  - {fileID: 33801}
-  - {fileID: 33821}
-  - {fileID: 33841}
-  - {fileID: 33861}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &10290
@@ -2130,7 +2128,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10291}
   m_Layer: 0
-  m_Name: Session
+  m_Name: Lighting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2149,7 +2147,14 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 33881}
+  - {fileID: 33721}
+  - {fileID: 33741}
+  - {fileID: 33761}
+  - {fileID: 33781}
+  - {fileID: 33801}
+  - {fileID: 33821}
+  - {fileID: 33841}
+  - {fileID: 33861}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &10300
@@ -2162,7 +2167,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10301}
   m_Layer: 0
-  m_Name: Evidence spots
+  m_Name: Session
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2181,12 +2186,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 33901}
-  - {fileID: 33921}
-  - {fileID: 33941}
-  - {fileID: 33961}
-  - {fileID: 33981}
-  - {fileID: 34001}
+  - {fileID: 33881}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &10310
@@ -3347,10 +3347,12 @@ MonoBehaviour:
   - {fileID: 33961}
   - {fileID: 33981}
   - {fileID: 34001}
-  _mail: {fileID: 20261}
+  - {fileID: 33261}
+  - {fileID: 33281}
+  - {fileID: 33301}
+  - {fileID: 33321}
+  _phone: {fileID: 20261}
   _van: {fileID: 20221}
-  _zone: {fileID: 33281}
-  _lure: {fileID: 33301}
 --- !u!114 &20048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3365,6 +3367,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundClient
   _feed: {fileID: 11400000, guid: 823c12952e5752ea836e7fa35479842f, type: 2}
   _camera: {fileID: 1707069598}
+  _tutorialShelter: {fileID: 21225}
 --- !u!114 &20049
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3391,6 +3394,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camp.CampSound
   _music: {fileID: 8300000, guid: fa4aab8bb9fb5188abad3f72622b4e4e, type: 3}
+  _birds: {fileID: 8300000, guid: 81aee6bc279b529ba01702a09ebbcb7a, type: 3}
+  _fire: {fileID: 8300000, guid: 4360ff0905625039ba960d5317454a69, type: 3}
+  _water: {fileID: 8300000, guid: c8dad990fe225c2893ffe5a6d8f32b98, type: 3}
+  _campfire: {fileID: 20101}
+  _mine: {fileID: 34421}
   _twitch: {fileID: 8300000, guid: 5aadb26139c8596abd7b7e97d7be9b90, type: 3}
   _jump: {fileID: 8300000, guid: fcc9e0694c285d3daf7c384a4f35e164, type: 3}
   _landing: {fileID: 8300000, guid: 9a4360c9ff825d31bcaf0dc343393b39, type: 3}
@@ -3403,14 +3411,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 33ece29bd92f58d3b6831ee891084e5e, type: 3}
   _cues:
   - {fileID: 8300000, guid: c8dbd8a25c295f79a59f15bf0f8a6b60, type: 3}
-  - {fileID: 8300000, guid: d6c041a250a556d3b499741184e3ddc6, type: 3}
   - {fileID: 8300000, guid: d2faf4a3708850c0872ee863ab4360ed, type: 3}
-  - {fileID: 8300000, guid: 7ef1a03c21ea57aea7c7671a13f9fa4a, type: 3}
   - {fileID: 8300000, guid: e36f41f25b035c96aceed499ad8e879c, type: 3}
-  - {fileID: 8300000, guid: c51a9011284c5bb8a723f0a158673a38, type: 3}
   - {fileID: 8300000, guid: 47fe7ac27ca85480ae740841ead97214, type: 3}
-  - {fileID: 8300000, guid: b0ead51688d656b3a5c670fe3da01d5b, type: 3}
-  - {fileID: 8300000, guid: 8ad4591dfaca57959d0c0941abaeb4b0, type: 3}
   - {fileID: 8300000, guid: 7f9b223351bd589aadcb3472c84625ab, type: 3}
   - {fileID: 8300000, guid: 2a20cf1f5a875c1987694940738040fb, type: 3}
 --- !u!114 &20051
@@ -3437,7 +3440,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23558dab18df50efa20fd593a6b71357, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camp.CabinDoor
-  _hinge: {fileID: 33681}
+  _hinge: {fileID: 33701}
 --- !u!114 &20053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3452,7 +3455,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.FlyHunt
   _body: {fileID: 4300000, guid: f275b1bb956c5fc79566ff06a9ccc721, type: 2}
   _wing: {fileID: 4300000, guid: 557b9a771ac35f6598b62e3d449b49ca, type: 2}
-  _tongue: {fileID: 4300000, guid: 03f677dc35ca5989bfe5d6b811f15e8e, type: 2}
   _paint: {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
   _spots:
   - {x: -26, y: 0.2742564, z: 33}
@@ -3492,7 +3494,7 @@ MonoBehaviour:
   - {x: 8, y: 0.9646411, z: -3}
   - {x: -4, y: 0.8607117, z: -9}
   - {x: -13.62769, y: 0.853916, z: -4.34127}
-  - {x: -17.59811, y: 0.5209793, z: -17.76365}
+  - {x: -16.44677, y: 0.5568694, z: -17.99048}
   - {x: -4.408334, y: 0.7763416, z: -22.33516}
   - {x: 4, y: 0.9694555, z: -17}
   - {x: 15, y: 0.1039761, z: -15}
@@ -3613,7 +3615,7 @@ MonoBehaviour:
     - {x: -0.01151438, y: 1, z: -0.07644433}
     - {x: -0.00766116, y: 1, z: -0.01212652}
     - {x: -0.1000748, y: 1, z: 0.02424966}
-    - {x: -0.0696408, y: 1, z: 0.07566754}
+    - {x: -0.09913998, y: 1, z: -0.02563644}
   - Items:
     - {fileID: 37025}
     - {fileID: 37045}
@@ -3622,12 +3624,12 @@ MonoBehaviour:
     - {fileID: 37105}
     - {fileID: 37125}
     Normals:
-    - {x: 0.1053179, y: 1, z: 0.036541}
-    - {x: 0.04059979, y: 1, z: 0.03412922}
-    - {x: 0.06783003, y: 1, z: 0.01215217}
-    - {x: -0.0187097, y: 1, z: 0.07580145}
-    - {x: -0.03905313, y: 1, z: -0.009389611}
-    - {x: -0.0884783, y: 1, z: 0.007028829}
+    - {x: 0.09133109, y: 1, z: 0.08442416}
+    - {x: -0.009053492, y: 1, z: 0.06530474}
+    - {x: -0.02249316, y: 1, z: 0.06821708}
+    - {x: 0.08775658, y: 1, z: 0.04583627}
+    - {x: 0.1030072, y: 1, z: 0.0775551}
+    - {x: 0.03119201, y: 1, z: 0.03895015}
   - Items:
     - {fileID: 37145}
     - {fileID: 37165}
@@ -3636,12 +3638,12 @@ MonoBehaviour:
     - {fileID: 37225}
     - {fileID: 37245}
     Normals:
-    - {x: -0.08703578, y: 1, z: -0.05236631}
-    - {x: 0.01696411, y: 1, z: -0.06838918}
-    - {x: -0.0617932, y: 1, z: -0.01449525}
-    - {x: -0.00297834, y: 1, z: 0.05855646}
-    - {x: -0.06122155, y: 1, z: -0.04142614}
-    - {x: 0.0268532, y: 1, z: 0.09644439}
+    - {x: -0.04474525, y: 1, z: 0.01228486}
+    - {x: -0.0613947, y: 1, z: -0.04664016}
+    - {x: 0.01628187, y: 1, z: 0.08103196}
+    - {x: 0.03145709, y: 1, z: -0.06581613}
+    - {x: 0.0123629, y: 1, z: -0.07172367}
+    - {x: -0.08427356, y: 1, z: -0.04126755}
   - Items:
     - {fileID: 37265}
     - {fileID: 37285}
@@ -3650,12 +3652,12 @@ MonoBehaviour:
     - {fileID: 37345}
     - {fileID: 37365}
     Normals:
-    - {x: 0.02630105, y: 1, z: 0.02559707}
-    - {x: 0.008416676, y: 1, z: 0.05563574}
-    - {x: -0.1059381, y: 1, z: 0.03009193}
-    - {x: 0.02758628, y: 1, z: 0.04401903}
-    - {x: 0.07885914, y: 1, z: 0.03024821}
-    - {x: 0.01993577, y: 1, z: -0.01041019}
+    - {x: 0.03943605, y: 1, z: -0.002944513}
+    - {x: 0.01803298, y: 1, z: 0.04912281}
+    - {x: 0.01229621, y: 1, z: -0.03840225}
+    - {x: -0.003518535, y: 1, z: 0.06701031}
+    - {x: 0.06671341, y: 1, z: 0.03951483}
+    - {x: 0.02827459, y: 1, z: 0.04318996}
   - Items:
     - {fileID: 37385}
     - {fileID: 37405}
@@ -3664,12 +3666,12 @@ MonoBehaviour:
     - {fileID: 37465}
     - {fileID: 37485}
     Normals:
-    - {x: -0.009142391, y: 1, z: -0.04991217}
-    - {x: 0.08661627, y: 1, z: 0.02139213}
-    - {x: 0.03473913, y: 1, z: 0.02895157}
-    - {x: 0.05407215, y: 1, z: 0.005511502}
-    - {x: -0.08685061, y: 1, z: 0.02725319}
-    - {x: -0.06916602, y: 1, z: -0.09124256}
+    - {x: 0.03643944, y: 1, z: 0.04617907}
+    - {x: -0.07549026, y: 1, z: -0.1186946}
+    - {x: -0.08695787, y: 1, z: -0.06003633}
+    - {x: 0.02910862, y: 1, z: 0.02423738}
+    - {x: 0.08697987, y: 1, z: 0.02139213}
+    - {x: 0.0482035, y: 1, z: 0.03914086}
   - Items:
     - {fileID: 37505}
     - {fileID: 37525}
@@ -3678,12 +3680,12 @@ MonoBehaviour:
     - {fileID: 37585}
     - {fileID: 37605}
     Normals:
-    - {x: 0.02614717, y: 1, z: -0.05178647}
+    - {x: -0.005283798, y: 1, z: -0.08291975}
+    - {x: -0.01263192, y: 1, z: 0.07177005}
+    - {x: 0.1194852, y: 1, z: -0.01153184}
+    - {x: -0.01765505, y: 1, z: 0.03532726}
     - {x: -0, y: 1, z: -0}
-    - {x: -0, y: 1, z: -0}
-    - {x: -0.01378109, y: 1, z: 0.02897858}
-    - {x: -0.02174702, y: 1, z: 0.06650935}
-    - {x: 0.06671367, y: 1, z: -0.08802172}
+    - {x: -0.1483531, y: 1, z: 0.04549314}
   - Items:
     - {fileID: 37625}
     - {fileID: 37645}
@@ -3693,10 +3695,10 @@ MonoBehaviour:
     - {fileID: 37725}
     Normals:
     - {x: -0, y: 1, z: -0}
+    - {x: 0.04463497, y: 1, z: 0.01205309}
     - {x: -0, y: 1, z: -0}
-    - {x: 0.05044384, y: 1, z: 0.01368808}
-    - {x: 0.04096106, y: 1, z: 0.009743508}
-    - {x: -0.006904025, y: 1, z: 0.006174188}
+    - {x: 0.0498433, y: 1, z: 0.01358289}
+    - {x: -0.01103321, y: 1, z: 0.009339442}
     - {x: -0, y: 1, z: -0}
   - Items:
     - {fileID: 37745}
@@ -3706,12 +3708,12 @@ MonoBehaviour:
     - {fileID: 37825}
     - {fileID: 37845}
     Normals:
-    - {x: 0.04677538, y: 1, z: -0.08181673}
-    - {x: 0.06301225, y: 1, z: -0.006281796}
-    - {x: -0.006087716, y: 1, z: 0.02695841}
-    - {x: 0.06707581, y: 1, z: -0.004470959}
-    - {x: 0.007084404, y: 1, z: 0.02662519}
-    - {x: -0.00965434, y: 1, z: 0.06268176}
+    - {x: 0.06030932, y: 1, z: -0.09787026}
+    - {x: 0.06868031, y: 1, z: 0.002902786}
+    - {x: 0.03328938, y: 1, z: -0.07636969}
+    - {x: 0.06041164, y: 1, z: -0.001591915}
+    - {x: 0.03389944, y: 1, z: 0.09177812}
+    - {x: 0.0314231, y: 1, z: -0.06852474}
   _fixtures:
   - {fileID: 34201}
   - {fileID: 34221}
@@ -3732,9 +3734,8 @@ MonoBehaviour:
   - {fileID: 34521}
   - {fileID: 34541}
   _lights:
-  - {fileID: 33762}
   - {fileID: 33782}
-  _book: {fileID: 11400000, guid: 8d5d78e553585459b52cb0367c99bf0c, type: 2}
+  - {fileID: 33802}
 --- !u!114 &20055
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3751,6 +3752,7 @@ MonoBehaviour:
   _flash: {fileID: 4300000, guid: 378ebfc0fe2c520283168027730c43ef, type: 2}
   _glove: {fileID: 4300000, guid: 31a98c7ab0a15810a441c062750d71e3, type: 2}
   _handNet: {fileID: 4300000, guid: 48208388971b5a97aa75af4daabc467f, type: 2}
+  _sleeve: {fileID: 4300000, guid: 9cd576856a2959abb7cf60e6d743027f, type: 2}
   _paint: {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
   _bits:
   - {fileID: 4300000, guid: bc04894eed8153ea810c64323c293293, type: 2}
@@ -3763,26 +3765,6 @@ MonoBehaviour:
   - {fileID: 4300000, guid: 52d2d7ee8a095805ab754761ca359ddd, type: 2}
   - {fileID: 4300000, guid: 68a8f2f6682959a3ba4ed6c2f3a8c022, type: 2}
   - {fileID: 4300000, guid: 4d77f0fd2de75dbea622cf48fe9880eb, type: 2}
-  _sounds:
-  - {fileID: 8300000, guid: 09bca100baff563a92258f4faaf07d01, type: 3}
-  - {fileID: 8300000, guid: 330c7efc0f4a5ea692960bb7c27f91e7, type: 3}
-  - {fileID: 8300000, guid: 313277e522a6592eb7b613eb7134090c, type: 3}
-  - {fileID: 8300000, guid: 86459dfd11fb52c29457f66dad8f9c3d, type: 3}
-  - {fileID: 8300000, guid: 3d1f94f9ec275931ba6a19e705bd848e, type: 3}
-  - {fileID: 8300000, guid: a1d1f226fe1e5ccd9467005922f711a2, type: 3}
-  - {fileID: 8300000, guid: a9d4820afec852c4a62186e949022cb0, type: 3}
-  - {fileID: 8300000, guid: 6f8d759abfc658348b3a6f029ea67b7f, type: 3}
-  - {fileID: 8300000, guid: c651136204155e35a6bb93b65e5479b3, type: 3}
-  - {fileID: 8300000, guid: 988c310828bd5551b1a4431688e73a42, type: 3}
-  - {fileID: 8300000, guid: faa5835846fd580cba61c6ebf0cb6032, type: 3}
-  - {fileID: 8300000, guid: 179a9ead183759f78fb629be0290863c, type: 3}
-  - {fileID: 8300000, guid: cd825cbe485257f7914708478f727535, type: 3}
-  - {fileID: 8300000, guid: 73f758b61e9e5f049e7ff6ccac9c9256, type: 3}
-  - {fileID: 8300000, guid: 5eb382f1c63a5a2ab602ce57bc21b5e0, type: 3}
-  - {fileID: 8300000, guid: 50f7033c57955e388927819fdd842b91, type: 3}
-  - {fileID: 8300000, guid: ab9cc83e08f85f49958bd5f6e9a521c9, type: 3}
-  - {fileID: 8300000, guid: 006700954aca5805a097b19c19edbd46, type: 3}
-  - {fileID: 8300000, guid: 37331b1e51a85d70967aa8f4f62453d2, type: 3}
 --- !u!1 &49000
 GameObject:
   m_ObjectHideFlags: 0
@@ -5209,7 +5191,7 @@ GameObject:
   - component: {fileID: 20263}
   - component: {fileID: 20264}
   m_Layer: 0
-  m_Name: Police mailbox
+  m_Name: Police phone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5223,13 +5205,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 20260}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.25038, z: 0, w: 0.96814764}
-  m_LocalPosition: {x: 30, y: -0.34737, z: -38}
+  m_LocalRotation: {x: 0, y: -0.48480962, z: 0, w: 0.87461971}
+  m_LocalPosition: {x: -33.6, y: 0.1337863, z: 4.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10051}
-  m_LocalEulerAnglesHint: {x: 0, y: 29, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -58, z: 0}
 --- !u!33 &20262
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -5237,7 +5219,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 20260}
-  m_Mesh: {fileID: 4300000, guid: 7badb4bd8a8e5ad282b854bf928f7ddd, type: 2}
+  m_Mesh: {fileID: 4300000, guid: ad2f0cd9c2945098971eda9f578d4b78, type: 2}
 --- !u!23 &20263
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5306,8 +5288,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.88, y: 2.81, z: 1.01}
-  m_Center: {x: 0, y: 1.405, z: 0}
+  m_Size: {x: 0.81, y: 1.82, z: 0.65}
+  m_Center: {x: 0, y: 0.91, z: 0}
 --- !u!1 &20280
 GameObject:
   m_ObjectHideFlags: 0
@@ -7821,7 +7803,6 @@ MonoBehaviour:
   _targetId: 300001
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20840
 GameObject:
   m_ObjectHideFlags: 0
@@ -7951,7 +7932,6 @@ MonoBehaviour:
   _targetId: 300002
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20860
 GameObject:
   m_ObjectHideFlags: 0
@@ -8081,7 +8061,6 @@ MonoBehaviour:
   _targetId: 300003
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20880
 GameObject:
   m_ObjectHideFlags: 0
@@ -8211,7 +8190,6 @@ MonoBehaviour:
   _targetId: 300004
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20900
 GameObject:
   m_ObjectHideFlags: 0
@@ -8341,7 +8319,6 @@ MonoBehaviour:
   _targetId: 300005
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20920
 GameObject:
   m_ObjectHideFlags: 0
@@ -8471,7 +8448,6 @@ MonoBehaviour:
   _targetId: 300006
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20940
 GameObject:
   m_ObjectHideFlags: 0
@@ -8601,7 +8577,6 @@ MonoBehaviour:
   _targetId: 300007
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20960
 GameObject:
   m_ObjectHideFlags: 0
@@ -8731,7 +8706,6 @@ MonoBehaviour:
   _targetId: 300008
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &20980
 GameObject:
   m_ObjectHideFlags: 0
@@ -8861,7 +8835,6 @@ MonoBehaviour:
   _targetId: 300009
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &21000
 GameObject:
   m_ObjectHideFlags: 0
@@ -8991,7 +8964,6 @@ MonoBehaviour:
   _targetId: 300010
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Пень
-  _rule: 0
 --- !u!1 &21020
 GameObject:
   m_ObjectHideFlags: 0
@@ -9121,7 +9093,6 @@ MonoBehaviour:
   _targetId: 300011
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21040
 GameObject:
   m_ObjectHideFlags: 0
@@ -9251,7 +9222,6 @@ MonoBehaviour:
   _targetId: 300012
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21060
 GameObject:
   m_ObjectHideFlags: 0
@@ -9381,7 +9351,6 @@ MonoBehaviour:
   _targetId: 300013
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21080
 GameObject:
   m_ObjectHideFlags: 0
@@ -9511,7 +9480,6 @@ MonoBehaviour:
   _targetId: 300014
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21100
 GameObject:
   m_ObjectHideFlags: 0
@@ -9641,7 +9609,6 @@ MonoBehaviour:
   _targetId: 300015
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21120
 GameObject:
   m_ObjectHideFlags: 0
@@ -9771,7 +9738,6 @@ MonoBehaviour:
   _targetId: 300016
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21140
 GameObject:
   m_ObjectHideFlags: 0
@@ -9901,7 +9867,6 @@ MonoBehaviour:
   _targetId: 300017
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21160
 GameObject:
   m_ObjectHideFlags: 0
@@ -10031,7 +9996,6 @@ MonoBehaviour:
   _targetId: 300018
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бревно
-  _rule: 1
 --- !u!1 &21180
 GameObject:
   m_ObjectHideFlags: 0
@@ -10161,7 +10125,6 @@ MonoBehaviour:
   _targetId: 300019
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Поленница
-  _rule: 2
 --- !u!1 &21200
 GameObject:
   m_ObjectHideFlags: 0
@@ -10291,7 +10254,6 @@ MonoBehaviour:
   _targetId: 300020
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Поленница
-  _rule: 2
 --- !u!1 &21220
 GameObject:
   m_ObjectHideFlags: 0
@@ -10421,7 +10383,6 @@ MonoBehaviour:
   _targetId: 300021
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бочка
-  _rule: 3
 --- !u!1 &21240
 GameObject:
   m_ObjectHideFlags: 0
@@ -10551,7 +10512,6 @@ MonoBehaviour:
   _targetId: 300022
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бочка
-  _rule: 3
 --- !u!1 &21260
 GameObject:
   m_ObjectHideFlags: 0
@@ -10681,7 +10641,6 @@ MonoBehaviour:
   _targetId: 300023
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бочка
-  _rule: 3
 --- !u!1 &21280
 GameObject:
   m_ObjectHideFlags: 0
@@ -10811,7 +10770,6 @@ MonoBehaviour:
   _targetId: 300024
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бочка
-  _rule: 3
 --- !u!1 &21300
 GameObject:
   m_ObjectHideFlags: 0
@@ -10941,7 +10899,6 @@ MonoBehaviour:
   _targetId: 300025
   _skinMaterial: {fileID: 2100000, guid: a954bc1bab335cb5ba4ec9c193364f01, type: 2}
   _displayName: Тачка
-  _rule: 4
 --- !u!1 &21320
 GameObject:
   m_ObjectHideFlags: 0
@@ -11071,7 +11028,6 @@ MonoBehaviour:
   _targetId: 300026
   _skinMaterial: {fileID: 2100000, guid: a954bc1bab335cb5ba4ec9c193364f01, type: 2}
   _displayName: Тачка
-  _rule: 4
 --- !u!1 &21340
 GameObject:
   m_ObjectHideFlags: 0
@@ -11201,7 +11157,6 @@ MonoBehaviour:
   _targetId: 300027
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Телега
-  _rule: 5
 --- !u!1 &21360
 GameObject:
   m_ObjectHideFlags: 0
@@ -11331,7 +11286,6 @@ MonoBehaviour:
   _targetId: 300028
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Лодка
-  _rule: 6
 --- !u!1 &21380
 GameObject:
   m_ObjectHideFlags: 0
@@ -11461,7 +11415,6 @@ MonoBehaviour:
   _targetId: 300029
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21400
 GameObject:
   m_ObjectHideFlags: 0
@@ -11591,7 +11544,6 @@ MonoBehaviour:
   _targetId: 300030
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21420
 GameObject:
   m_ObjectHideFlags: 0
@@ -11721,7 +11673,6 @@ MonoBehaviour:
   _targetId: 300031
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21440
 GameObject:
   m_ObjectHideFlags: 0
@@ -11851,7 +11802,6 @@ MonoBehaviour:
   _targetId: 300032
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21460
 GameObject:
   m_ObjectHideFlags: 0
@@ -11981,7 +11931,6 @@ MonoBehaviour:
   _targetId: 300033
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21480
 GameObject:
   m_ObjectHideFlags: 0
@@ -12111,7 +12060,6 @@ MonoBehaviour:
   _targetId: 300034
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21500
 GameObject:
   m_ObjectHideFlags: 0
@@ -12241,7 +12189,6 @@ MonoBehaviour:
   _targetId: 300035
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21520
 GameObject:
   m_ObjectHideFlags: 0
@@ -12371,7 +12318,6 @@ MonoBehaviour:
   _targetId: 300036
   _skinMaterial: {fileID: 2100000, guid: a01eb7af4f235522b897fad31cccb647, type: 2}
   _displayName: Валун
-  _rule: 7
 --- !u!1 &21540
 GameObject:
   m_ObjectHideFlags: 0
@@ -12500,7 +12446,6 @@ MonoBehaviour:
   _targetId: 300037
   _skinMaterial: {fileID: 2100000, guid: 8951a0da839059658867efc25956fe03, type: 2}
   _displayName: Грибы
-  _rule: 8
 --- !u!1 &21560
 GameObject:
   m_ObjectHideFlags: 0
@@ -12629,7 +12574,6 @@ MonoBehaviour:
   _targetId: 300038
   _skinMaterial: {fileID: 2100000, guid: 8951a0da839059658867efc25956fe03, type: 2}
   _displayName: Грибы
-  _rule: 8
 --- !u!1 &21580
 GameObject:
   m_ObjectHideFlags: 0
@@ -12758,7 +12702,6 @@ MonoBehaviour:
   _targetId: 300039
   _skinMaterial: {fileID: 2100000, guid: 8951a0da839059658867efc25956fe03, type: 2}
   _displayName: Грибы
-  _rule: 8
 --- !u!1 &21600
 GameObject:
   m_ObjectHideFlags: 0
@@ -12887,7 +12830,6 @@ MonoBehaviour:
   _targetId: 300040
   _skinMaterial: {fileID: 2100000, guid: 8951a0da839059658867efc25956fe03, type: 2}
   _displayName: Грибы
-  _rule: 8
 --- !u!1 &21620
 GameObject:
   m_ObjectHideFlags: 0
@@ -13016,7 +12958,6 @@ MonoBehaviour:
   _targetId: 300041
   _skinMaterial: {fileID: 2100000, guid: 8951a0da839059658867efc25956fe03, type: 2}
   _displayName: Грибы
-  _rule: 8
 --- !u!1 &21640
 GameObject:
   m_ObjectHideFlags: 0
@@ -13145,7 +13086,6 @@ MonoBehaviour:
   _targetId: 300042
   _skinMaterial: {fileID: 2100000, guid: 18b4949a890d51af8a28eede4bf2a445, type: 2}
   _displayName: Стог
-  _rule: 9
 --- !u!1 &21660
 GameObject:
   m_ObjectHideFlags: 0
@@ -13274,7 +13214,6 @@ MonoBehaviour:
   _targetId: 300043
   _skinMaterial: {fileID: 2100000, guid: 18b4949a890d51af8a28eede4bf2a445, type: 2}
   _displayName: Стог
-  _rule: 9
 --- !u!1 &21680
 GameObject:
   m_ObjectHideFlags: 0
@@ -13403,7 +13342,6 @@ MonoBehaviour:
   _targetId: 300044
   _skinMaterial: {fileID: 2100000, guid: 18b4949a890d51af8a28eede4bf2a445, type: 2}
   _displayName: Стог
-  _rule: 9
 --- !u!1 &21700
 GameObject:
   m_ObjectHideFlags: 0
@@ -13646,7 +13584,6 @@ MonoBehaviour:
   _targetId: 300045
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21740
 GameObject:
   m_ObjectHideFlags: 0
@@ -13776,7 +13713,6 @@ MonoBehaviour:
   _targetId: 300046
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21760
 GameObject:
   m_ObjectHideFlags: 0
@@ -13906,7 +13842,6 @@ MonoBehaviour:
   _targetId: 300047
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21780
 GameObject:
   m_ObjectHideFlags: 0
@@ -14036,7 +13971,6 @@ MonoBehaviour:
   _targetId: 300048
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21800
 GameObject:
   m_ObjectHideFlags: 0
@@ -14166,7 +14100,6 @@ MonoBehaviour:
   _targetId: 300049
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21820
 GameObject:
   m_ObjectHideFlags: 0
@@ -14296,7 +14229,6 @@ MonoBehaviour:
   _targetId: 300050
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21840
 GameObject:
   m_ObjectHideFlags: 0
@@ -14426,7 +14358,6 @@ MonoBehaviour:
   _targetId: 300051
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21860
 GameObject:
   m_ObjectHideFlags: 0
@@ -14556,7 +14487,6 @@ MonoBehaviour:
   _targetId: 300052
   _skinMaterial: {fileID: 2100000, guid: 35261889feef52d7bb9e8b185df3848a, type: 2}
   _displayName: Берёза
-  _rule: 10
 --- !u!1 &21880
 GameObject:
   m_ObjectHideFlags: 0
@@ -14686,7 +14616,6 @@ MonoBehaviour:
   _targetId: 300053
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Ель
-  _rule: 11
 --- !u!1 &21900
 GameObject:
   m_ObjectHideFlags: 0
@@ -14816,7 +14745,6 @@ MonoBehaviour:
   _targetId: 300054
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Ель
-  _rule: 11
 --- !u!1 &21920
 GameObject:
   m_ObjectHideFlags: 0
@@ -14946,7 +14874,6 @@ MonoBehaviour:
   _targetId: 300055
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Ель
-  _rule: 11
 --- !u!1 &21940
 GameObject:
   m_ObjectHideFlags: 0
@@ -15076,7 +15003,6 @@ MonoBehaviour:
   _targetId: 300056
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Ель
-  _rule: 11
 --- !u!1 &21960
 GameObject:
   m_ObjectHideFlags: 0
@@ -15206,7 +15132,6 @@ MonoBehaviour:
   _targetId: 300057
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Ель
-  _rule: 11
 --- !u!1 &21980
 GameObject:
   m_ObjectHideFlags: 0
@@ -15336,7 +15261,6 @@ MonoBehaviour:
   _targetId: 300058
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Ель
-  _rule: 11
 --- !u!1 &22000
 GameObject:
   m_ObjectHideFlags: 0
@@ -15466,7 +15390,6 @@ MonoBehaviour:
   _targetId: 300059
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22020
 GameObject:
   m_ObjectHideFlags: 0
@@ -15596,7 +15519,6 @@ MonoBehaviour:
   _targetId: 300060
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22040
 GameObject:
   m_ObjectHideFlags: 0
@@ -15726,7 +15648,6 @@ MonoBehaviour:
   _targetId: 300061
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22060
 GameObject:
   m_ObjectHideFlags: 0
@@ -15856,7 +15777,6 @@ MonoBehaviour:
   _targetId: 300062
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22080
 GameObject:
   m_ObjectHideFlags: 0
@@ -15986,7 +15906,6 @@ MonoBehaviour:
   _targetId: 300063
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22100
 GameObject:
   m_ObjectHideFlags: 0
@@ -16116,7 +16035,6 @@ MonoBehaviour:
   _targetId: 300064
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22120
 GameObject:
   m_ObjectHideFlags: 0
@@ -16246,7 +16164,6 @@ MonoBehaviour:
   _targetId: 300065
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22140
 GameObject:
   m_ObjectHideFlags: 0
@@ -16376,7 +16293,6 @@ MonoBehaviour:
   _targetId: 300066
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22160
 GameObject:
   m_ObjectHideFlags: 0
@@ -16506,7 +16422,6 @@ MonoBehaviour:
   _targetId: 300067
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22180
 GameObject:
   m_ObjectHideFlags: 0
@@ -16636,7 +16551,6 @@ MonoBehaviour:
   _targetId: 300068
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22200
 GameObject:
   m_ObjectHideFlags: 0
@@ -16766,7 +16680,6 @@ MonoBehaviour:
   _targetId: 300069
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22220
 GameObject:
   m_ObjectHideFlags: 0
@@ -16896,7 +16809,6 @@ MonoBehaviour:
   _targetId: 300070
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22240
 GameObject:
   m_ObjectHideFlags: 0
@@ -17026,7 +16938,6 @@ MonoBehaviour:
   _targetId: 300071
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22260
 GameObject:
   m_ObjectHideFlags: 0
@@ -17156,7 +17067,6 @@ MonoBehaviour:
   _targetId: 300072
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22280
 GameObject:
   m_ObjectHideFlags: 0
@@ -17286,7 +17196,6 @@ MonoBehaviour:
   _targetId: 300073
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22300
 GameObject:
   m_ObjectHideFlags: 0
@@ -17416,7 +17325,6 @@ MonoBehaviour:
   _targetId: 300074
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22320
 GameObject:
   m_ObjectHideFlags: 0
@@ -17546,7 +17454,6 @@ MonoBehaviour:
   _targetId: 300075
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22340
 GameObject:
   m_ObjectHideFlags: 0
@@ -17676,7 +17583,6 @@ MonoBehaviour:
   _targetId: 300076
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22360
 GameObject:
   m_ObjectHideFlags: 0
@@ -17806,7 +17712,6 @@ MonoBehaviour:
   _targetId: 300077
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22380
 GameObject:
   m_ObjectHideFlags: 0
@@ -17936,7 +17841,6 @@ MonoBehaviour:
   _targetId: 300078
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22400
 GameObject:
   m_ObjectHideFlags: 0
@@ -18066,7 +17970,6 @@ MonoBehaviour:
   _targetId: 300079
   _skinMaterial: {fileID: 2100000, guid: 3a40e942ad4d53eba1cf1acb020644e9, type: 2}
   _displayName: Дерево
-  _rule: 12
 --- !u!1 &22420
 GameObject:
   m_ObjectHideFlags: 0
@@ -18195,7 +18098,6 @@ MonoBehaviour:
   _targetId: 300080
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22440
 GameObject:
   m_ObjectHideFlags: 0
@@ -18324,7 +18226,6 @@ MonoBehaviour:
   _targetId: 300081
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22460
 GameObject:
   m_ObjectHideFlags: 0
@@ -18453,7 +18354,6 @@ MonoBehaviour:
   _targetId: 300082
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22480
 GameObject:
   m_ObjectHideFlags: 0
@@ -18582,7 +18482,6 @@ MonoBehaviour:
   _targetId: 300083
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22500
 GameObject:
   m_ObjectHideFlags: 0
@@ -18711,7 +18610,6 @@ MonoBehaviour:
   _targetId: 300084
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22520
 GameObject:
   m_ObjectHideFlags: 0
@@ -18840,7 +18738,6 @@ MonoBehaviour:
   _targetId: 300085
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22540
 GameObject:
   m_ObjectHideFlags: 0
@@ -18969,7 +18866,6 @@ MonoBehaviour:
   _targetId: 300086
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22560
 GameObject:
   m_ObjectHideFlags: 0
@@ -19098,7 +18994,6 @@ MonoBehaviour:
   _targetId: 300087
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22580
 GameObject:
   m_ObjectHideFlags: 0
@@ -19227,7 +19122,6 @@ MonoBehaviour:
   _targetId: 300088
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22600
 GameObject:
   m_ObjectHideFlags: 0
@@ -19356,7 +19250,6 @@ MonoBehaviour:
   _targetId: 300089
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22620
 GameObject:
   m_ObjectHideFlags: 0
@@ -19485,7 +19378,6 @@ MonoBehaviour:
   _targetId: 300090
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22640
 GameObject:
   m_ObjectHideFlags: 0
@@ -19614,7 +19506,6 @@ MonoBehaviour:
   _targetId: 300091
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22660
 GameObject:
   m_ObjectHideFlags: 0
@@ -19743,7 +19634,6 @@ MonoBehaviour:
   _targetId: 300092
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22680
 GameObject:
   m_ObjectHideFlags: 0
@@ -19872,7 +19762,6 @@ MonoBehaviour:
   _targetId: 300093
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22700
 GameObject:
   m_ObjectHideFlags: 0
@@ -20001,7 +19890,6 @@ MonoBehaviour:
   _targetId: 300094
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22720
 GameObject:
   m_ObjectHideFlags: 0
@@ -20130,7 +20018,6 @@ MonoBehaviour:
   _targetId: 300095
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22740
 GameObject:
   m_ObjectHideFlags: 0
@@ -20259,7 +20146,6 @@ MonoBehaviour:
   _targetId: 300096
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22760
 GameObject:
   m_ObjectHideFlags: 0
@@ -20388,7 +20274,6 @@ MonoBehaviour:
   _targetId: 300097
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22780
 GameObject:
   m_ObjectHideFlags: 0
@@ -20517,7 +20402,6 @@ MonoBehaviour:
   _targetId: 300098
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22800
 GameObject:
   m_ObjectHideFlags: 0
@@ -20646,7 +20530,6 @@ MonoBehaviour:
   _targetId: 300099
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22820
 GameObject:
   m_ObjectHideFlags: 0
@@ -20775,7 +20658,6 @@ MonoBehaviour:
   _targetId: 300100
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22840
 GameObject:
   m_ObjectHideFlags: 0
@@ -20904,7 +20786,6 @@ MonoBehaviour:
   _targetId: 300101
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22860
 GameObject:
   m_ObjectHideFlags: 0
@@ -21033,7 +20914,6 @@ MonoBehaviour:
   _targetId: 300102
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22880
 GameObject:
   m_ObjectHideFlags: 0
@@ -21162,7 +21042,6 @@ MonoBehaviour:
   _targetId: 300103
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22900
 GameObject:
   m_ObjectHideFlags: 0
@@ -21291,7 +21170,6 @@ MonoBehaviour:
   _targetId: 300104
   _skinMaterial: {fileID: 2100000, guid: fd4ed973ffd654869692c76e72192348, type: 2}
   _displayName: Куст
-  _rule: 13
 --- !u!1 &22920
 GameObject:
   m_ObjectHideFlags: 0
@@ -63376,7 +63254,7 @@ GameObject:
   m_Component:
   - component: {fileID: 32881}
   m_Layer: 0
-  m_Name: Patrol_06_Mailbox
+  m_Name: Patrol_06_SouthGate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64295,13 +64173,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 33261}
-  - component: {fileID: 33262}
-  - component: {fileID: 33263}
-  - component: {fileID: 33264}
-  - component: {fileID: 33265}
-  - component: {fileID: 33266}
   m_Layer: 0
-  m_Name: CanvasTent3
+  m_Name: Spot West bank
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64315,133 +64188,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33260}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.35836795, z: 0, w: 0.93358043}
-  m_LocalPosition: {x: 13, y: 0.03663448, z: -20}
+  m_LocalRotation: {x: 0, y: 0.3007058, z: 0, w: 0.95371695}
+  m_LocalPosition: {x: -17, y: -0.1698462, z: -9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10251}
-  m_LocalEulerAnglesHint: {x: 0, y: -42, z: 0}
---- !u!33 &33262
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33260}
-  m_Mesh: {fileID: 4300000, guid: 9eb1455b067f503caf49d115bdc1d0e9, type: 2}
---- !u!23 &33263
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33260}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &33264
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33260}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.07, y: 2.1, z: 3.79}
-  m_Center: {x: -1.384, y: 0.999, z: 0}
---- !u!65 &33265
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33260}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.07, y: 2.1, z: 3.79}
-  m_Center: {x: 1.384, y: 0.999, z: 0}
---- !u!65 &33266
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33260}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 3.8, y: 2.1, z: 0.17}
-  m_Center: {x: 0, y: 1, z: 1.78}
+  m_Father: {fileID: 10261}
+  m_LocalEulerAnglesHint: {x: 0, y: 35, z: 0}
 --- !u!1 &33280
 GameObject:
   m_ObjectHideFlags: 0
@@ -64451,10 +64204,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 33281}
-  - component: {fileID: 33282}
-  - component: {fileID: 33283}
   m_Layer: 0
-  m_Name: Police ring
+  m_Name: Spot East hill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64468,70 +64219,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33280}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 18}
+  m_LocalRotation: {x: 0, y: 0.21643961, z: 0, w: 0.97629601}
+  m_LocalPosition: {x: 34, y: -0.2730011, z: 16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10241}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &33282
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33280}
-  m_Mesh: {fileID: 4300000, guid: 4e5ba140d5e85b50b740e3adfb9f98aa, type: 2}
---- !u!23 &33283
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33280}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
+  m_Father: {fileID: 10261}
+  m_LocalEulerAnglesHint: {x: 0, y: 25, z: 0}
 --- !u!1 &33300
 GameObject:
   m_ObjectHideFlags: 0
@@ -64541,10 +64235,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 33301}
-  - component: {fileID: 33302}
-  - component: {fileID: 33303}
   m_Layer: 0
-  m_Name: Golden bait
+  m_Name: Spot Pines
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64558,70 +64250,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33300}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2, y: 0, z: 18}
+  m_LocalRotation: {x: 0, y: 0.38268343, z: 0, w: 0.92387953}
+  m_LocalPosition: {x: 40, y: 0.1457563, z: -19}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10241}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &33302
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33300}
-  m_Mesh: {fileID: 4300000, guid: 5955feac5f2f5bcdaa0bb857ef3b27ed, type: 2}
---- !u!23 &33303
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33300}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
+  m_Father: {fileID: 10261}
+  m_LocalEulerAnglesHint: {x: 0, y: 45, z: 0}
 --- !u!1 &33320
 GameObject:
   m_ObjectHideFlags: 0
@@ -64631,10 +64266,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 33321}
-  - component: {fileID: 33322}
-  - component: {fileID: 33323}
   m_Layer: 0
-  m_Name: Apple
+  m_Name: Spot North woods
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64648,70 +64281,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33320}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -16, z: 0}
+  m_LocalRotation: {x: 0, y: -0.25881905, z: 0, w: 0.96592583}
+  m_LocalPosition: {x: -22, y: -0.3089292, z: 25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10261}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &33322
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33320}
-  m_Mesh: {fileID: 4300000, guid: 6cce86301eda54798302ddaa0c8e6cfe, type: 2}
---- !u!23 &33323
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33320}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -30, z: 0}
 --- !u!1 &33340
 GameObject:
   m_ObjectHideFlags: 0
@@ -64724,7 +64300,7 @@ GameObject:
   - component: {fileID: 33342}
   - component: {fileID: 33343}
   m_Layer: 0
-  m_Name: Carrot
+  m_Name: Apple
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64743,7 +64319,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10261}
+  m_Father: {fileID: 10271}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33342
 MeshFilter:
@@ -64752,7 +64328,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33340}
-  m_Mesh: {fileID: 4300000, guid: 97c470f50687500a93e6a772464c3265, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 6cce86301eda54798302ddaa0c8e6cfe, type: 2}
 --- !u!23 &33343
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -64814,7 +64390,7 @@ GameObject:
   - component: {fileID: 33362}
   - component: {fileID: 33363}
   m_Layer: 0
-  m_Name: Bread
+  m_Name: Carrot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64833,7 +64409,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10261}
+  m_Father: {fileID: 10271}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33362
 MeshFilter:
@@ -64842,7 +64418,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33360}
-  m_Mesh: {fileID: 4300000, guid: 3b7977cb13cd51ccb348777542d7ebb0, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 97c470f50687500a93e6a772464c3265, type: 2}
 --- !u!23 &33363
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -64903,9 +64479,8 @@ GameObject:
   - component: {fileID: 33381}
   - component: {fileID: 33382}
   - component: {fileID: 33383}
-  - component: {fileID: 33384}
   m_Layer: 0
-  m_Name: Porch steps
+  m_Name: Bread
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64920,125 +64495,29 @@ Transform:
   m_GameObject: {fileID: 33380}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 25}
+  m_LocalPosition: {x: 0, y: -16, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10271}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &33382
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33380}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.29, y: 0.12, z: 0.5}
-  m_Center: {x: 0, y: 0.24, z: -2.08}
---- !u!65 &33383
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33380}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.29, y: 0.12, z: 0.5}
-  m_Center: {x: 0, y: 0.14, z: -2.58}
---- !u!65 &33384
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33380}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.29, y: 0.12, z: 0.5}
-  m_Center: {x: 0, y: 0.04, z: -3.08}
---- !u!1 &33400
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 33401}
-  - component: {fileID: 33402}
-  - component: {fileID: 33403}
-  m_Layer: 0
-  m_Name: Lodge planks and rafters
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &33401
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33400}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.3, z: 23.65}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 10271}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &33402
+--- !u!33 &33382
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33400}
-  m_Mesh: {fileID: 4300000, guid: 214a0918ca2350388173b1c3aa9e8bb7, type: 2}
---- !u!23 &33403
+  m_GameObject: {fileID: 33380}
+  m_Mesh: {fileID: 4300000, guid: 3b7977cb13cd51ccb348777542d7ebb0, type: 2}
+--- !u!23 &33383
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33400}
+  m_GameObject: {fileID: 33380}
   m_Enabled: 1
-  m_CastShadows: 1
+  m_CastShadows: 0
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -65079,6 +64558,103 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &33400
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 33401}
+  - component: {fileID: 33402}
+  - component: {fileID: 33403}
+  - component: {fileID: 33404}
+  m_Layer: 0
+  m_Name: Porch steps
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &33401
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33400}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 10281}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &33402
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33400}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.29, y: 0.12, z: 0.5}
+  m_Center: {x: 0, y: 0.24, z: -2.08}
+--- !u!65 &33403
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33400}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.29, y: 0.12, z: 0.5}
+  m_Center: {x: 0, y: 0.14, z: -2.58}
+--- !u!65 &33404
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33400}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.29, y: 0.12, z: 0.5}
+  m_Center: {x: 0, y: 0.04, z: -3.08}
 --- !u!1 &33420
 GameObject:
   m_ObjectHideFlags: 0
@@ -65091,7 +64667,7 @@ GameObject:
   - component: {fileID: 33422}
   - component: {fileID: 33423}
   m_Layer: 0
-  m_Name: Woven trail rug
+  m_Name: Lodge planks and rafters
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65106,11 +64682,11 @@ Transform:
   m_GameObject: {fileID: 33420}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.16, y: 0.3, z: 26.254}
+  m_LocalPosition: {x: 0, y: 0.3, z: 23.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33422
 MeshFilter:
@@ -65119,7 +64695,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33420}
-  m_Mesh: {fileID: 4300000, guid: 3720dee680c950c68c3049c06ac718f7, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 214a0918ca2350388173b1c3aa9e8bb7, type: 2}
 --- !u!23 &33423
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65180,10 +64756,8 @@ GameObject:
   - component: {fileID: 33441}
   - component: {fileID: 33442}
   - component: {fileID: 33443}
-  - component: {fileID: 33444}
-  - component: {fileID: 33445}
   m_Layer: 0
-  m_Name: Bunk with wool blanket
+  m_Name: Woven trail rug
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65198,11 +64772,11 @@ Transform:
   m_GameObject: {fileID: 33440}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.87, y: 0.3, z: 26.072}
+  m_LocalPosition: {x: 0.16, y: 0.3, z: 26.254}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33442
 MeshFilter:
@@ -65211,7 +64785,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33440}
-  m_Mesh: {fileID: 4300000, guid: 50855273f5705b0fa336a2892fd97082, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 3720dee680c950c68c3049c06ac718f7, type: 2}
 --- !u!23 &33443
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65261,43 +64835,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &33444
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33440}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.28, y: 0.648, z: 2.23}
-  m_Center: {x: 0, y: 0.324, z: 0}
---- !u!114 &33445
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33440}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
-  _targetId: 300105
-  _skinMaterial: {fileID: 2100000, guid: 4101f017da6355f08cf40941175eb69f, type: 2}
-  _displayName: Плед
-  _rule: 14
 --- !u!1 &33460
 GameObject:
   m_ObjectHideFlags: 0
@@ -65312,7 +64849,7 @@ GameObject:
   - component: {fileID: 33464}
   - component: {fileID: 33465}
   m_Layer: 0
-  m_Name: Cast iron stove and kettle
+  m_Name: Bunk with wool blanket
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65327,11 +64864,11 @@ Transform:
   m_GameObject: {fileID: 33460}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.823, y: 0.3, z: 28.01}
+  m_LocalPosition: {x: -1.87, y: 0.3, z: 26.072}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33462
 MeshFilter:
@@ -65340,7 +64877,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33460}
-  m_Mesh: {fileID: 4300000, guid: 3eb6bdf8668f5ecca6ad9961b14673e7, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 50855273f5705b0fa336a2892fd97082, type: 2}
 --- !u!23 &33463
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65409,8 +64946,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.64, y: 1.34, z: 1.31}
-  m_Center: {x: 0.087, y: 0.67, z: 0}
+  m_Size: {x: 1.28, y: 0.648, z: 2.23}
+  m_Center: {x: 0, y: 0.324, z: 0}
 --- !u!114 &33465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65423,10 +64960,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
-  _targetId: 300106
-  _skinMaterial: {fileID: 2100000, guid: 47d1b49b9d37503ab81d98765224e971, type: 2}
-  _displayName: Печь
-  _rule: 15
+  _targetId: 300105
+  _skinMaterial: {fileID: 2100000, guid: 4101f017da6355f08cf40941175eb69f, type: 2}
+  _displayName: Плед
 --- !u!1 &33480
 GameObject:
   m_ObjectHideFlags: 0
@@ -65438,8 +64974,10 @@ GameObject:
   - component: {fileID: 33481}
   - component: {fileID: 33482}
   - component: {fileID: 33483}
+  - component: {fileID: 33484}
+  - component: {fileID: 33485}
   m_Layer: 0
-  m_Name: Pinned case map
+  m_Name: Cast iron stove and kettle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65454,11 +64992,11 @@ Transform:
   m_GameObject: {fileID: 33480}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.035, y: 0.3, z: 28.638}
+  m_LocalPosition: {x: -1.823, y: 0.3, z: 28.01}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33482
 MeshFilter:
@@ -65467,7 +65005,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33480}
-  m_Mesh: {fileID: 4300000, guid: 0ea7c96d93ac5104a600dd755840bb88, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 3eb6bdf8668f5ecca6ad9961b14673e7, type: 2}
 --- !u!23 &33483
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65517,6 +65055,42 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &33484
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33480}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.64, y: 1.34, z: 1.31}
+  m_Center: {x: 0.087, y: 0.67, z: 0}
+--- !u!114 &33485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
+  _targetId: 300106
+  _skinMaterial: {fileID: 2100000, guid: 47d1b49b9d37503ab81d98765224e971, type: 2}
+  _displayName: Печь
 --- !u!1 &33500
 GameObject:
   m_ObjectHideFlags: 0
@@ -65528,10 +65102,8 @@ GameObject:
   - component: {fileID: 33501}
   - component: {fileID: 33502}
   - component: {fileID: 33503}
-  - component: {fileID: 33504}
-  - component: {fileID: 33505}
   m_Layer: 0
-  m_Name: Writing desk and journal
+  m_Name: Pinned case map
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65546,11 +65118,11 @@ Transform:
   m_GameObject: {fileID: 33500}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.086, y: 0.3, z: 28.063}
+  m_LocalPosition: {x: 0.035, y: 0.3, z: 28.638}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33502
 MeshFilter:
@@ -65559,7 +65131,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33500}
-  m_Mesh: {fileID: 4300000, guid: 85bdef9ece715b74a6b1022da2443bb6, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 0ea7c96d93ac5104a600dd755840bb88, type: 2}
 --- !u!23 &33503
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65609,48 +65181,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &33504
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33500}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.94, y: 0.912, z: 0.907}
-  m_Center: {x: 0, y: 0.456, z: 0}
---- !u!65 &33505
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33500}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.44, y: 0.598, z: 0.369}
-  m_Center: {x: -0.697, y: 1.205, z: 0.12}
 --- !u!1 &33520
 GameObject:
   m_ObjectHideFlags: 0
@@ -65665,7 +65195,7 @@ GameObject:
   - component: {fileID: 33524}
   - component: {fileID: 33525}
   m_Layer: 0
-  m_Name: Round stool
+  m_Name: Writing desk and journal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65680,11 +65210,11 @@ Transform:
   m_GameObject: {fileID: 33520}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.442, y: 0.3, z: 27.185}
+  m_LocalPosition: {x: 0.086, y: 0.3, z: 28.063}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33522
 MeshFilter:
@@ -65693,7 +65223,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33520}
-  m_Mesh: {fileID: 4300000, guid: ec16a9b1b8ce5e6da4027c2f9662480c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 85bdef9ece715b74a6b1022da2443bb6, type: 2}
 --- !u!23 &33523
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65762,24 +65292,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.495, y: 0.562, z: 0.495}
-  m_Center: {x: 0, y: 0.281, z: 0}
---- !u!114 &33525
-MonoBehaviour:
+  m_Size: {x: 1.94, y: 0.912, z: 0.907}
+  m_Center: {x: 0, y: 0.456, z: 0}
+--- !u!65 &33525
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33520}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
-  _targetId: 300107
-  _skinMaterial: {fileID: 2100000, guid: 753192e64b325a3ba2568953689028d3, type: 2}
-  _displayName: Табурет
-  _rule: 16
+  serializedVersion: 3
+  m_Size: {x: 0.44, y: 0.598, z: 0.369}
+  m_Center: {x: -0.697, y: 1.205, z: 0.12}
 --- !u!1 &33540
 GameObject:
   m_ObjectHideFlags: 0
@@ -65792,8 +65327,9 @@ GameObject:
   - component: {fileID: 33542}
   - component: {fileID: 33543}
   - component: {fileID: 33544}
+  - component: {fileID: 33545}
   m_Layer: 0
-  m_Name: Field library and jars
+  m_Name: Round stool
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65808,11 +65344,11 @@ Transform:
   m_GameObject: {fileID: 33540}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.843, y: 0.3, z: 28.344}
+  m_LocalPosition: {x: 0.442, y: 0.3, z: 27.185}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33542
 MeshFilter:
@@ -65821,7 +65357,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33540}
-  m_Mesh: {fileID: 4300000, guid: 5733c351e18c54dbb6b7e9c67d1f50e7, type: 2}
+  m_Mesh: {fileID: 4300000, guid: ec16a9b1b8ce5e6da4027c2f9662480c, type: 2}
 --- !u!23 &33543
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -65890,8 +65426,23 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.49, y: 2.496, z: 0.561}
-  m_Center: {x: 0, y: 1.248, z: 0}
+  m_Size: {x: 0.495, y: 0.562, z: 0.495}
+  m_Center: {x: 0, y: 0.281, z: 0}
+--- !u!114 &33545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
+  _targetId: 300107
+  _skinMaterial: {fileID: 2100000, guid: 753192e64b325a3ba2568953689028d3, type: 2}
+  _displayName: Табурет
 --- !u!1 &33560
 GameObject:
   m_ObjectHideFlags: 0
@@ -65904,9 +65455,8 @@ GameObject:
   - component: {fileID: 33562}
   - component: {fileID: 33563}
   - component: {fileID: 33564}
-  - component: {fileID: 33565}
   m_Layer: 0
-  m_Name: Oak trunk and binoculars
+  m_Name: Field library and jars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65920,13 +65470,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33560}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.70710678, z: 0, w: 0.70710678}
-  m_LocalPosition: {x: 2.119, y: 0.3, z: 24.769}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.843, y: 0.3, z: 28.344}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+  m_Father: {fileID: 10281}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33562
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -65934,7 +65484,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33560}
-  m_Mesh: {fileID: 4300000, guid: 4bd077b49ff95158861ea3762f90e685, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 5733c351e18c54dbb6b7e9c67d1f50e7, type: 2}
 --- !u!23 &33563
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66003,24 +65553,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.32, y: 0.878, z: 0.752}
-  m_Center: {x: 0, y: 0.439, z: 0}
---- !u!114 &33565
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33560}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
-  _targetId: 300108
-  _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
-  _displayName: Сундук
-  _rule: 17
+  m_Size: {x: 1.49, y: 2.496, z: 0.561}
+  m_Center: {x: 0, y: 1.248, z: 0}
 --- !u!1 &33580
 GameObject:
   m_ObjectHideFlags: 0
@@ -66032,8 +65566,10 @@ GameObject:
   - component: {fileID: 33581}
   - component: {fileID: 33582}
   - component: {fileID: 33583}
+  - component: {fileID: 33584}
+  - component: {fileID: 33585}
   m_Layer: 0
-  m_Name: Curtain and herb pot
+  m_Name: Oak trunk and binoculars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66048,11 +65584,11 @@ Transform:
   m_GameObject: {fileID: 33580}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.70710678, z: 0, w: 0.70710678}
-  m_LocalPosition: {x: 2.522, y: 0.3, z: 26.649}
+  m_LocalPosition: {x: 2.119, y: 0.3, z: 24.769}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!33 &33582
 MeshFilter:
@@ -66061,7 +65597,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33580}
-  m_Mesh: {fileID: 4300000, guid: 603b24b070125bd6b9b16bd3a652872a, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 4bd077b49ff95158861ea3762f90e685, type: 2}
 --- !u!23 &33583
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66111,6 +65647,42 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &33584
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33580}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.32, y: 0.878, z: 0.752}
+  m_Center: {x: 0, y: 0.439, z: 0}
+--- !u!114 &33585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ac3a74da111ad243a0cc7f514df3f66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camouflage.MaskTarget
+  _targetId: 300108
+  _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
+  _displayName: Сундук
 --- !u!1 &33600
 GameObject:
   m_ObjectHideFlags: 0
@@ -66123,7 +65695,7 @@ GameObject:
   - component: {fileID: 33602}
   - component: {fileID: 33603}
   m_Layer: 0
-  m_Name: Hunter coat and hat
+  m_Name: Curtain and herb pot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66137,13 +65709,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33600}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: -1.95, y: 0.3, z: 22.71}
+  m_LocalRotation: {x: 0, y: 0.70710678, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: 2.522, y: 0.3, z: 26.649}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
-  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
+  m_Father: {fileID: 10281}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!33 &33602
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -66151,7 +65723,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33600}
-  m_Mesh: {fileID: 4300000, guid: e8f345be0dd85827a4f5448325dc9d18, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 603b24b070125bd6b9b16bd3a652872a, type: 2}
 --- !u!23 &33603
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66213,7 +65785,7 @@ GameObject:
   - component: {fileID: 33622}
   - component: {fileID: 33623}
   m_Layer: 0
-  m_Name: Brass wall clock
+  m_Name: Hunter coat and hat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66228,11 +65800,11 @@ Transform:
   m_GameObject: {fileID: 33620}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
-  m_LocalPosition: {x: 1.84, y: 2.264, z: 23.086}
+  m_LocalPosition: {x: -1.95, y: 0.3, z: 22.71}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!33 &33622
 MeshFilter:
@@ -66241,7 +65813,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33620}
-  m_Mesh: {fileID: 4300000, guid: 7d87b5e03697556bae4f7fdf2d36a77d, type: 2}
+  m_Mesh: {fileID: 4300000, guid: e8f345be0dd85827a4f5448325dc9d18, type: 2}
 --- !u!23 &33623
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66303,7 +65875,7 @@ GameObject:
   - component: {fileID: 33642}
   - component: {fileID: 33643}
   m_Layer: 0
-  m_Name: Forest keepsakes
+  m_Name: Brass wall clock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66317,13 +65889,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33640}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.70710678, z: 0, w: 0.70710678}
-  m_LocalPosition: {x: -2.51, y: 0.3, z: 25.946}
+  m_LocalRotation: {x: 0, y: -1, z: 0, w: 6.123234e-17}
+  m_LocalPosition: {x: 1.84, y: 2.264, z: 23.086}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_Father: {fileID: 10281}
+  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!33 &33642
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -66331,7 +65903,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33640}
-  m_Mesh: {fileID: 4300000, guid: ab4c29fe0f0e53c48c5d2a57fa55e791, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 7d87b5e03697556bae4f7fdf2d36a77d, type: 2}
 --- !u!23 &33643
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66393,7 +65965,7 @@ GameObject:
   - component: {fileID: 33662}
   - component: {fileID: 33663}
   m_Layer: 0
-  m_Name: Opaline ceiling lamp
+  m_Name: Forest keepsakes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66407,13 +65979,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33660}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.14, y: 0.3, z: 26.176}
+  m_LocalRotation: {x: 0, y: -0.70710678, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: -2.51, y: 0.3, z: 25.946}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Father: {fileID: 10281}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!33 &33662
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -66421,7 +65993,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33660}
-  m_Mesh: {fileID: 4300000, guid: 156c4fb8e7d356c3a699e221f4833bf0, type: 2}
+  m_Mesh: {fileID: 4300000, guid: ab4c29fe0f0e53c48c5d2a57fa55e791, type: 2}
 --- !u!23 &33663
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66482,9 +66054,8 @@ GameObject:
   - component: {fileID: 33681}
   - component: {fileID: 33682}
   - component: {fileID: 33683}
-  - component: {fileID: 33684}
   m_Layer: 0
-  m_Name: Cabin Door
+  m_Name: Opaline ceiling lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66499,11 +66070,11 @@ Transform:
   m_GameObject: {fileID: 33680}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.91, y: 0.3, z: 23.65}
+  m_LocalPosition: {x: 0.14, y: 0.3, z: 26.176}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10271}
+  m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &33682
 MeshFilter:
@@ -66512,7 +66083,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33680}
-  m_Mesh: {fileID: 4300000, guid: b85c81c2ccc9548aa67631010aa8bda9, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 156c4fb8e7d356c3a699e221f4833bf0, type: 2}
 --- !u!23 &33683
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66562,27 +66133,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &33684
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 33680}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.82, y: 2.32, z: 0.204}
-  m_Center: {x: 0.91, y: 1.17, z: 0}
 --- !u!1 &33700
 GameObject:
   m_ObjectHideFlags: 0
@@ -66594,8 +66144,9 @@ GameObject:
   - component: {fileID: 33701}
   - component: {fileID: 33702}
   - component: {fileID: 33703}
+  - component: {fileID: 33704}
   m_Layer: 0
-  m_Name: Firelight
+  m_Name: Cabin Door
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66610,106 +66161,90 @@ Transform:
   m_GameObject: {fileID: 33700}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.05, z: 18}
+  m_LocalPosition: {x: -0.91, y: 0.3, z: 23.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &33702
-Light:
+--- !u!33 &33702
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33700}
+  m_Mesh: {fileID: 4300000, guid: b85c81c2ccc9548aa67631010aa8bda9, type: 2}
+--- !u!23 &33703
+MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33700}
   m_Enabled: 1
-  serializedVersion: 13
-  m_Type: 2
-  m_Color: {r: 1, g: 0.465, b: 0.143, a: 1}
-  m_Intensity: 3.12
-  m_Range: 6.35
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize2D: {x: 0.5, y: 0.5}
-  m_Shadows:
-    m_Type: 0
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShapeRadius: 0.025
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!114 &33703
-MonoBehaviour:
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 89cf8c9a97025b0ba394aeedd257dd9c, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &33704
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 33700}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
-  m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 0
-  m_RenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_ShadowRenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_Version: 4
-  m_LightLayerMask: 1
-  m_ShadowLayerMask: 1
-  m_RenderingLayers: 1
-  m_ShadowRenderingLayers: 1
+  serializedVersion: 3
+  m_Size: {x: 1.82, y: 2.32, z: 0.204}
+  m_Center: {x: 0.91, y: 1.17, z: 0}
 --- !u!1 &33720
 GameObject:
   m_ObjectHideFlags: 0
@@ -66722,7 +66257,7 @@ GameObject:
   - component: {fileID: 33722}
   - component: {fileID: 33723}
   m_Layer: 0
-  m_Name: Porch lantern
+  m_Name: Firelight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66737,11 +66272,11 @@ Transform:
   m_GameObject: {fileID: 33720}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.11, y: 2.025, z: 22.05}
+  m_LocalPosition: {x: 0, y: 1.05, z: 18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33722
 Light:
@@ -66753,9 +66288,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.638, b: 0.242, a: 1}
-  m_Intensity: 1.54
-  m_Range: 3.54
+  m_Color: {r: 1, g: 0.465, b: 0.143, a: 1}
+  m_Intensity: 3.12
+  m_Range: 6.35
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -66849,7 +66384,7 @@ GameObject:
   - component: {fileID: 33742}
   - component: {fileID: 33743}
   m_Layer: 0
-  m_Name: Hearth
+  m_Name: Porch lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66864,11 +66399,11 @@ Transform:
   m_GameObject: {fileID: 33740}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.82, y: 1.07, z: 27.18}
+  m_LocalPosition: {x: 1.11, y: 2.025, z: 22.05}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33742
 Light:
@@ -66880,9 +66415,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.411, b: 0.109, a: 1}
-  m_Intensity: 1.64
-  m_Range: 2.48
+  m_Color: {r: 1, g: 0.638, b: 0.242, a: 1}
+  m_Intensity: 1.54
+  m_Range: 3.54
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -66976,7 +66511,7 @@ GameObject:
   - component: {fileID: 33762}
   - component: {fileID: 33763}
   m_Layer: 0
-  m_Name: Opaline pendant
+  m_Name: Hearth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66991,11 +66526,11 @@ Transform:
   m_GameObject: {fileID: 33760}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.14, y: 2.66, z: 26.176}
+  m_LocalPosition: {x: -1.82, y: 1.07, z: 27.18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33762
 Light:
@@ -67007,9 +66542,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.794, b: 0.487, a: 1}
-  m_Intensity: 2.69
-  m_Range: 4.27
+  m_Color: {r: 1, g: 0.411, b: 0.109, a: 1}
+  m_Intensity: 1.64
+  m_Range: 2.48
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -67103,7 +66638,7 @@ GameObject:
   - component: {fileID: 33782}
   - component: {fileID: 33783}
   m_Layer: 0
-  m_Name: Desk lamp
+  m_Name: Opaline pendant
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67118,11 +66653,11 @@ Transform:
   m_GameObject: {fileID: 33780}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.557, y: 1.582, z: 28.015}
+  m_LocalPosition: {x: 0.14, y: 2.66, z: 26.176}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33782
 Light:
@@ -67134,9 +66669,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.792, b: 0.407, a: 1}
-  m_Intensity: 0.81
-  m_Range: 1.43
+  m_Color: {r: 1, g: 0.794, b: 0.487, a: 1}
+  m_Intensity: 2.69
+  m_Range: 4.27
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -67230,7 +66765,7 @@ GameObject:
   - component: {fileID: 33802}
   - component: {fileID: 33803}
   m_Layer: 0
-  m_Name: Tent lantern 1
+  m_Name: Desk lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67245,11 +66780,11 @@ Transform:
   m_GameObject: {fileID: 33800}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.13853, y: 2.020587, z: 14.06511}
+  m_LocalPosition: {x: -0.557, y: 1.582, z: 28.015}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33802
 Light:
@@ -67261,9 +66796,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.636, b: 0.215, a: 1}
-  m_Intensity: 1.47
-  m_Range: 3.49
+  m_Color: {r: 1, g: 0.792, b: 0.407, a: 1}
+  m_Intensity: 0.81
+  m_Range: 1.43
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -67357,7 +66892,7 @@ GameObject:
   - component: {fileID: 33822}
   - component: {fileID: 33823}
   m_Layer: 0
-  m_Name: Tent lantern 2
+  m_Name: Tent lantern 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67372,11 +66907,11 @@ Transform:
   m_GameObject: {fileID: 33820}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.973173, y: 1.787789, z: 4.147555}
+  m_LocalPosition: {x: -18.13853, y: 2.020587, z: 14.06511}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33822
 Light:
@@ -67484,7 +67019,7 @@ GameObject:
   - component: {fileID: 33842}
   - component: {fileID: 33843}
   m_Layer: 0
-  m_Name: Tent lantern 3
+  m_Name: Tent lantern 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67499,11 +67034,11 @@ Transform:
   m_GameObject: {fileID: 33840}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.41722, y: 1.726634, z: -21.57398}
+  m_LocalPosition: {x: 4.973173, y: 1.787789, z: 4.147555}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &33842
 Light:
@@ -67629,7 +67164,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10281}
+  m_Father: {fileID: 10291}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &33862
 MonoBehaviour:
@@ -67644,7 +67179,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Camp.CampLighting
   _lamps:
-  - {fileID: 33702}
   - {fileID: 33722}
   - {fileID: 33742}
   - {fileID: 33762}
@@ -67683,7 +67217,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10291}
+  m_Father: {fileID: 10301}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &33882
 MonoBehaviour:
@@ -67759,7 +67293,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10301}
+  m_Father: {fileID: 10261}
   m_LocalEulerAnglesHint: {x: 0, y: -70, z: 0}
 --- !u!1 &33920
 GameObject:
@@ -67790,7 +67324,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10301}
+  m_Father: {fileID: 10261}
   m_LocalEulerAnglesHint: {x: 0, y: -24, z: 0}
 --- !u!1 &33940
 GameObject:
@@ -67817,11 +67351,11 @@ Transform:
   m_GameObject: {fileID: 33940}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.48480962, z: 0, w: 0.87461971}
-  m_LocalPosition: {x: -35.5, y: 0, z: 5}
+  m_LocalPosition: {x: -33.6, y: 0.1337863, z: 4.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10301}
+  m_Father: {fileID: 10261}
   m_LocalEulerAnglesHint: {x: 0, y: -58, z: 0}
 --- !u!1 &33960
 GameObject:
@@ -67852,7 +67386,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10301}
+  m_Father: {fileID: 10261}
   m_LocalEulerAnglesHint: {x: 0, y: -80, z: 0}
 --- !u!1 &33980
 GameObject:
@@ -67883,7 +67417,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10301}
+  m_Father: {fileID: 10261}
   m_LocalEulerAnglesHint: {x: 0, y: 45, z: 0}
 --- !u!1 &34000
 GameObject:
@@ -67895,7 +67429,7 @@ GameObject:
   m_Component:
   - component: {fileID: 34001}
   m_Layer: 0
-  m_Name: Spot South tent
+  m_Name: Spot South clearing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67914,7 +67448,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 10301}
+  m_Father: {fileID: 10261}
   m_LocalEulerAnglesHint: {x: 0, y: -35, z: 0}
 --- !u!1 &34020
 GameObject:
@@ -72093,7 +71627,6 @@ MonoBehaviour:
   _targetId: 300109
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Чайник
-  _rule: 18
 --- !u!1 &34680
 GameObject:
   m_ObjectHideFlags: 0
@@ -72222,7 +71755,6 @@ MonoBehaviour:
   _targetId: 300110
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кастрюля
-  _rule: 19
 --- !u!1 &34700
 GameObject:
   m_ObjectHideFlags: 0
@@ -72351,7 +71883,6 @@ MonoBehaviour:
   _targetId: 300111
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Сапог
-  _rule: 20
 --- !u!1 &34720
 GameObject:
   m_ObjectHideFlags: 0
@@ -72480,7 +72011,6 @@ MonoBehaviour:
   _targetId: 300112
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Подушка
-  _rule: 21
 --- !u!1 &34740
 GameObject:
   m_ObjectHideFlags: 0
@@ -72609,7 +72139,6 @@ MonoBehaviour:
   _targetId: 300113
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Радио
-  _rule: 22
 --- !u!1 &34760
 GameObject:
   m_ObjectHideFlags: 0
@@ -72738,7 +72267,6 @@ MonoBehaviour:
   _targetId: 300114
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Настольная лампа
-  _rule: 23
 --- !u!1 &34780
 GameObject:
   m_ObjectHideFlags: 0
@@ -72867,7 +72395,6 @@ MonoBehaviour:
   _targetId: 300115
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Игрушечный робот
-  _rule: 24
 --- !u!1 &34800
 GameObject:
   m_ObjectHideFlags: 0
@@ -72996,7 +72523,6 @@ MonoBehaviour:
   _targetId: 300116
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Свёрнутый плед
-  _rule: 25
 --- !u!1 &34820
 GameObject:
   m_ObjectHideFlags: 0
@@ -73125,7 +72651,6 @@ MonoBehaviour:
   _targetId: 300117
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Горшок
-  _rule: 26
 --- !u!1 &34840
 GameObject:
   m_ObjectHideFlags: 0
@@ -73254,7 +72779,6 @@ MonoBehaviour:
   _targetId: 300118
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кружка
-  _rule: 27
 --- !u!1 &34860
 GameObject:
   m_ObjectHideFlags: 0
@@ -73383,7 +72907,6 @@ MonoBehaviour:
   _targetId: 300119
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Топор
-  _rule: 28
 --- !u!1 &34880
 GameObject:
   m_ObjectHideFlags: 0
@@ -73512,7 +73035,6 @@ MonoBehaviour:
   _targetId: 300120
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ведро
-  _rule: 29
 --- !u!1 &34900
 GameObject:
   m_ObjectHideFlags: 0
@@ -73641,7 +73163,6 @@ MonoBehaviour:
   _targetId: 300121
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Молоток
-  _rule: 30
 --- !u!1 &34920
 GameObject:
   m_ObjectHideFlags: 0
@@ -73771,7 +73292,6 @@ MonoBehaviour:
   _targetId: 300122
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик инструментов
-  _rule: 31
 --- !u!1 &34940
 GameObject:
   m_ObjectHideFlags: 0
@@ -73901,7 +73421,6 @@ MonoBehaviour:
   _targetId: 300123
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Катушка провода
-  _rule: 32
 --- !u!1 &34960
 GameObject:
   m_ObjectHideFlags: 0
@@ -74031,7 +73550,6 @@ MonoBehaviour:
   _targetId: 300124
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Домкрат
-  _rule: 33
 --- !u!1 &34980
 GameObject:
   m_ObjectHideFlags: 0
@@ -74160,7 +73678,6 @@ MonoBehaviour:
   _targetId: 300125
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Котелок
-  _rule: 34
 --- !u!1 &35000
 GameObject:
   m_ObjectHideFlags: 0
@@ -74289,7 +73806,6 @@ MonoBehaviour:
   _targetId: 300126
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кружка
-  _rule: 27
 --- !u!1 &35020
 GameObject:
   m_ObjectHideFlags: 0
@@ -74419,7 +73935,6 @@ MonoBehaviour:
   _targetId: 300127
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Складной стул
-  _rule: 35
 --- !u!1 &35040
 GameObject:
   m_ObjectHideFlags: 0
@@ -74548,7 +74063,6 @@ MonoBehaviour:
   _targetId: 300128
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мешок картошки
-  _rule: 36
 --- !u!1 &35060
 GameObject:
   m_ObjectHideFlags: 0
@@ -74677,7 +74191,6 @@ MonoBehaviour:
   _targetId: 300129
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Связка дров
-  _rule: 37
 --- !u!1 &35080
 GameObject:
   m_ObjectHideFlags: 0
@@ -74806,7 +74319,6 @@ MonoBehaviour:
   _targetId: 300130
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Термос
-  _rule: 38
 --- !u!1 &35100
 GameObject:
   m_ObjectHideFlags: 0
@@ -74936,7 +74448,6 @@ MonoBehaviour:
   _targetId: 300131
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Стул
-  _rule: 39
 --- !u!1 &35120
 GameObject:
   m_ObjectHideFlags: 0
@@ -75065,7 +74576,6 @@ MonoBehaviour:
   _targetId: 300132
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик
-  _rule: 40
 --- !u!1 &35140
 GameObject:
   m_ObjectHideFlags: 0
@@ -75194,7 +74704,6 @@ MonoBehaviour:
   _targetId: 300133
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Консервы
-  _rule: 41
 --- !u!1 &35160
 GameObject:
   m_ObjectHideFlags: 0
@@ -75323,7 +74832,6 @@ MonoBehaviour:
   _targetId: 300134
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бидон
-  _rule: 42
 --- !u!1 &35180
 GameObject:
   m_ObjectHideFlags: 0
@@ -75452,7 +74960,6 @@ MonoBehaviour:
   _targetId: 300135
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Корзина
-  _rule: 43
 --- !u!1 &35200
 GameObject:
   m_ObjectHideFlags: 0
@@ -75582,7 +75089,6 @@ MonoBehaviour:
   _targetId: 300136
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Стальная бочка
-  _rule: 44
 --- !u!1 &35220
 GameObject:
   m_ObjectHideFlags: 0
@@ -75711,7 +75217,6 @@ MonoBehaviour:
   _targetId: 300137
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Пугало
-  _rule: 45
 --- !u!1 &35240
 GameObject:
   m_ObjectHideFlags: 0
@@ -75840,7 +75345,6 @@ MonoBehaviour:
   _targetId: 300138
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мешок зерна
-  _rule: 46
 --- !u!1 &35260
 GameObject:
   m_ObjectHideFlags: 0
@@ -75969,7 +75473,6 @@ MonoBehaviour:
   _targetId: 300139
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Лейка
-  _rule: 47
 --- !u!1 &35280
 GameObject:
   m_ObjectHideFlags: 0
@@ -76098,7 +75601,6 @@ MonoBehaviour:
   _targetId: 300140
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Корзина овощей
-  _rule: 48
 --- !u!1 &35300
 GameObject:
   m_ObjectHideFlags: 0
@@ -76227,7 +75729,6 @@ MonoBehaviour:
   _targetId: 300141
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Тюк соломы
-  _rule: 49
 --- !u!1 &35320
 GameObject:
   m_ObjectHideFlags: 0
@@ -76356,7 +75857,6 @@ MonoBehaviour:
   _targetId: 300142
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик овощей
-  _rule: 50
 --- !u!1 &35340
 GameObject:
   m_ObjectHideFlags: 0
@@ -76486,7 +75986,6 @@ MonoBehaviour:
   _targetId: 300143
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Вагонетка
-  _rule: 51
 --- !u!1 &35360
 GameObject:
   m_ObjectHideFlags: 0
@@ -76615,7 +76114,6 @@ MonoBehaviour:
   _targetId: 300144
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Каска
-  _rule: 52
 --- !u!1 &35380
 GameObject:
   m_ObjectHideFlags: 0
@@ -76744,7 +76242,6 @@ MonoBehaviour:
   _targetId: 300145
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Фонарь
-  _rule: 53
 --- !u!1 &35400
 GameObject:
   m_ObjectHideFlags: 0
@@ -76873,7 +76370,6 @@ MonoBehaviour:
   _targetId: 300146
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коробка
-  _rule: 54
 --- !u!1 &35420
 GameObject:
   m_ObjectHideFlags: 0
@@ -77002,7 +76498,6 @@ MonoBehaviour:
   _targetId: 300147
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Улей
-  _rule: 55
 --- !u!1 &35440
 GameObject:
   m_ObjectHideFlags: 0
@@ -77132,7 +76627,6 @@ MonoBehaviour:
   _targetId: 300148
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Дымарь
-  _rule: 56
 --- !u!1 &35460
 GameObject:
   m_ObjectHideFlags: 0
@@ -77261,7 +76755,6 @@ MonoBehaviour:
   _targetId: 300149
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Банка мёда
-  _rule: 57
 --- !u!1 &35480
 GameObject:
   m_ObjectHideFlags: 0
@@ -77390,7 +76883,6 @@ MonoBehaviour:
   _targetId: 300150
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Опилки
-  _rule: 58
 --- !u!1 &35500
 GameObject:
   m_ObjectHideFlags: 0
@@ -77519,7 +77011,6 @@ MonoBehaviour:
   _targetId: 300151
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Топор
-  _rule: 28
 --- !u!1 &35520
 GameObject:
   m_ObjectHideFlags: 0
@@ -77649,7 +77140,6 @@ MonoBehaviour:
   _targetId: 300152
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик инструментов
-  _rule: 31
 --- !u!1 &35540
 GameObject:
   m_ObjectHideFlags: 0
@@ -77779,7 +77269,6 @@ MonoBehaviour:
   _targetId: 300153
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рыболовное ведро
-  _rule: 59
 --- !u!1 &35560
 GameObject:
   m_ObjectHideFlags: 0
@@ -77908,7 +77397,6 @@ MonoBehaviour:
   _targetId: 300154
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Сеть
-  _rule: 60
 --- !u!1 &35580
 GameObject:
   m_ObjectHideFlags: 0
@@ -78037,7 +77525,6 @@ MonoBehaviour:
   _targetId: 300155
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Поплавок
-  _rule: 61
 --- !u!1 &35600
 GameObject:
   m_ObjectHideFlags: 0
@@ -78166,7 +77653,6 @@ MonoBehaviour:
   _targetId: 300156
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Корзина
-  _rule: 43
 --- !u!1 &35620
 GameObject:
   m_ObjectHideFlags: 0
@@ -78296,7 +77782,6 @@ MonoBehaviour:
   _targetId: 300157
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Стул
-  _rule: 39
 --- !u!1 &35640
 GameObject:
   m_ObjectHideFlags: 0
@@ -78425,7 +77910,6 @@ MonoBehaviour:
   _targetId: 300158
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Канистра
-  _rule: 62
 --- !u!1 &35660
 GameObject:
   m_ObjectHideFlags: 0
@@ -78555,7 +78039,6 @@ MonoBehaviour:
   _targetId: 300159
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Покрышка
-  _rule: 63
 --- !u!1 &35680
 GameObject:
   m_ObjectHideFlags: 0
@@ -78685,7 +78168,6 @@ MonoBehaviour:
   _targetId: 300160
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Баллон
-  _rule: 64
 --- !u!1 &35700
 GameObject:
   m_ObjectHideFlags: 0
@@ -78814,7 +78296,6 @@ MonoBehaviour:
   _targetId: 300161
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Аккумулятор
-  _rule: 65
 --- !u!1 &35720
 GameObject:
   m_ObjectHideFlags: 0
@@ -78944,7 +78425,6 @@ MonoBehaviour:
   _targetId: 300162
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Дорожный конус
-  _rule: 66
 --- !u!1 &35740
 GameObject:
   m_ObjectHideFlags: 0
@@ -79073,7 +78553,6 @@ MonoBehaviour:
   _targetId: 300163
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Поддон
-  _rule: 67
 --- !u!1 &35760
 GameObject:
   m_ObjectHideFlags: 0
@@ -79203,7 +78682,6 @@ MonoBehaviour:
   _targetId: 300164
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Стальная бочка
-  _rule: 44
 --- !u!1 &35780
 GameObject:
   m_ObjectHideFlags: 0
@@ -79332,7 +78810,6 @@ MonoBehaviour:
   _targetId: 300165
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рюкзак
-  _rule: 68
 --- !u!1 &35800
 GameObject:
   m_ObjectHideFlags: 0
@@ -79462,7 +78939,6 @@ MonoBehaviour:
   _targetId: 300166
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Походный фонарь
-  _rule: 69
 --- !u!1 &35820
 GameObject:
   m_ObjectHideFlags: 0
@@ -79591,7 +79067,6 @@ MonoBehaviour:
   _targetId: 300167
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Чемодан
-  _rule: 70
 --- !u!1 &35840
 GameObject:
   m_ObjectHideFlags: 0
@@ -79720,7 +79195,6 @@ MonoBehaviour:
   _targetId: 300168
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Тыква
-  _rule: 71
 --- !u!1 &35860
 GameObject:
   m_ObjectHideFlags: 0
@@ -79849,7 +79323,6 @@ MonoBehaviour:
   _targetId: 300169
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Капуста
-  _rule: 72
 --- !u!1 &35880
 GameObject:
   m_ObjectHideFlags: 0
@@ -79978,7 +79451,6 @@ MonoBehaviour:
   _targetId: 300170
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Тыква
-  _rule: 71
 --- !u!1 &35900
 GameObject:
   m_ObjectHideFlags: 0
@@ -80107,7 +79579,6 @@ MonoBehaviour:
   _targetId: 300171
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Капуста
-  _rule: 72
 --- !u!1 &35920
 GameObject:
   m_ObjectHideFlags: 0
@@ -80236,7 +79707,6 @@ MonoBehaviour:
   _targetId: 300172
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Тыква
-  _rule: 71
 --- !u!1 &35940
 GameObject:
   m_ObjectHideFlags: 0
@@ -80365,7 +79835,6 @@ MonoBehaviour:
   _targetId: 300173
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Капуста
-  _rule: 72
 --- !u!1 &35960
 GameObject:
   m_ObjectHideFlags: 0
@@ -80494,7 +79963,6 @@ MonoBehaviour:
   _targetId: 300174
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Тыква
-  _rule: 71
 --- !u!1 &35980
 GameObject:
   m_ObjectHideFlags: 0
@@ -80623,7 +80091,6 @@ MonoBehaviour:
   _targetId: 300175
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Капуста
-  _rule: 72
 --- !u!1 &36000
 GameObject:
   m_ObjectHideFlags: 0
@@ -80752,7 +80219,6 @@ MonoBehaviour:
   _targetId: 300176
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кувшинка
-  _rule: 73
 --- !u!1 &36020
 GameObject:
   m_ObjectHideFlags: 0
@@ -80881,7 +80347,6 @@ MonoBehaviour:
   _targetId: 300177
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кувшинка
-  _rule: 73
 --- !u!1 &36040
 GameObject:
   m_ObjectHideFlags: 0
@@ -81010,7 +80475,6 @@ MonoBehaviour:
   _targetId: 300178
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кувшинка
-  _rule: 73
 --- !u!1 &36060
 GameObject:
   m_ObjectHideFlags: 0
@@ -81139,7 +80603,6 @@ MonoBehaviour:
   _targetId: 300179
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кувшинка
-  _rule: 73
 --- !u!1 &36080
 GameObject:
   m_ObjectHideFlags: 0
@@ -81268,7 +80731,6 @@ MonoBehaviour:
   _targetId: 300180
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кувшинка
-  _rule: 73
 --- !u!1 &36100
 GameObject:
   m_ObjectHideFlags: 0
@@ -81397,7 +80859,6 @@ MonoBehaviour:
   _targetId: 300181
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Камыш
-  _rule: 74
 --- !u!1 &36120
 GameObject:
   m_ObjectHideFlags: 0
@@ -81526,7 +80987,6 @@ MonoBehaviour:
   _targetId: 300182
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Камыш
-  _rule: 74
 --- !u!1 &36140
 GameObject:
   m_ObjectHideFlags: 0
@@ -81655,7 +81115,6 @@ MonoBehaviour:
   _targetId: 300183
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Камыш
-  _rule: 74
 --- !u!1 &36160
 GameObject:
   m_ObjectHideFlags: 0
@@ -81784,7 +81243,6 @@ MonoBehaviour:
   _targetId: 300184
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Камыш
-  _rule: 74
 --- !u!1 &36180
 GameObject:
   m_ObjectHideFlags: 0
@@ -81913,7 +81371,6 @@ MonoBehaviour:
   _targetId: 300185
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Чемодан
-  _rule: 70
 --- !u!1 &36200
 GameObject:
   m_ObjectHideFlags: 0
@@ -82042,7 +81499,6 @@ MonoBehaviour:
   _targetId: 300186
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рюкзак
-  _rule: 68
 --- !u!1 &36220
 GameObject:
   m_ObjectHideFlags: 0
@@ -82172,7 +81628,6 @@ MonoBehaviour:
   _targetId: 300187
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Походный фонарь
-  _rule: 69
 --- !u!1 &36240
 GameObject:
   m_ObjectHideFlags: 0
@@ -82301,7 +81756,6 @@ MonoBehaviour:
   _targetId: 300188
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Канистра
-  _rule: 62
 --- !u!1 &36260
 GameObject:
   m_ObjectHideFlags: 0
@@ -82430,7 +81884,6 @@ MonoBehaviour:
   _targetId: 300189
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик
-  _rule: 40
 --- !u!1 &36280
 GameObject:
   m_ObjectHideFlags: 0
@@ -82559,7 +82012,6 @@ MonoBehaviour:
   _targetId: 300190
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Спальный мешок
-  _rule: 75
 --- !u!1 &36300
 GameObject:
   m_ObjectHideFlags: 0
@@ -82688,7 +82140,6 @@ MonoBehaviour:
   _targetId: 300191
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Консервы
-  _rule: 41
 --- !u!1 &36320
 GameObject:
   m_ObjectHideFlags: 0
@@ -82817,7 +82268,6 @@ MonoBehaviour:
   _targetId: 300192
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ведро
-  _rule: 29
 --- !u!1 &36340
 GameObject:
   m_ObjectHideFlags: 0
@@ -82946,7 +82396,6 @@ MonoBehaviour:
   _targetId: 300193
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Чемодан
-  _rule: 70
 --- !u!1 &36360
 GameObject:
   m_ObjectHideFlags: 0
@@ -83075,7 +82524,6 @@ MonoBehaviour:
   _targetId: 300194
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рюкзак
-  _rule: 68
 --- !u!1 &36380
 GameObject:
   m_ObjectHideFlags: 0
@@ -83205,7 +82653,6 @@ MonoBehaviour:
   _targetId: 300195
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Походный фонарь
-  _rule: 69
 --- !u!1 &36400
 GameObject:
   m_ObjectHideFlags: 0
@@ -83334,7 +82781,6 @@ MonoBehaviour:
   _targetId: 300196
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Канистра
-  _rule: 62
 --- !u!1 &36420
 GameObject:
   m_ObjectHideFlags: 0
@@ -83463,7 +82909,6 @@ MonoBehaviour:
   _targetId: 300197
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик
-  _rule: 40
 --- !u!1 &36440
 GameObject:
   m_ObjectHideFlags: 0
@@ -83592,7 +83037,6 @@ MonoBehaviour:
   _targetId: 300198
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Спальный мешок
-  _rule: 75
 --- !u!1 &36460
 GameObject:
   m_ObjectHideFlags: 0
@@ -83721,7 +83165,6 @@ MonoBehaviour:
   _targetId: 300199
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Консервы
-  _rule: 41
 --- !u!1 &36480
 GameObject:
   m_ObjectHideFlags: 0
@@ -83850,7 +83293,6 @@ MonoBehaviour:
   _targetId: 300200
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ведро
-  _rule: 29
 --- !u!1 &36500
 GameObject:
   m_ObjectHideFlags: 0
@@ -83979,7 +83421,6 @@ MonoBehaviour:
   _targetId: 300201
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Чемодан
-  _rule: 70
 --- !u!1 &36520
 GameObject:
   m_ObjectHideFlags: 0
@@ -84108,7 +83549,6 @@ MonoBehaviour:
   _targetId: 300202
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рюкзак
-  _rule: 68
 --- !u!1 &36540
 GameObject:
   m_ObjectHideFlags: 0
@@ -84238,7 +83678,6 @@ MonoBehaviour:
   _targetId: 300203
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Походный фонарь
-  _rule: 69
 --- !u!1 &36560
 GameObject:
   m_ObjectHideFlags: 0
@@ -84367,7 +83806,6 @@ MonoBehaviour:
   _targetId: 300204
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Канистра
-  _rule: 62
 --- !u!1 &36580
 GameObject:
   m_ObjectHideFlags: 0
@@ -84496,7 +83934,6 @@ MonoBehaviour:
   _targetId: 300205
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик
-  _rule: 40
 --- !u!1 &36600
 GameObject:
   m_ObjectHideFlags: 0
@@ -84625,7 +84062,6 @@ MonoBehaviour:
   _targetId: 300206
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Спальный мешок
-  _rule: 75
 --- !u!1 &36620
 GameObject:
   m_ObjectHideFlags: 0
@@ -84754,7 +84190,6 @@ MonoBehaviour:
   _targetId: 300207
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Консервы
-  _rule: 41
 --- !u!1 &36640
 GameObject:
   m_ObjectHideFlags: 0
@@ -84883,7 +84318,6 @@ MonoBehaviour:
   _targetId: 300208
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ведро
-  _rule: 29
 --- !u!1 &36660
 GameObject:
   m_ObjectHideFlags: 0
@@ -85012,7 +84446,6 @@ MonoBehaviour:
   _targetId: 300209
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Тыква
-  _rule: 71
 --- !u!1 &36680
 GameObject:
   m_ObjectHideFlags: 0
@@ -85141,7 +84574,6 @@ MonoBehaviour:
   _targetId: 300210
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мешок зерна
-  _rule: 46
 --- !u!1 &36700
 GameObject:
   m_ObjectHideFlags: 0
@@ -85270,7 +84702,6 @@ MonoBehaviour:
   _targetId: 300211
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Лейка
-  _rule: 47
 --- !u!1 &36720
 GameObject:
   m_ObjectHideFlags: 0
@@ -85399,7 +84830,6 @@ MonoBehaviour:
   _targetId: 300212
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик овощей
-  _rule: 50
 --- !u!1 &36740
 GameObject:
   m_ObjectHideFlags: 0
@@ -85528,7 +84958,6 @@ MonoBehaviour:
   _targetId: 300213
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Капуста
-  _rule: 72
 --- !u!1 &36760
 GameObject:
   m_ObjectHideFlags: 0
@@ -85657,7 +85086,6 @@ MonoBehaviour:
   _targetId: 300214
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Корзина овощей
-  _rule: 48
 --- !u!1 &36780
 GameObject:
   m_ObjectHideFlags: 0
@@ -85786,7 +85214,6 @@ MonoBehaviour:
   _targetId: 300215
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Каска
-  _rule: 52
 --- !u!1 &36800
 GameObject:
   m_ObjectHideFlags: 0
@@ -85915,7 +85342,6 @@ MonoBehaviour:
   _targetId: 300216
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик
-  _rule: 40
 --- !u!1 &36820
 GameObject:
   m_ObjectHideFlags: 0
@@ -86044,7 +85470,6 @@ MonoBehaviour:
   _targetId: 300217
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Фонарь
-  _rule: 53
 --- !u!1 &36840
 GameObject:
   m_ObjectHideFlags: 0
@@ -86173,7 +85598,6 @@ MonoBehaviour:
   _targetId: 300218
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Молоток
-  _rule: 30
 --- !u!1 &36860
 GameObject:
   m_ObjectHideFlags: 0
@@ -86303,7 +85727,6 @@ MonoBehaviour:
   _targetId: 300219
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Вагонетка
-  _rule: 51
 --- !u!1 &36880
 GameObject:
   m_ObjectHideFlags: 0
@@ -86433,7 +85856,6 @@ MonoBehaviour:
   _targetId: 300220
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Дорожный конус
-  _rule: 66
 --- !u!1 &36900
 GameObject:
   m_ObjectHideFlags: 0
@@ -86562,7 +85984,6 @@ MonoBehaviour:
   _targetId: 300221
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Банка мёда
-  _rule: 57
 --- !u!1 &36920
 GameObject:
   m_ObjectHideFlags: 0
@@ -86691,7 +86112,6 @@ MonoBehaviour:
   _targetId: 300222
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Улей
-  _rule: 55
 --- !u!1 &36940
 GameObject:
   m_ObjectHideFlags: 0
@@ -86821,7 +86241,6 @@ MonoBehaviour:
   _targetId: 300223
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Дымарь
-  _rule: 56
 --- !u!1 &36960
 GameObject:
   m_ObjectHideFlags: 0
@@ -86950,7 +86369,6 @@ MonoBehaviour:
   _targetId: 300224
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Корзина
-  _rule: 43
 --- !u!1 &36980
 GameObject:
   m_ObjectHideFlags: 0
@@ -87079,7 +86497,6 @@ MonoBehaviour:
   _targetId: 300225
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коробка
-  _rule: 54
 --- !u!1 &37000
 GameObject:
   m_ObjectHideFlags: 0
@@ -87108,13 +86525,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37000}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.62932039, z: 0, w: 0.77714596}
-  m_LocalPosition: {x: -32.354, y: 0.1316474, z: 6.737}
+  m_LocalRotation: {x: 0, y: -0.65605903, z: 0, w: 0.75470958}
+  m_LocalPosition: {x: -25.967, y: -0.03386246, z: 16.344}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -78, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -82, z: 0}
 --- !u!33 &37002
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87208,7 +86625,6 @@ MonoBehaviour:
   _targetId: 300226
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Бидон
-  _rule: 42
 --- !u!1 &37020
 GameObject:
   m_ObjectHideFlags: 0
@@ -87237,13 +86653,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37020}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.75470958, z: 0, w: 0.65605903}
-  m_LocalPosition: {x: 22.302, y: -0.05727331, z: -2.681}
+  m_LocalRotation: {x: 0, y: -0.74314483, z: 0, w: 0.66913061}
+  m_LocalPosition: {x: 20.975, y: -0.04962491, z: -0.65}
   m_LocalScale: {x: 0.8003488, y: 0.8003488, z: 0.8003488}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -98, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -96, z: 0}
 --- !u!33 &37022
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87337,7 +86753,6 @@ MonoBehaviour:
   _targetId: 300227
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Опилки
-  _rule: 58
 --- !u!1 &37040
 GameObject:
   m_ObjectHideFlags: 0
@@ -87366,13 +86781,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37040}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.97236992, z: 0, w: 0.23344536}
-  m_LocalPosition: {x: 25.271, y: -0.2296177, z: -7.229}
+  m_LocalRotation: {x: 0, y: -0.9781476, z: 0, w: 0.20791169}
+  m_LocalPosition: {x: 27.181, y: -0.2357411, z: -7.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -153, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -156, z: 0}
 --- !u!33 &37042
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87466,7 +86881,6 @@ MonoBehaviour:
   _targetId: 300228
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Топор
-  _rule: 28
 --- !u!1 &37060
 GameObject:
   m_ObjectHideFlags: 0
@@ -87495,13 +86909,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37060}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.98325491, z: 0, w: 0.18223553}
-  m_LocalPosition: {x: 24.211, y: -0.2334395, z: -2.306}
+  m_LocalRotation: {x: 0, y: -0.034899497, z: 0, w: -0.99939083}
+  m_LocalPosition: {x: 25.85, y: -0.07862041, z: -10.243}
   m_LocalScale: {x: 0.99375, y: 0.99375, z: 0.99375}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -159, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -356, z: 0}
 --- !u!33 &37062
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87595,7 +87009,6 @@ MonoBehaviour:
   _targetId: 300229
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Связка дров
-  _rule: 37
 --- !u!1 &37080
 GameObject:
   m_ObjectHideFlags: 0
@@ -87624,13 +87037,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37080}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.095845753, z: 0, w: 0.9953962}
-  m_LocalPosition: {x: 26.971, y: -0.1686166, z: -8.697}
+  m_LocalRotation: {x: 0, y: -0.94551858, z: 0, w: -0.32556815}
+  m_LocalPosition: {x: 22.541, y: -0.1240179, z: -1.64}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -11, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -218, z: 0}
 --- !u!33 &37082
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87725,7 +87138,6 @@ MonoBehaviour:
   _targetId: 300230
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик инструментов
-  _rule: 31
 --- !u!1 &37100
 GameObject:
   m_ObjectHideFlags: 0
@@ -87754,13 +87166,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37100}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.86162916, z: 0, w: -0.50753836}
-  m_LocalPosition: {x: 22.429, y: -0.1377301, z: -11.209}
+  m_LocalRotation: {x: 0, y: -0.42261826, z: 0, w: -0.90630779}
+  m_LocalPosition: {x: 20.095, y: 0.1135166, z: -1.592}
   m_LocalScale: {x: 0.7035398, y: 0.7035398, z: 0.7035398}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -241, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -310, z: 0}
 --- !u!33 &37102
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87854,7 +87266,6 @@ MonoBehaviour:
   _targetId: 300231
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Поддон
-  _rule: 67
 --- !u!1 &37120
 GameObject:
   m_ObjectHideFlags: 0
@@ -87883,13 +87294,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37120}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.70710678, z: 0, w: -0.70710678}
-  m_LocalPosition: {x: 22.239, y: -0.1481409, z: -13.045}
+  m_LocalRotation: {x: 0, y: -0.55193699, z: 0, w: 0.83388582}
+  m_LocalPosition: {x: 25.792, y: -0.2516324, z: -7.132}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -270, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -67, z: 0}
 --- !u!33 &37122
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -87983,7 +87394,6 @@ MonoBehaviour:
   _targetId: 300232
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Молоток
-  _rule: 30
 --- !u!1 &37140
 GameObject:
   m_ObjectHideFlags: 0
@@ -88012,13 +87422,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37140}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.17364818, z: 0, w: 0.98480775}
-  m_LocalPosition: {x: -31.503, y: -0.03002925, z: -5.313}
+  m_LocalRotation: {x: 0, y: -0.98162718, z: 0, w: -0.190809}
+  m_LocalPosition: {x: -33.35, y: -0.2008174, z: -6.722}
   m_LocalScale: {x: 0.9908109, y: 0.9908109, z: 0.9908109}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -20, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -202, z: 0}
 --- !u!33 &37142
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88112,7 +87522,6 @@ MonoBehaviour:
   _targetId: 300233
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Сеть
-  _rule: 60
 --- !u!1 &37160
 GameObject:
   m_ObjectHideFlags: 0
@@ -88141,13 +87550,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37160}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.95371695, z: 0, w: 0.3007058}
-  m_LocalPosition: {x: -25.06, y: 0.1369836, z: -8.53}
+  m_LocalRotation: {x: 0, y: -0.89493436, z: 0, w: -0.44619781}
+  m_LocalPosition: {x: -34.307, y: -0.2209816, z: -4.862}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -145, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -233, z: 0}
 --- !u!33 &37162
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88242,7 +87651,6 @@ MonoBehaviour:
   _targetId: 300234
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рыболовное ведро
-  _rule: 59
 --- !u!1 &37180
 GameObject:
   m_ObjectHideFlags: 0
@@ -88271,13 +87679,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37180}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.64944805, z: 0, w: -0.76040597}
-  m_LocalPosition: {x: -33.103, y: -0.1854552, z: -6.233}
+  m_LocalRotation: {x: 0, y: -0.62251464, z: 0, w: -0.78260816}
+  m_LocalPosition: {x: -35.526, y: -0.1826926, z: -7.915}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -279, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -283, z: 0}
 --- !u!33 &37182
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88371,7 +87779,6 @@ MonoBehaviour:
   _targetId: 300235
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Поплавок
-  _rule: 61
 --- !u!1 &37200
 GameObject:
   m_ObjectHideFlags: 0
@@ -88400,13 +87807,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37200}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.82903757, z: 0, w: -0.5591929}
-  m_LocalPosition: {x: -34.745, y: -0.2119142, z: -7.576}
+  m_LocalRotation: {x: 0, y: -0.22495105, z: 0, w: -0.97437006}
+  m_LocalPosition: {x: -24.14, y: 0.1452192, z: -8.055}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -248, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -334, z: 0}
 --- !u!33 &37202
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88500,7 +87907,6 @@ MonoBehaviour:
   _targetId: 300236
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Корзина
-  _rule: 43
 --- !u!1 &37220
 GameObject:
   m_ObjectHideFlags: 0
@@ -88529,13 +87935,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37220}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.11320321, z: 0, w: -0.99357186}
-  m_LocalPosition: {x: -33.938, y: -0.2164833, z: -5.283}
+  m_LocalRotation: {x: 0, y: -0.22495105, z: 0, w: 0.97437006}
+  m_LocalPosition: {x: -25.344, y: 0.1234882, z: -8.791}
   m_LocalScale: {x: 0.7470774, y: 0.7470774, z: 0.7470774}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -347, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -26, z: 0}
 --- !u!33 &37222
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88630,7 +88036,6 @@ MonoBehaviour:
   _targetId: 300237
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Складной стул
-  _rule: 35
 --- !u!1 &37240
 GameObject:
   m_ObjectHideFlags: 0
@@ -88659,13 +88064,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37240}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.20791169, z: 0, w: 0.9781476}
-  m_LocalPosition: {x: -35.81, y: -0.1532701, z: -8.17}
+  m_LocalRotation: {x: 0, y: -0.93358043, z: 0, w: -0.35836795}
+  m_LocalPosition: {x: -32.157, y: -0.0927215, z: -5.465}
   m_LocalScale: {x: 0.7600895, y: 0.7600895, z: 0.7600895}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -24, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -222, z: 0}
 --- !u!33 &37242
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88760,7 +88165,6 @@ MonoBehaviour:
   _targetId: 300238
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Стул
-  _rule: 39
 --- !u!1 &37260
 GameObject:
   m_ObjectHideFlags: 0
@@ -88789,13 +88193,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37260}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.81411552, z: 0, w: 0.58070296}
-  m_LocalPosition: {x: 3.173, y: -0.2889765, z: -26.627}
+  m_LocalRotation: {x: 0, y: -0.59482279, z: 0, w: 0.80385686}
+  m_LocalPosition: {x: 5.305, y: -0.324091, z: -28.365}
   m_LocalScale: {x: 0.916955, y: 0.916955, z: 0.916955}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -109, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -73, z: 0}
 --- !u!33 &37262
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -88890,7 +88294,6 @@ MonoBehaviour:
   _targetId: 300239
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Покрышка
-  _rule: 63
 --- !u!1 &37280
 GameObject:
   m_ObjectHideFlags: 0
@@ -88919,13 +88322,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37280}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.73727734, z: 0, w: 0.67559021}
-  m_LocalPosition: {x: -3.861, y: 0.02768449, z: -30.151}
+  m_LocalRotation: {x: 0, y: -0.87881711, z: 0, w: 0.47715876}
+  m_LocalPosition: {x: -0.376, y: -0.1923319, z: -26.533}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -95, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -123, z: 0}
 --- !u!33 &37282
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89019,7 +88422,6 @@ MonoBehaviour:
   _targetId: 300240
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Аккумулятор
-  _rule: 65
 --- !u!1 &37300
 GameObject:
   m_ObjectHideFlags: 0
@@ -89048,13 +88450,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37300}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.12186934, z: 0, w: 0.99254615}
-  m_LocalPosition: {x: -3.224, y: -0.03678559, z: -28.008}
+  m_LocalRotation: {x: 0, y: -0.20791169, z: 0, w: 0.9781476}
+  m_LocalPosition: {x: -4.08, y: 0.1009537, z: -32.734}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -14, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -24, z: 0}
 --- !u!33 &37302
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89148,7 +88550,6 @@ MonoBehaviour:
   _targetId: 300241
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Канистра
-  _rule: 62
 --- !u!1 &37320
 GameObject:
   m_ObjectHideFlags: 0
@@ -89177,13 +88578,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37320}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.93041757, z: 0, w: -0.36650123}
-  m_LocalPosition: {x: 0.891, y: -0.2469149, z: -26.024}
+  m_LocalRotation: {x: 0, y: -0.71325045, z: 0, w: 0.70090926}
+  m_LocalPosition: {x: -4.439, y: -0.05888633, z: -28.784}
   m_LocalScale: {x: 0.9695122, y: 0.9695122, z: 0.9695122}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -223, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -91, z: 0}
 --- !u!33 &37322
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89278,7 +88679,6 @@ MonoBehaviour:
   _targetId: 300242
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Катушка провода
-  _rule: 32
 --- !u!1 &37340
 GameObject:
   m_ObjectHideFlags: 0
@@ -89307,13 +88707,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37340}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.73727734, z: 0, w: 0.67559021}
-  m_LocalPosition: {x: 5.38, y: -0.2941951, z: -31.742}
+  m_LocalRotation: {x: 0, y: -0.99756405, z: 0, w: -0.069756474}
+  m_LocalPosition: {x: 4.073, y: -0.112348, z: -33.84}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -95, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -188, z: 0}
 --- !u!33 &37342
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89408,7 +88808,6 @@ MonoBehaviour:
   _targetId: 300243
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Домкрат
-  _rule: 33
 --- !u!1 &37360
 GameObject:
   m_ObjectHideFlags: 0
@@ -89437,13 +88836,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37360}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.39874907, z: 0, w: 0.91706007}
-  m_LocalPosition: {x: 5.699, y: -0.3351423, z: -28.389}
+  m_LocalRotation: {x: 0, y: -0.64944805, z: 0, w: 0.76040597}
+  m_LocalPosition: {x: 1.005, y: -0.2413587, z: -26.226}
   m_LocalScale: {x: 0.7733463, y: 0.7733463, z: 0.7733463}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -47, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -81, z: 0}
 --- !u!33 &37362
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89538,7 +88937,6 @@ MonoBehaviour:
   _targetId: 300244
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Стальная бочка
-  _rule: 44
 --- !u!1 &37380
 GameObject:
   m_ObjectHideFlags: 0
@@ -89567,13 +88965,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37380}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.68835458, z: 0, w: 0.72537437}
-  m_LocalPosition: {x: -31.401, y: 0.4895841, z: 1.036}
+  m_LocalRotation: {x: 0, y: -0.90996127, z: 0, w: 0.41469324}
+  m_LocalPosition: {x: -23.342, y: 0.1487892, z: -2.595}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -87, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -131, z: 0}
 --- !u!33 &37382
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89667,7 +89065,6 @@ MonoBehaviour:
   _targetId: 300245
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &37400
 GameObject:
   m_ObjectHideFlags: 0
@@ -89696,13 +89093,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37400}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.64278761, z: 0, w: -0.76604444}
-  m_LocalPosition: {x: -26.161, y: 0.1874262, z: 1.129}
+  m_LocalRotation: {x: 0, y: -0.97437006, z: 0, w: -0.22495105}
+  m_LocalPosition: {x: -33.64, y: 0.104921, z: -1.801}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -280, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -206, z: 0}
 --- !u!33 &37402
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89796,7 +89193,6 @@ MonoBehaviour:
   _targetId: 300246
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мухомор
-  _rule: 77
 --- !u!1 &37420
 GameObject:
   m_ObjectHideFlags: 0
@@ -89825,13 +89221,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37420}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.70710678, z: 0, w: -0.70710678}
-  m_LocalPosition: {x: -24.322, y: 0.2220547, z: -3.652}
+  m_LocalRotation: {x: 0, y: -0.99996192, z: 0, w: -0.0087265355}
+  m_LocalPosition: {x: -32.806, y: 0.3786734, z: 0.282}
   m_LocalScale: {x: 0.9419431, y: 0.9419431, z: 0.9419431}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -270, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -181, z: 0}
 --- !u!33 &37422
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -89925,7 +89321,6 @@ MonoBehaviour:
   _targetId: 300247
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Цветок
-  _rule: 78
 --- !u!1 &37440
 GameObject:
   m_ObjectHideFlags: 0
@@ -89954,13 +89349,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37440}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.9961947, z: 0, w: -0.087155743}
-  m_LocalPosition: {x: -30.169, y: 0.4910479, z: 2.633}
+  m_LocalRotation: {x: 0, y: -0.50753836, z: 0, w: -0.86162916}
+  m_LocalPosition: {x: -24.513, y: 0.2337582, z: -3.9}
   m_LocalScale: {x: 0.847799, y: 0.847799, z: 0.847799}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -190, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -299, z: 0}
 --- !u!33 &37442
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90054,7 +89449,6 @@ MonoBehaviour:
   _targetId: 300248
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &37460
 GameObject:
   m_ObjectHideFlags: 0
@@ -90083,13 +89477,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37460}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.28401534, z: 0, w: 0.95881973}
-  m_LocalPosition: {x: -31.954, y: 0.4763068, z: 2.316}
+  m_LocalRotation: {x: 0, y: -0.19936793, z: 0, w: -0.9799247}
+  m_LocalPosition: {x: -25.943, y: 0.168352, z: 1.137}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -33, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -337, z: 0}
 --- !u!33 &37462
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90183,7 +89577,6 @@ MonoBehaviour:
   _targetId: 300249
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Шишка
-  _rule: 80
 --- !u!1 &37480
 GameObject:
   m_ObjectHideFlags: 0
@@ -90212,13 +89605,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37480}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.56640624, z: 0, w: -0.82412619}
-  m_LocalPosition: {x: -34.058, y: -0.1247953, z: -3.663}
+  m_LocalRotation: {x: 0, y: -0.9981348, z: 0, w: 0.06104854}
+  m_LocalPosition: {x: -24.72, y: 0.1772478, z: -1.889}
   m_LocalScale: {x: 0.8003488, y: 0.8003488, z: 0.8003488}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -291, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -173, z: 0}
 --- !u!33 &37482
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90312,7 +89705,6 @@ MonoBehaviour:
   _targetId: 300250
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &37500
 GameObject:
   m_ObjectHideFlags: 0
@@ -90341,13 +89733,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37500}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.22495105, z: 0, w: 0.97437006}
-  m_LocalPosition: {x: -12.849, y: -0.07111512, z: 8.632}
+  m_LocalRotation: {x: 0, y: -0.66262005, z: 0, w: -0.74895572}
+  m_LocalPosition: {x: -10.619, y: -0.04280521, z: 9.073}
   m_LocalScale: {x: 0.9683313, y: 0.9683313, z: 0.9683313}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -26, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -277, z: 0}
 --- !u!33 &37502
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90441,7 +89833,6 @@ MonoBehaviour:
   _targetId: 300251
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Игрушечный робот
-  _rule: 24
 --- !u!1 &37520
 GameObject:
   m_ObjectHideFlags: 0
@@ -90470,13 +89861,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37520}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.9981348, z: 0, w: -0.06104854}
-  m_LocalPosition: {x: -14.096, y: 0, z: 1.635}
+  m_LocalRotation: {x: 0, y: -0.98162718, z: 0, w: -0.190809}
+  m_LocalPosition: {x: -9.499, y: -0.03418415, z: 7.66}
   m_LocalScale: {x: 0.9718709, y: 0.9718709, z: 0.9718709}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -187, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -202, z: 0}
 --- !u!33 &37522
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90570,7 +89961,6 @@ MonoBehaviour:
   _targetId: 300252
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Рюкзак
-  _rule: 68
 --- !u!1 &37540
 GameObject:
   m_ObjectHideFlags: 0
@@ -90599,13 +89989,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37540}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.052335956, z: 0, w: -0.99862953}
-  m_LocalPosition: {x: -7.713, y: 0, z: 0.001}
+  m_LocalRotation: {x: 0, y: -0.94832366, z: 0, w: -0.31730466}
+  m_LocalPosition: {x: -6.939, y: -0.0556543, z: 3.979}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -354, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -217, z: 0}
 --- !u!33 &37542
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90699,7 +90089,6 @@ MonoBehaviour:
   _targetId: 300253
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коробка
-  _rule: 54
 --- !u!1 &37560
 GameObject:
   m_ObjectHideFlags: 0
@@ -90728,13 +90117,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37560}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.87461971, z: 0, w: -0.48480962}
-  m_LocalPosition: {x: -10.789, y: -0.07649834, z: 8.023}
+  m_LocalRotation: {x: 0, y: -0.33380686, z: 0, w: -0.94264149}
+  m_LocalPosition: {x: -14.414, y: -0.009832062, z: 7.238}
   m_LocalScale: {x: 0.9677125, y: 0.9677125, z: 0.9677125}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -238, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -321, z: 0}
 --- !u!33 &37562
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90829,7 +90218,6 @@ MonoBehaviour:
   _targetId: 300254
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Походный фонарь
-  _rule: 69
 --- !u!1 &37580
 GameObject:
   m_ObjectHideFlags: 0
@@ -90858,13 +90246,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37580}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.3007058, z: 0, w: 0.95371695}
-  m_LocalPosition: {x: -15.817, y: -0.124683, z: 0.834}
+  m_LocalRotation: {x: 0, y: -0.39073113, z: 0, w: 0.92050485}
+  m_LocalPosition: {x: -8.263, y: 0, z: 0.584}
   m_LocalScale: {x: 0.99375, y: 0.99375, z: 0.99375}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -35, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -46, z: 0}
 --- !u!33 &37582
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -90958,7 +90346,6 @@ MonoBehaviour:
   _targetId: 300255
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Связка дров
-  _rule: 37
 --- !u!1 &37600
 GameObject:
   m_ObjectHideFlags: 0
@@ -90987,13 +90374,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37600}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.41469324, z: 0, w: -0.90996127}
-  m_LocalPosition: {x: -16.194, y: -0.1089591, z: 6.58}
+  m_LocalRotation: {x: 0, y: -0.90996127, z: 0, w: -0.41469324}
+  m_LocalPosition: {x: -15.191, y: -0.0652451, z: 0.819}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -311, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -229, z: 0}
 --- !u!33 &37602
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91087,7 +90474,6 @@ MonoBehaviour:
   _targetId: 300256
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Чемодан
-  _rule: 70
 --- !u!1 &37620
 GameObject:
   m_ObjectHideFlags: 0
@@ -91116,13 +90502,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37620}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.98162718, z: 0, w: -0.190809}
-  m_LocalPosition: {x: 5.794, y: 0, z: 16.297}
+  m_LocalRotation: {x: 0, y: -0.54463904, z: 0, w: 0.83867057}
+  m_LocalPosition: {x: 8.098, y: 0, z: 17.331}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -202, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -66, z: 0}
 --- !u!33 &37622
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91216,7 +90602,6 @@ MonoBehaviour:
   _targetId: 300257
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Молоток
-  _rule: 30
 --- !u!1 &37640
 GameObject:
   m_ObjectHideFlags: 0
@@ -91245,13 +90630,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37640}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.52249856, z: 0, w: 0.85264016}
-  m_LocalPosition: {x: 8.058, y: 0, z: 17.332}
+  m_LocalRotation: {x: 0, y: -0.9781476, z: 0, w: 0.20791169}
+  m_LocalPosition: {x: 13.138, y: -0.06476323, z: 22.445}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -63, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -156, z: 0}
 --- !u!33 &37642
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91346,7 +90731,6 @@ MonoBehaviour:
   _targetId: 300258
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Ящик инструментов
-  _rule: 31
 --- !u!1 &37660
 GameObject:
   m_ObjectHideFlags: 0
@@ -91375,13 +90759,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37660}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.2419219, z: 0, w: 0.97029573}
-  m_LocalPosition: {x: 13.684, y: -0.1050824, z: 23.562}
+  m_LocalRotation: {x: 0, y: -0.31730466, z: 0, w: -0.94832366}
+  m_LocalPosition: {x: 5.891, y: 0, z: 16.081}
   m_LocalScale: {x: 0.7171282, y: 0.7171282, z: 0.7171282}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -28, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -323, z: 0}
 --- !u!33 &37662
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91476,7 +90860,6 @@ MonoBehaviour:
   _targetId: 300259
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Баллон
-  _rule: 64
 --- !u!1 &37680
 GameObject:
   m_ObjectHideFlags: 0
@@ -91505,13 +90888,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37680}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.95105652, z: 0, w: -0.30901699}
-  m_LocalPosition: {x: 12.897, y: -0.05124263, z: 22.149}
+  m_LocalRotation: {x: 0, y: -0.9945219, z: 0, w: -0.10452846}
+  m_LocalPosition: {x: 14.187, y: -0.1372018, z: 24.054}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -216, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -192, z: 0}
 --- !u!33 &37682
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91606,7 +90989,6 @@ MonoBehaviour:
   _targetId: 300260
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Домкрат
-  _rule: 33
 --- !u!1 &37700
 GameObject:
   m_ObjectHideFlags: 0
@@ -91635,13 +91017,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37700}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.49242356, z: 0, w: 0.8703557}
-  m_LocalPosition: {x: 9.904, y: -0.0006600542, z: 12.547}
+  m_LocalRotation: {x: 0, y: -0.9612617, z: 0, w: 0.27563736}
+  m_LocalPosition: {x: 10.001, y: 0.002148628, z: 12.246}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -59, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -148, z: 0}
 --- !u!33 &37702
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91735,7 +91117,6 @@ MonoBehaviour:
   _targetId: 300261
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Топор
-  _rule: 28
 --- !u!1 &37720
 GameObject:
   m_ObjectHideFlags: 0
@@ -91764,13 +91145,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37720}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.36650123, z: 0, w: 0.93041757}
-  m_LocalPosition: {x: 6.419, y: 0, z: 14.998}
+  m_LocalRotation: {x: 0, y: -0.58070296, z: 0, w: -0.81411552}
+  m_LocalPosition: {x: 6.432, y: 0, z: 14.829}
   m_LocalScale: {x: 0.9695122, y: 0.9695122, z: 0.9695122}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -43, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -289, z: 0}
 --- !u!33 &37722
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91865,7 +91246,6 @@ MonoBehaviour:
   _targetId: 300262
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Катушка провода
-  _rule: 32
 --- !u!1 &37740
 GameObject:
   m_ObjectHideFlags: 0
@@ -91894,13 +91274,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37740}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.46947156, z: 0, w: -0.88294759}
-  m_LocalPosition: {x: -33.37, y: 0.168582, z: 35.864}
+  m_LocalRotation: {x: 0, y: -0.98768834, z: 0, w: -0.15643447}
+  m_LocalPosition: {x: -31.655, y: 0.1625068, z: 36.872}
   m_LocalScale: {x: 0.8003488, y: 0.8003488, z: 0.8003488}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -304, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -198, z: 0}
 --- !u!33 &37742
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -91994,7 +91374,6 @@ MonoBehaviour:
   _targetId: 300263
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &37760
 GameObject:
   m_ObjectHideFlags: 0
@@ -92023,13 +91402,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37760}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.14780941, z: 0, w: 0.98901586}
-  m_LocalPosition: {x: -39.827, y: 0.1649421, z: 27.868}
+  m_LocalRotation: {x: 0, y: -0.83867057, z: 0, w: 0.54463904}
+  m_LocalPosition: {x: -40.191, y: 0.2016055, z: 31.046}
   m_LocalScale: {x: 0.8003488, y: 0.8003488, z: 0.8003488}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -17, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -114, z: 0}
 --- !u!33 &37762
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92123,7 +91502,6 @@ MonoBehaviour:
   _targetId: 300264
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Кочка
-  _rule: 82
 --- !u!1 &37780
 GameObject:
   m_ObjectHideFlags: 0
@@ -92152,13 +91530,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37780}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.052335956, z: 0, w: 0.99862953}
-  m_LocalPosition: {x: -35.747, y: 0.08091628, z: 25.71}
+  m_LocalRotation: {x: 0, y: -0.43837115, z: 0, w: -0.89879405}
+  m_LocalPosition: {x: -33.87, y: 0.2346368, z: 36.455}
   m_LocalScale: {x: 0.9987928, y: 0.9987928, z: 0.9987928}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -6, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -308, z: 0}
 --- !u!33 &37782
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92252,7 +91630,6 @@ MonoBehaviour:
   _targetId: 300265
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча веток
-  _rule: 83
 --- !u!1 &37800
 GameObject:
   m_ObjectHideFlags: 0
@@ -92281,13 +91658,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37800}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.70090926, z: 0, w: -0.71325045}
-  m_LocalPosition: {x: -39.653, y: 0.1615324, z: 29.587}
+  m_LocalRotation: {x: 0, y: -0.95881973, z: 0, w: 0.28401534}
+  m_LocalPosition: {x: -39.136, y: 0.1250993, z: 28.776}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -271, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -147, z: 0}
 --- !u!33 &37802
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92381,7 +91758,6 @@ MonoBehaviour:
   _targetId: 300266
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Шишка
-  _rule: 80
 --- !u!1 &37820
 GameObject:
   m_ObjectHideFlags: 0
@@ -92410,13 +91786,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37820}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.96363045, z: 0, w: -0.26723838}
-  m_LocalPosition: {x: -35.321, y: 0.01018205, z: 28.133}
+  m_LocalRotation: {x: 0, y: -0.30901699, z: 0, w: 0.95105652}
+  m_LocalPosition: {x: -30.593, y: -0.03562946, z: 28.069}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -211, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -36, z: 0}
 --- !u!33 &37822
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92510,7 +91886,6 @@ MonoBehaviour:
   _targetId: 300267
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &37840
 GameObject:
   m_ObjectHideFlags: 0
@@ -92539,13 +91914,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37840}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.2419219, z: 0, w: -0.97029573}
-  m_LocalPosition: {x: -32.424, y: 0.08233734, z: 26.818}
+  m_LocalRotation: {x: 0, y: -0.92387953, z: 0, w: 0.38268343}
+  m_LocalPosition: {x: -32.81, y: 0.3146659, z: 38.023}
   m_LocalScale: {x: 0.847799, y: 0.847799, z: 0.847799}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10341}
-  m_LocalEulerAnglesHint: {x: 0, y: -332, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -135, z: 0}
 --- !u!33 &37842
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92639,7 +92014,6 @@ MonoBehaviour:
   _targetId: 300268
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &37860
 GameObject:
   m_ObjectHideFlags: 0
@@ -92668,13 +92042,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37860}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.52249856, z: 0, w: -0.85264016}
-  m_LocalPosition: {x: -32.52071, y: -0.05553201, z: -4.297021}
+  m_LocalRotation: {x: 0, y: -0.78260816, z: 0, w: 0.62251464}
+  m_LocalPosition: {x: -32.84775, y: -0.0855946, z: -4.335193}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -297, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -103, z: 0}
 --- !u!33 &37862
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92768,7 +92142,6 @@ MonoBehaviour:
   _targetId: 300269
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коряга
-  _rule: 84
 --- !u!1 &37880
 GameObject:
   m_ObjectHideFlags: 0
@@ -92797,13 +92170,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37880}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.43837115, z: 0, w: -0.89879405}
-  m_LocalPosition: {x: -32.83699, y: 0.08927122, z: -2.473236}
+  m_LocalRotation: {x: 0, y: -0.25881905, z: 0, w: 0.96592583}
+  m_LocalPosition: {x: -30.61044, y: 0.5084326, z: 1.901011}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -308, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -30, z: 0}
 --- !u!33 &37882
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -92897,7 +92270,6 @@ MonoBehaviour:
   _targetId: 300270
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &37900
 GameObject:
   m_ObjectHideFlags: 0
@@ -92926,13 +92298,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37900}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.94832366, z: 0, w: 0.31730466}
-  m_LocalPosition: {x: -33.01722, y: 0.3716185, z: 0.5597623}
+  m_LocalRotation: {x: 0, y: -0.64278761, z: 0, w: -0.76604444}
+  m_LocalPosition: {x: -32.9112, y: 0.05306043, z: -2.755738}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -143, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -280, z: 0}
 --- !u!33 &37902
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93026,7 +92398,6 @@ MonoBehaviour:
   _targetId: 300271
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &37920
 GameObject:
   m_ObjectHideFlags: 0
@@ -93055,13 +92426,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37920}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.39874907, z: 0, w: 0.91706007}
-  m_LocalPosition: {x: -33.98796, y: 0.2437089, z: -0.09613006}
+  m_LocalRotation: {x: 0, y: -0.93358043, z: 0, w: 0.35836795}
+  m_LocalPosition: {x: -31.70915, y: 0.4894095, z: 1.138628}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -47, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -138, z: 0}
 --- !u!33 &37922
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93155,7 +92526,6 @@ MonoBehaviour:
   _targetId: 300272
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мухомор
-  _rule: 77
 --- !u!1 &37940
 GameObject:
   m_ObjectHideFlags: 0
@@ -93184,13 +92554,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37940}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.97629601, z: 0, w: -0.21643961}
-  m_LocalPosition: {x: -32.62335, y: 0.3121437, z: -0.6142614}
+  m_LocalRotation: {x: 0, y: -0.026176948, z: 0, w: 0.99965732}
+  m_LocalPosition: {x: -33.97885, y: 0.2592716, z: 0.2727428}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -205, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -3, z: 0}
 --- !u!33 &37942
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93284,7 +92654,6 @@ MonoBehaviour:
   _targetId: 300273
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &37960
 GameObject:
   m_ObjectHideFlags: 0
@@ -93313,13 +92682,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37960}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.39073113, z: 0, w: 0.92050485}
-  m_LocalPosition: {x: -28.31347, y: 0.1903175, z: -5.836793}
+  m_LocalRotation: {x: 0, y: -0.77714596, z: 0, w: 0.62932039}
+  m_LocalPosition: {x: -33.92753, y: -0.1188563, z: -3.704154}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -46, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -102, z: 0}
 --- !u!33 &37962
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93413,7 +92782,6 @@ MonoBehaviour:
   _targetId: 300274
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Цветок
-  _rule: 78
 --- !u!1 &37980
 GameObject:
   m_ObjectHideFlags: 0
@@ -93442,13 +92810,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 37980}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.11320321, z: 0, w: 0.99357186}
-  m_LocalPosition: {x: -38.33635, y: 0.1032269, z: 26.11364}
+  m_LocalRotation: {x: 0, y: -0.83388582, z: 0, w: -0.55193699}
+  m_LocalPosition: {x: -39.93451, y: 0.1672504, z: 27.0153}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -13, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -247, z: 0}
 --- !u!33 &37982
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93542,7 +92910,6 @@ MonoBehaviour:
   _targetId: 300275
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коряга
-  _rule: 84
 --- !u!1 &38000
 GameObject:
   m_ObjectHideFlags: 0
@@ -93571,13 +92938,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38000}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.48480962, z: 0, w: -0.87461971}
-  m_LocalPosition: {x: -41.65902, y: 0.239953, z: 26.31151}
+  m_LocalRotation: {x: 0, y: -0.4539905, z: 0, w: -0.89100652}
+  m_LocalPosition: {x: -40.49359, y: 0.1818996, z: 25.61002}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -302, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -306, z: 0}
 --- !u!33 &38002
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93671,7 +93038,6 @@ MonoBehaviour:
   _targetId: 300276
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &38020
 GameObject:
   m_ObjectHideFlags: 0
@@ -93700,13 +93066,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38020}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.64944805, z: 0, w: 0.76040597}
-  m_LocalPosition: {x: -39.83721, y: 0.1594941, z: 26.21043}
+  m_LocalRotation: {x: 0, y: -0.93358043, z: 0, w: -0.35836795}
+  m_LocalPosition: {x: -38.80675, y: 0.120568, z: 25.91097}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -81, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -222, z: 0}
 --- !u!33 &38022
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93800,7 +93166,6 @@ MonoBehaviour:
   _targetId: 300277
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &38040
 GameObject:
   m_ObjectHideFlags: 0
@@ -93829,13 +93194,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38040}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.1391731, z: 0, w: 0.99026807}
-  m_LocalPosition: {x: -42.93578, y: 0.3519298, z: 27.74008}
+  m_LocalRotation: {x: 0, y: -0.70090926, z: 0, w: -0.71325045}
+  m_LocalPosition: {x: -39.03364, y: 0.1247233, z: 30.2679}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -16, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -271, z: 0}
 --- !u!33 &38042
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -93929,7 +93294,6 @@ MonoBehaviour:
   _targetId: 300278
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мухомор
-  _rule: 77
 --- !u!1 &38060
 GameObject:
   m_ObjectHideFlags: 0
@@ -93958,13 +93322,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38060}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.41469324, z: 0, w: -0.90996127}
-  m_LocalPosition: {x: -40.35232, y: 0.2135941, z: 30.79814}
+  m_LocalRotation: {x: 0, y: -0.7313537, z: 0, w: -0.68199836}
+  m_LocalPosition: {x: -37.36234, y: 0.09523792, z: 25.2689}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -311, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -266, z: 0}
 --- !u!33 &38062
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94058,7 +93422,6 @@ MonoBehaviour:
   _targetId: 300279
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &38080
 GameObject:
   m_ObjectHideFlags: 0
@@ -94087,13 +93450,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38080}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.64278761, z: 0, w: 0.76604444}
-  m_LocalPosition: {x: -37.18514, y: 0.08985191, z: 25.44938}
+  m_LocalRotation: {x: 0, y: -0.41469324, z: 0, w: 0.90996127}
+  m_LocalPosition: {x: -35.12601, y: 0.07617052, z: 26.08767}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -80, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -49, z: 0}
 --- !u!33 &38082
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94187,7 +93550,6 @@ MonoBehaviour:
   _targetId: 300280
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Цветок
-  _rule: 78
 --- !u!1 &38100
 GameObject:
   m_ObjectHideFlags: 0
@@ -94216,13 +93578,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38100}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.26723838, z: 0, w: 0.96363045}
-  m_LocalPosition: {x: -14.50942, y: -0.1244835, z: -18.83572}
+  m_LocalRotation: {x: 0, y: -0.38268343, z: 0, w: -0.92387953}
+  m_LocalPosition: {x: -14.71956, y: -0.2548062, z: -17.48479}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -31, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -315, z: 0}
 --- !u!33 &38102
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94316,7 +93678,6 @@ MonoBehaviour:
   _targetId: 300281
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коряга
-  _rule: 84
 --- !u!1 &38120
 GameObject:
   m_ObjectHideFlags: 0
@@ -94345,13 +93706,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38120}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.18223553, z: 0, w: 0.98325491}
-  m_LocalPosition: {x: -10.80353, y: 0.03601412, z: -19.30365}
+  m_LocalRotation: {x: 0, y: -0.38268343, z: 0, w: 0.92387953}
+  m_LocalPosition: {x: -13.29253, y: -0.2066079, z: -16.5003}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -21, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -45, z: 0}
 --- !u!33 &38122
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94445,7 +93806,6 @@ MonoBehaviour:
   _targetId: 300282
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &38140
 GameObject:
   m_ObjectHideFlags: 0
@@ -94474,13 +93834,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38140}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.38268343, z: 0, w: 0.92387953}
-  m_LocalPosition: {x: -14.35357, y: -0.2626329, z: -17.11985}
+  m_LocalRotation: {x: 0, y: -0.52249856, z: 0, w: 0.85264016}
+  m_LocalPosition: {x: -14.98133, y: -0.03774089, z: -19.70345}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -45, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -63, z: 0}
 --- !u!33 &38142
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94574,7 +93934,6 @@ MonoBehaviour:
   _targetId: 300283
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &38160
 GameObject:
   m_ObjectHideFlags: 0
@@ -94603,13 +93962,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38160}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.83867057, z: 0, w: 0.54463904}
-  m_LocalPosition: {x: -10.01512, y: 0.1572373, z: -17.64289}
+  m_LocalRotation: {x: 0, y: -0.14780941, z: 0, w: -0.98901586}
+  m_LocalPosition: {x: -10.33659, y: 0.07267109, z: -19.06445}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -114, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -343, z: 0}
 --- !u!33 &38162
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94703,7 +94062,6 @@ MonoBehaviour:
   _targetId: 300284
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мухомор
-  _rule: 77
 --- !u!1 &38180
 GameObject:
   m_ObjectHideFlags: 0
@@ -94732,13 +94090,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38180}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.98480775, z: 0, w: -0.17364818}
-  m_LocalPosition: {x: -16.10503, y: -0.3441435, z: -17.09971}
+  m_LocalRotation: {x: 0, y: -0.82412619, z: 0, w: 0.56640624}
+  m_LocalPosition: {x: -16.25921, y: -0.3664928, z: -16.92415}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -200, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -111, z: 0}
 --- !u!33 &38182
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94832,7 +94190,6 @@ MonoBehaviour:
   _targetId: 300285
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &38200
 GameObject:
   m_ObjectHideFlags: 0
@@ -94861,13 +94218,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38200}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.9862856, z: 0, w: -0.16504761}
-  m_LocalPosition: {x: -17.83558, y: -0.4547116, z: -16.28803}
+  m_LocalRotation: {x: 0, y: -0.88701083, z: 0, w: 0.46174861}
+  m_LocalPosition: {x: -17.98617, y: -0.4586655, z: -16.25099}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -199, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -125, z: 0}
 --- !u!33 &38202
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -94961,7 +94318,6 @@ MonoBehaviour:
   _targetId: 300286
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Цветок
-  _rule: 78
 --- !u!1 &38220
 GameObject:
   m_ObjectHideFlags: 0
@@ -94990,13 +94346,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38220}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.52249856, z: 0, w: 0.85264016}
-  m_LocalPosition: {x: 7.828281, y: -0.08752578, z: -24.18068}
+  m_LocalRotation: {x: 0, y: -0.5, z: 0, w: -0.8660254}
+  m_LocalPosition: {x: 7.896836, y: -0.1961877, z: -26.32589}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -63, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -300, z: 0}
 --- !u!33 &38222
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95090,7 +94446,6 @@ MonoBehaviour:
   _targetId: 300287
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коряга
-  _rule: 84
 --- !u!1 &38240
 GameObject:
   m_ObjectHideFlags: 0
@@ -95119,13 +94474,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38240}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.36650123, z: 0, w: 0.93041757}
-  m_LocalPosition: {x: 5.110003, y: -0.3125679, z: -26.60963}
+  m_LocalRotation: {x: 0, y: -0.41469324, z: 0, w: 0.90996127}
+  m_LocalPosition: {x: 6.042727, y: -0.2834899, z: -26.03389}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -43, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -49, z: 0}
 --- !u!33 &38242
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95219,7 +94574,6 @@ MonoBehaviour:
   _targetId: 300288
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &38260
 GameObject:
   m_ObjectHideFlags: 0
@@ -95248,13 +94602,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38260}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.97437006, z: 0, w: -0.22495105}
-  m_LocalPosition: {x: 7.576411, y: -0.2943814, z: -27.59711}
+  m_LocalRotation: {x: 0, y: -0.73727734, z: 0, w: -0.67559021}
+  m_LocalPosition: {x: 10.88371, y: -0.08530683, z: -27.68971}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -206, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -265, z: 0}
 --- !u!33 &38262
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95348,7 +94702,6 @@ MonoBehaviour:
   _targetId: 300289
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &38280
 GameObject:
   m_ObjectHideFlags: 0
@@ -95377,13 +94730,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38280}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.97629601, z: 0, w: -0.21643961}
-  m_LocalPosition: {x: 6.68806, y: -0.282442, z: -26.70892}
+  m_LocalRotation: {x: 0, y: -0.8703557, z: 0, w: 0.49242356}
+  m_LocalPosition: {x: 10.53826, y: 0.1438056, z: -21.30786}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -205, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -121, z: 0}
 --- !u!33 &38282
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95477,7 +94830,6 @@ MonoBehaviour:
   _targetId: 300290
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мухомор
-  _rule: 77
 --- !u!1 &38300
 GameObject:
   m_ObjectHideFlags: 0
@@ -95506,13 +94858,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38300}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.59482279, z: 0, w: 0.80385686}
-  m_LocalPosition: {x: 8.129895, y: -0.1293391, z: -25.55647}
+  m_LocalRotation: {x: 0, y: -0.16504761, z: 0, w: 0.9862856}
+  m_LocalPosition: {x: 8.071977, y: -0.2777057, z: -27.65751}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -73, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -19, z: 0}
 --- !u!33 &38302
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95606,7 +94958,6 @@ MonoBehaviour:
   _targetId: 300291
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &38320
 GameObject:
   m_ObjectHideFlags: 0
@@ -95635,13 +94986,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38320}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.89100652, z: 0, w: 0.4539905}
-  m_LocalPosition: {x: 8.737509, y: -0.2609064, z: -27.88337}
+  m_LocalRotation: {x: 0, y: -0.62251464, z: 0, w: -0.78260816}
+  m_LocalPosition: {x: 7.477609, y: -0.1612961, z: -25.14536}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -126, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -283, z: 0}
 --- !u!33 &38322
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95735,7 +95086,6 @@ MonoBehaviour:
   _targetId: 300292
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Цветок
-  _rule: 78
 --- !u!1 &38340
 GameObject:
   m_ObjectHideFlags: 0
@@ -95764,13 +95114,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38340}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.99254615, z: 0, w: -0.12186934}
-  m_LocalPosition: {x: 36.87304, y: 0.4649745, z: -10.1409}
+  m_LocalRotation: {x: 0, y: -0.5, z: 0, w: -0.8660254}
+  m_LocalPosition: {x: 39.28197, y: 0.4106769, z: -11.85774}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -194, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -300, z: 0}
 --- !u!33 &38342
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95864,7 +95214,6 @@ MonoBehaviour:
   _targetId: 300293
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Коряга
-  _rule: 84
 --- !u!1 &38360
 GameObject:
   m_ObjectHideFlags: 0
@@ -95893,13 +95242,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38360}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.052335956, z: 0, w: 0.99862953}
-  m_LocalPosition: {x: 33.95549, y: -0.1581739, z: -5.429866}
+  m_LocalRotation: {x: 0, y: -0.60181502, z: 0, w: -0.79863551}
+  m_LocalPosition: {x: 33.14961, y: -0.1542031, z: -5.686298}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -6, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -286, z: 0}
 --- !u!33 &38362
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -95993,7 +95342,6 @@ MonoBehaviour:
   _targetId: 300294
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Куча листьев
-  _rule: 81
 --- !u!1 &38380
 GameObject:
   m_ObjectHideFlags: 0
@@ -96022,13 +95370,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38380}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.13052619, z: 0, w: 0.99144486}
-  m_LocalPosition: {x: 39.12046, y: 0.4168557, z: -11.57775}
+  m_LocalRotation: {x: 0, y: -0.34202014, z: 0, w: 0.93969262}
+  m_LocalPosition: {x: 37.94237, y: 0.4056573, z: -10.01292}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -15, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -40, z: 0}
 --- !u!33 &38382
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -96122,7 +95470,6 @@ MonoBehaviour:
   _targetId: 300295
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Белый гриб
-  _rule: 76
 --- !u!1 &38400
 GameObject:
   m_ObjectHideFlags: 0
@@ -96151,13 +95498,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38400}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.77714596, z: 0, w: 0.62932039}
-  m_LocalPosition: {x: 38.71808, y: 0.3476307, z: -9.932962}
+  m_LocalRotation: {x: 0, y: -0.61566148, z: 0, w: -0.78801075}
+  m_LocalPosition: {x: 38.66215, y: -0.07450348, z: -5.869619}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -102, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -284, z: 0}
 --- !u!33 &38402
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -96251,7 +95598,6 @@ MonoBehaviour:
   _targetId: 300296
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Мухомор
-  _rule: 77
 --- !u!1 &38420
 GameObject:
   m_ObjectHideFlags: 0
@@ -96280,13 +95626,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38420}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.76604444, z: 0, w: 0.64278761}
-  m_LocalPosition: {x: 38.20601, y: -0.09352377, z: -5.707123}
+  m_LocalRotation: {x: 0, y: -0.42261826, z: 0, w: 0.90630779}
+  m_LocalPosition: {x: 36.00092, y: 0.4694333, z: -10.03541}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -100, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -50, z: 0}
 --- !u!33 &38422
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -96380,7 +95726,6 @@ MonoBehaviour:
   _targetId: 300297
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Папоротник
-  _rule: 79
 --- !u!1 &38440
 GameObject:
   m_ObjectHideFlags: 0
@@ -96409,13 +95754,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38440}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.75470958, z: 0, w: -0.65605903}
-  m_LocalPosition: {x: 37.81893, y: 0.5210602, z: -11.50378}
+  m_LocalRotation: {x: 0, y: -0.2923717, z: 0, w: 0.95630476}
+  m_LocalPosition: {x: 38.9673, y: 0.2934417, z: -9.518233}
   m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 10331}
-  m_LocalEulerAnglesHint: {x: 0, y: -262, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -34, z: 0}
 --- !u!33 &38442
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -96509,7 +95854,6 @@ MonoBehaviour:
   _targetId: 300298
   _skinMaterial: {fileID: 2100000, guid: 3912065a0051533c8ca6d3129ddfe6ff, type: 2}
   _displayName: Цветок
-  _rule: 78
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

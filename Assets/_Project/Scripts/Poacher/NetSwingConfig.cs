@@ -8,7 +8,7 @@ namespace Chameleon.Poacher
         [field: SerializeField, Min(.01f)] public float Windup { get; private set; } = .6f;
         [field: SerializeField, Min(.01f)] public float Recovery { get; private set; } = .42f;
         [field: SerializeField, Min(0f)] public float Cooldown { get; private set; } = 2f;
-        [field: SerializeField, Range(0f, 12f)] public float SwingDegrees { get; private set; } = 3f;
+        [field: SerializeField, Range(0f, 85f)] public float SwingDegrees { get; private set; } = 58f;
         [field: SerializeField, Range(0f, 60f)] public float LiftDegrees { get; private set; } = 28f;
         [field: SerializeField, Min(1f)] public float CancelResponse { get; private set; } = 19f;
         [field: SerializeField, Range(0f, 12f)] public float FollowDegrees { get; private set; } = 4f;

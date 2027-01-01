@@ -40,10 +40,22 @@ namespace Chameleon.Core
             return true;
         }
 
-        // Enumerate only addresses assigned to this computer. Include virtual LAN adapters.
-        public static List<string> Local()
+        // A direct invitation is a routable address with an explicit port, not a room ID.
+        public static bool TryInvitation(string input, ushort fallbackPort, out string endpoint)
         {
-            var addresses = new List<string>();
+            endpoint = "";
+            if (!Parse(input, out var host, out var port)) return false;
+            if (input.IndexOf(':') < 0) port = fallbackPort;
+            if (port == 0) return false;
+            endpoint = host + ":" + port;
+            return true;
+        }
+
+        // Enumerate only addresses assigned to this computer. Include virtual LAN adapters.
+        public static List<(string Network, string Host)> Local()
+        {
+            var addresses = new List<(string Network, string Host)>();
+            var seen = new HashSet<string>();
             try
             {
                 foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
@@ -54,14 +66,14 @@ namespace Chameleon.Core
                         var ip = item.Address;
                         if (ip.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ip)) continue;
                         string value = ip.ToString();
-                        if (!value.StartsWith("169.254.", StringComparison.Ordinal) && !addresses.Contains(value))
-                            addresses.Add(value);
+                        if (!value.StartsWith("169.254.", StringComparison.Ordinal) && seen.Add(value))
+                            addresses.Add((adapter.Name, value));
                     }
                 }
             }
             catch (NetworkInformationException) { }
             catch (NotSupportedException) { }
-            addresses.Add("127.0.0.1");
+            addresses.Add(("Этот компьютер", "127.0.0.1"));
             return addresses;
         }
     }

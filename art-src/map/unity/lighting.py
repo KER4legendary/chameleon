@@ -41,7 +41,7 @@ def install():
         point('Hearth',(-1.82,27.18,1.07),(1,.411,.109),1.64,2.48),
         point('Opaline pendant',(.14,26.176,2.66),(1,.794,.487),2.69,4.27),
         point('Desk lamp',(-.557,28.015,1.582),(1,.792,.407),.81,1.43)]
-    for i,(x,y,yaw) in enumerate([(-19,16,24),(6,6,-29),(13,-20,42)]):
+    for i,(x,y,yaw) in enumerate([(-19,16,24),(6,6,-29)]):
         a=radians(yaw)
         lamps.append(point('Tent lantern '+str(i+1),(x+2.118*sin(a),y-2.118*cos(a),height(x,y)+1.69),(1,.636,.215),1.47,3.49))
     u.node('Lighting','Camp lighting')

@@ -8,7 +8,7 @@ namespace Chameleon.Core
     public enum PlayerRole : byte { Poacher, Chameleon }
     public enum PlayerCaptureState : byte { Free, Caught, Caged }
     public enum PoacherState : byte { Idle, Swinging, Carrying, Placing }
-    public enum CaptureAction : byte { None, Swing, Inspect, Place, Reveal, Escape }
+    public enum CaptureAction : byte { None, Swing, Place, Escape }
 
     public struct CaptureStatus
     {
@@ -20,7 +20,7 @@ namespace Chameleon.Core
         public int Prisoners;
         public bool Carrying, InRange;
         public float CageDistance;
-        public float Remaining, Duration, SwingCooldown, InspectCooldown;
+        public float Remaining, Duration, SwingCooldown;
     }
 
     [CreateAssetMenu(menuName = "Chameleon/Capture Events")]
@@ -48,9 +48,13 @@ namespace Chameleon.Core
 
         internal void Show(CaptureStatus status)
         {
-            status.Occupant = Cell ? Cell.OccupantClientId : LobbyState.Nobody;
-            if (status.Occupant != LobbyState.Nobody && Round) status.OccupantName = Round.NameOf(status.Occupant);
-            status.Prisoners = Cell ? Cell.Count : 0;
+            status.Occupant = LobbyState.Nobody;
+            if (status.Role == PlayerRole.Poacher && Cell)
+            {
+                status.Prisoners = Cell.Count;
+                status.Occupant = Cell.OccupantClientId;
+                if (status.Occupant != LobbyState.Nobody && Round) status.OccupantName = Round.NameOf(status.Occupant);
+            }
             OnStatus?.Invoke(status);
         }
 

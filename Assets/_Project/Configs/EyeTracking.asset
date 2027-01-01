@@ -17,6 +17,8 @@ MonoBehaviour:
   <TurnDegreesPerSecond>k__BackingField: 240
   BobDegrees: 12
   EyeCycles: 1.65
+  ClosedEyeInset: {x: 0.023, y: 0.0045, z: 0.03}
+  ClosedEyeScale: 0.96
   TongueSpring: 16
   TongueDrag: 10
   TongueDegrees: 26

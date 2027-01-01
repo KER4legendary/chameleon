@@ -73,68 +73,91 @@ def flash():
     return m
 
 
+def sleeve():
+    # Normalized elbow-to-wrist axis. The view stretches only the fabric along this axis.
+    m=Mesh()
+    along=turn(0,0,-pi/2)
+    m.profile((0,0,0),[(0,.095),(.21,.089),(.36,.091),(.43,.078),(.54,.081),
+                       (.66,.073),(.69,.077),(.75,.066),(.9,.061),(1,.052)],'466354',16,along)
+    for start,length,r,col in [(.42,.055,.083,'395649'),(.66,.042,.077,'314a43'),
+                               (.74,.22,.076,'243e39'),(.77,.03,.077,'76916a'),
+                               (.87,.095,.075,'63321f'),(.95,.025,.073,'dfa846')]:
+        m.beam((0,start,0),(0,start+length,0),r,col,r-.003,n=16)
+    m.ball((0,.93,.069),(.011,.026,.008),'eeae4d',10)
+    return m
+
+
 def hand(right):
-    m = Mesh()
-    sign = 1 if right else -1
-    # Origin is the centre of the shaft. Both gloves live in the same forward frame.
-    # The left sleeve runs back across the chest from the forward grip.
-    leather, seam, lining = '884224', 'e7ae6a', '502819'
-    sleeve = (.14,-.265,-.26) if right else (-.52,-.41,-.32)
-    cuff = (sign*.09,-.082,-.066)
-    wrist = (sign*.053,-.017,-.027)
-    m.beam(sleeve,cuff,.092,'36554b',.067,n=16)
-    m.ball(cuff,.079,'36554b',12)
-    m.beam(cuff,wrist,.079,'203c36',.072,n=16)
-    for t,col in [(.1,'4c7161'),(.24,'21352f'),(.78,'b68a44'),(.92,'dbad5e')]:
-        def edge(u):return tuple(a+(b-a)*u for a,b in zip(cuff,wrist))
-        m.beam(edge(t),edge(t+.09),.079-.005*t,col,n=16)
-    # Padded palm, reinforcement panel, brass snap and stitched edging.
-    m.ball((sign*.043,0,-.008),(.035,.077,.054),leather,16)
-    m.ball((sign*.063,0,.008),(.017,.062,.041),lining,12)
-    m.ball((sign*.075,-.029,.026),(.008,.012,.012),'d5a24d',10)
-    for j in range(7):
-        y=-.043+.013*j
-        m.beam((sign*.066,y,.041),(sign*.066,y+.006,.041),.0018,seam,n=5)
-    # Each padded finger wraps over the top, then around the far side of the handle.
+    # Sculpt at rest around a vertical handle. The last transform puts the palm back
+    # in the shaft's grip frame, shared by both hands and the third-person net.
+    m=Mesh()
+    side=1 if right else -1
+    hide, pad, piping, shadow='a05430','c47a44','f4c783','5c301f'
+    def at(x,y,z):
+        return (side*x,y,z)
+    wrist=at(.075,-.066,-.03)
+    m.ball(wrist,(.058,.057,.055),shadow,14)
+    m.beam(wrist,at(.043,-.021,-.007),.052,hide,.05,n=14)
+    m.ball(at(.043,-.014,-.002),(.039,.046,.069),hide,18)
+    # Back-of-hand reinforcement with a stitched edge, brass rivets and knuckle guards.
+    m.box(at(.057,-.048,-.002),(.052,.026,.108),shadow,.012,turn(.53*side))
+    m.box(at(.057,-.053,-.002),(.047,.021,.096),pad,.01,turn(.53*side))
+    for j in range(6):
+        z=-.04+.014*j
+        m.beam(at(.051,-.071,z),at(.051,-.071,z+.006),.0014,piping,n=5)
+    for z in (-.032,.03):
+        m.ball(at(.071,-.059,z),.006,'fad474',8)
+    # Four distinct bent fingers. Each fingertip returns around the far side of the wood.
     for j in range(4):
-        y=.042-.028*j
-        r=.0148-.0006*j
-        points=[(sign*x,y+i*.001,z) for i,(x,z) in enumerate(
-            [(.048,.019),(.021,.039),(-.012,.037),(-.034,.014),(-.031,-.013)])]
-        for i,pos in enumerate(points):
-            c=leather if i<3 else lining
-            m.ball(pos,r,c,8)
-            if i: m.beam(points[i-1],pos,r,c,n=8)
-        m.beam((sign*.017,y-.008,.053),(sign*.017,y+.008,.053),.0016,seam,n=5)
-    thumb=[(sign*.04,-.029,-.032),(sign*.01,-.008,-.041),
-           (-sign*.014,.024,-.036),(-sign*.032,.045,-.019)]
-    for i,pos in enumerate(thumb):
-        m.ball(pos,.019,leather,10)
-        if i:m.beam(thumb[i-1],pos,.019,leather,n=10)
-    if not right:
-        return m
-    m.beam((0,-.14,0),(0,.467,0),.021,'b26c35',.017,n=16)
-    for y in [-.135,-.082,.08,.157,.316,.38]:
-        m.beam((0,y,0),(0,y+.014,0),.023,'e2ad5c',n=16)
-    m.beam((0,.388,0),(0,.465,0),.025,'465854',.021,n=16)
-    # XY ring opens upwards (+Z in authoring space), bag hangs below the rim.
+        z=.045-.029*j
+        r=[.0155,.016,.0148,.013][j]
+        pts=[at(x,y,z+dz) for x,y,dz in [
+            (.053,.001,0),(.034,.031,0),(.003,.039,-.002),(-.025,.028,-.004),(-.035+.002*j,.004,-.007)]]
+        for i,point in enumerate(pts):
+            color=pad if i<2 else hide if i==2 else shadow
+            m.ball(point,r,color,9)
+            if i:m.beam(pts[i-1],point,r,color,n=9)
+        m.ball(at(.059,.013,z),(.011,.017,.012),'874125',8,turn(side*.45))
+    # Opposing thumb lies diagonally across the near face of the grip.
+    thumb=[at(.045,-.039,-.041),at(.019,-.044,-.022),at(-.013,-.042,.010),at(-.033,-.027,.032)]
+    for i,point in enumerate(thumb):
+        m.ball(point,.021,hide,12)
+        if i:m.beam(thumb[i-1],point,.021,hide,n=12)
+    m.ball(at(-.02,-.054,.02),(.019,.009,.014),pad,10,turn(0,side*.73))
+    m.beam(at(.018,-.064,-.013),at(-.005,-.063,.01),.0018,piping,n=5)
+    mesh=Mesh()
+    mesh.put(m,(0,0,0),turn(pi,0,pi/2))
+    if not right:return mesh
+    # +Y shaft, +Z opening in authoring space. Ferrules mark both grip positions.
+    m=mesh
+    brass, dark, wood='e2ad5c','334747','b26c35'
+    m.beam((0,-.122,0),(0,.395,0),.021,wood,.017,n=18)
+    for y in (-.122,-.079,.069,.094,.23,.293):
+        m.beam((0,y,0),(0,y+.012,0),.023,brass,n=18)
+    m.beam((0,.307,0),(0,.386,0),.024,dark,.021,n=18)
+    for s in (-1,1):
+        m.beam((0,.346,0),(.08*s,.391,0),.011,brass,n=8)
     def ring(a,r,offset):
-        return (r*cos(a),.65+r*sin(a),offset)
-    m.hoop((0,.65,0),.20,.013,'db9749',n=36)
-    m.hoop((0,.65,-.009),.197,.006,'674634',n=36)
-    levels=[(.197,0),(.184,-.065),(.157,-.129),(.118,-.18),(.077,-.218),(.009,-.238)]
+        return (r*cos(a),.54+r*sin(a)+offset*.29,offset)
+    m.hoop((0,.54,0),.17,.012,brass,n=40,sides=8)
+    m.hoop((0,.54,-.009),.168,.006,dark,n=40)
+    levels=[(.168,0),(.157,-.052),(.131,-.109),(.099,-.158),(.061,-.196),(.011,-.219)]
     for i,(r,d) in enumerate(levels[:-1]):
         for j in range(16):
             a=tau*(j+(i%2)*.5)/16
-            for side in (-1,1):
-                m.beam(ring(a,r,d),ring(a+side*tau/32,*levels[i+1]),.0028,'d4cda0',n=4)
+            if i==0:
+                m.ball(ring(a,r,0),.009,'fff0bf',7)
+            for s in (-1,1):
+                m.beam(ring(a,r,d),ring(a+s*tau/32,*levels[i+1]),.0024,'e0d9b3',n=4)
+    m.ball((0,.476,-.219),.014,'a87c4b',9)
     return m
 
 
 def fields():
     lines=[]
     for field,name,mesh in [('_photoBody','Field camera',camera()),('_flash','Shutter flash',flash()),
-                            ('_glove','Hunter glove',hand(False)),('_handNet','Hunter hand net',hand(True))]:
+                            ('_glove','Hunter glove',hand(False)),('_handNet','Hunter hand net',hand(True)),
+                            ('_sleeve','Hunter sleeve',sleeve())]:
         u.asset(name,mesh)
         lines.append('  '+field+': '+u.assets[name]+'\n')
     return ''.join(lines)

@@ -4,7 +4,6 @@ using System.Linq;
 using Chameleon.Camouflage;
 using Chameleon.Core;
 using Chameleon.Players;
-using Chameleon.Poacher;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -15,20 +14,7 @@ namespace Chameleon.EditorTools
     {
         private static void Check(bool ok, string detail)
         {
-            if (!ok) throw new InvalidOperationException("Проверка укрытия. " + detail);
-        }
-
-        [MenuItem("Chameleon/Camp/Check live shelter")]
-        private static void Visit()
-        {
-            var actor = Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None)
-                .SingleOrDefault(a => a.IsSpawned && a.IsServer && a.IsOwner && a.Mask);
-            Check(actor && actor.Match && !actor.Match.Multiplayer && actor.IsFree && !actor.BlocksMask &&
-                !actor.Escaping && !actor.Mask.Immobilized && actor.Mask.SecondsLeft > 2,
-                "Запустите тренировку хамелеона. Нужны свободный персонаж и запас больше двух секунд.");
-            var target = CamouflageAim.Pick(Camera.main, actor.transform, actor.Center, actor.Mask.Config, true);
-            Check(target, "Встаньте перед отдельным предметом и наведите на него прицел.");
-            actor.StartCoroutine(Run(actor, target));
+            if (!ok) throw new InvalidOperationException("Проверка прилипания. " + detail);
         }
 
         [MenuItem("Chameleon/Camp/Check live cling")]
@@ -66,24 +52,51 @@ namespace Chameleon.EditorTools
             }
         }
 
+        private static void CheckPigment(ChameleonCamouflage mask, SkinnedMeshRenderer skin)
+        {
+            var slots = skin.sharedMaterials;
+            Check(slots.Length == skin.sharedMesh.subMeshCount && slots.Length > 0, "Нет материала у части модели.");
+            var block = new MaterialPropertyBlock();
+            Color target = mask.Cling.Dye.To;
+            for (int i = 0; i < slots.Length; ++i)
+            {
+                skin.GetPropertyBlock(block, i);
+                var adapt = block.GetVector("_Adapt");
+                var tint = block.GetColor("_MaskColor");
+                Check(slots[i] == mask.Config.BlendTemplate && block.GetFloat("_MorphBlend") >= .999f &&
+                    adapt.x == 1 && adapt.y == 1 && adapt.w == 1 &&
+                    Mathf.Abs(tint.r - target.r) < .005f && Mathf.Abs(tint.g - target.g) < .005f &&
+                    Mathf.Abs(tint.b - target.b) < .005f, $"Материал {i} не принял цвет поверхности.");
+            }
+        }
+
         private static IEnumerator CheckCling(PlayerCapture actor)
         {
             var mask = actor.Mask;
-            float seconds = mask.SecondsLeft;
+            var rig = actor.GetComponent<ChameleonRig>();
+            var skin = mask.Visual.GetComponentInChildren<SkinnedMeshRenderer>();
+            Check(rig && rig.IsValid() && skin, "Нет модели или костей глаз.");
+            var left = rig.EyeL.localPosition;
+            var right = rig.EyeR.localPosition;
+            var leftScale = rig.EyeL.localScale;
+            var rightScale = rig.EyeR.localScale;
             var frame = new WaitForEndOfFrame();
             mask.AimSurface(Camera.main, false);
-            yield return new WaitForSecondsRealtime(mask.Config.EnterSeconds + mask.Config.PoseSeconds);
+            yield return new WaitForSecondsRealtime(Mathf.Max(mask.Config.EnterSeconds, mask.Config.PoseSeconds,
+                mask.Config.ColorMode.Transition) + .05f);
             yield return frame;
             try
             {
-                Check(mask.IsClinging && !mask.IsProp && !actor.Motor.enabled && mask.Support, "Нет контакта.");
+                Check(mask.IsClinging && mask.TargetId == 0 && !actor.Motor.enabled && mask.Support, "Нет контакта.");
+                Check(rig.EyeL.localPosition.z < left.z && rig.EyeR.localPosition.z < right.z,
+                    "Глаза должны убираться под веки.");
+                CheckPigment(mask, skin);
                 var cling = mask.Cling;
                 Check(!mask.TrySurface(cling.Surface, cling.Point + Vector3.up * 10, true), "Пипетка вне радиуса.");
                 Check(mask.TrySurface(cling.Surface, cling.Point, true), "Повторная проба цвета.");
                 for (int i = 0; i < 6; ++i)
                 {
-                    Check(mask.SecondsLeft == seconds && !mask.EatFly(mask.Now) &&
-                        mask.Cling.Point == cling.Point && (int)mask.Cling.Pose == i, "Поза или запас.");
+                    Check(mask.Cling.Point == cling.Point && (int)mask.Cling.Pose == i, "Поза или точка опоры.");
                     LiveRoundChecks.CheckView();
                     CheckPaws(mask);
                     mask.ChangePose();
@@ -93,91 +106,16 @@ namespace Chameleon.EditorTools
                 mask.CancelMask();
                 yield return new WaitForSecondsRealtime(mask.Config.ExitSeconds + .05f);
                 yield return frame;
-                Check(!mask.Immobilized && actor.Motor.enabled && mask.SecondsLeft == seconds &&
-                    ShelterAccess.Stable(actor, actor.transform.position), "Выход или запас.");
-                Debug.Log("[Camp] Все шесть поз, пипетка и выход проверены.");
+                Check(!mask.Immobilized && actor.Motor.enabled &&
+                    ShelterAccess.Stable(actor, actor.transform.position), "Небезопасный выход.");
+                Check(rig.EyeL.localPosition == left && rig.EyeR.localPosition == right &&
+                    rig.EyeL.localScale == leftScale && rig.EyeR.localScale == rightScale,
+                    "Не восстановилось исходное положение глаз.");
+                Debug.Log("[Camp] Все материалы, глаза, шесть поз, пипетка и выход проверены.");
             }
             finally
             {
                 if (mask && mask.IsSpawned && mask.IsClinging) mask.ForceNormal();
-            }
-        }
-
-        private static IEnumerator Run(PlayerCapture actor, MaskTarget target)
-        {
-            var mask = actor.Mask;
-            var book = actor.Match.Reservations;
-            var camera = Camera.main;
-            var orbit = camera.GetComponent<ChameleonOrbitCamera>();
-            var hunter = new GameObject("Shelter check sight line");
-            var rules = new SerializedObject(actor).FindProperty("_config").objectReferenceValue as PoacherConfig;
-            var before = target.transform.localToWorldMatrix;
-            var mesh = target.Shape.sharedMesh;
-            var paint = target.Paint.sharedMaterials;
-            var shape = target.Surface;
-            bool trigger = shape.isTrigger;
-            bool colored = mask.Colored;
-            float seconds = mask.SecondsLeft;
-            void Original()
-            {
-                Check(target && MaskTargetRegistry.TryResolve(target.TargetId, out var item) && item == target &&
-                    target.transform.localToWorldMatrix == before && target.Shape.sharedMesh == mesh &&
-                    target.Paint.enabled && !target.Paint.forceRenderingOff && paint.SequenceEqual(target.Paint.sharedMaterials) &&
-                    target.Surface == shape && shape.enabled && shape.isTrigger == trigger, "Изменился исходный предмет.");
-            }
-            void Catch()
-            {
-                Check(CaptureQuery.Catch(hunter.transform, actor.Center, rules, actor.Match.Actors) == actor,
-                    "Сачок не попал в занятый предмет.");
-            }
-
-            try
-            {
-                mask.SetColor(true);
-                Check(mask.Colored && mask.SecondsLeft == seconds && mask.Tint.To.a > 0, "Окраска или расход.");
-                Check(mask.Enter(target), "Нет безопасного входа. Выберите доступное укрытие.");
-                var visit = mask.Charge;
-                hunter.transform.position = visit.Entry;
-                Vector3 aim = Vector3.ProjectOnPlane(visit.Contact - actor.Center, Vector3.up);
-                if (aim.sqrMagnitude > .0001f) hunter.transform.forward = aim;
-                Check(book.Owns(actor.ActorId, target.TargetId, visit.Version) &&
-                    !actor.Motor.enabled && !mask.EatFly(mask.Now), "Резервирование, движение или муха.");
-                Catch();
-                var frame = new WaitForEndOfFrame();
-                yield return new WaitForSecondsRealtime(mask.Config.EnterSeconds + mask.Config.ReopenDelay);
-                yield return frame;
-                Original();
-                Check(mask.State == CamoState.ObjectHidden && mask.Eyes == 0 && orbit.Aperture == 0 &&
-                    camera.cullingMask == 0 && mask.SecondsLeft < seconds &&
-                    actor.transform.position == visit.Entry && mask.Visual.GetComponentsInChildren<Renderer>()
-                        .All(r => !r.enabled || r.forceRenderingOff), "Закрытые глаза, тело, камера или часы.");
-                Catch();
-                Check(!mask.IsClinging && !mask.Charge.Cling.Active, "Прятка запустила прилипание.");
-                mask.SetLook(true);
-                Check(mask.State == CamoState.ObjectPeeking && mask.Charge.StartedAt == visit.StartedAt,
-                    "Наблюдение не началось или сбросило таймер.");
-                Catch();
-                mask.SetLook(false);
-                mask.Leave();
-                Catch();
-                Original();
-                yield return new WaitForSecondsRealtime(mask.Config.ExitSeconds);
-                yield return frame;
-                Original();
-                Check(mask.Colored && !book.Occupied(target.TargetId) && actor.Motor.enabled &&
-                    ShelterAccess.Stable(actor, actor.transform.position) &&
-                    Vector3.Distance(visit.Entry, actor.transform.position) <= mask.Config.ExitSearch + mask.Config.MaxLevelChange,
-                    "Возврат управления, положение, окраска или освобождение предмета.");
-                Debug.Log($"[Camp] Укрытие «{target.DisplayName}» проверено. Остаток {mask.SecondsLeft:0.00} с.");
-            }
-            finally
-            {
-                Object.DestroyImmediate(hunter);
-                if (mask && mask.IsSpawned)
-                {
-                    if (mask.IsProp) mask.ForceNormal();
-                    mask.SetColor(colored);
-                }
             }
         }
     }

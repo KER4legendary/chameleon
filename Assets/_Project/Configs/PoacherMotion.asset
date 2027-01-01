@@ -47,10 +47,6 @@ MonoBehaviour:
   <Reach>k__BackingField: 2.5
   <ConeDegrees>k__BackingField: 90
   <CastRadius>k__BackingField: 1.8
-  <InspectReach>k__BackingField: 1.2
-  <InspectSeconds>k__BackingField: 1.5
-  <InspectCooldown>k__BackingField: 4
-  <RevealSeconds>k__BackingField: 5
   <EscapeSeconds>k__BackingField: 5
   <CameraReturn>k__BackingField: 8
   <HipShift>k__BackingField: 0.028

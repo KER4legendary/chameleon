@@ -5,12 +5,11 @@ namespace Chameleon.Core
     [CreateAssetMenu(menuName = "Chameleon/Round")]
     public sealed class RoundConfig : ScriptableObject
     {
+        [Header("Tutorial")]
+        [Min(.1f)] public float TutorialWalkMeters = 2, TutorialRunMeters = 4;
+        [Min(0)] public int TutorialClueSpot, TutorialSafeSpot = 3;
         [Header("Flies")]
-        [Min(.1f)] public float FlyReach = 1.55f;
-        [Min(1f)] public float FlyRespawnSeconds = 14f;
-        [Min(1f)] public float FlyHintDistance = 18f;
         [Min(1f)] public float FlyViewDistance = 34f;
-        [Min(.05f)] public float FlyStrikeSeconds = 0.3f;
         [Header("Cabin")]
         [Min(.1f)] public float DoorSeconds = .72f;
         [Min(1)] public float DoorReach = 2.45f;
@@ -34,18 +33,12 @@ namespace Chameleon.Core
         [Min(.2f)] public float Lockout = 3;
         [Min(.5f)] public float Reach = 2.45f;
         [Min(1)] public float ReadDistance = 4;
-        [Min(1)] public float MailboxRadius = 5, MailboxGrace = 6;
         public string[] Questions = { "День рождения жены", "Дата первой охоты", "Номер нашего фургона" };
         public string[] Answers = { "Поздравить жену 20.12", "Первый трофей 04.09", "Фургон № 7316" };
         public string[] Codes = { "2012", "0409", "7316" };
         [Header("Rescue")]
         [Min(1)] public float KeyRange = 3.3f;
         [Min(1)] public float KeyCooldown = 35;
-        [Header("Red hand")]
-        [Min(1)] public float ZoneRadius = 8;
-        [Min(.1f)] public float ArrestSeconds = 5;
-        [Min(1)] public float BaitSeconds = 25;
-        [Min(1)] public float BaitCooldown = 6;
         [Header("Actions")]
         [Min(.05f)] public float ReachSeconds = .45f;
         [Min(.05f)] public float RaiseCamera = .3f;
@@ -54,6 +47,9 @@ namespace Chameleon.Core
         [Min(.01f)] public float FlashSize = .43f;
         [Min(.1f)] public float FlashRange = 5.5f;
         [Min(0)] public float FlashIntensity = 1.65f;
+        [Header("Camp ambience")]
+        [Range(0, 1)] public float BirdsVolume = .38f, FireVolume = .72f, DropsVolume = .85f;
+        [Min(2)] public float FireRange = 13f, DropsRange = 11f;
         [Header("Feedback")]
         [Range(.03f, .3f)] public float PreviewInterval = .08f;
         [Min(.1f)] public float NoticeSeconds = 2.5f;

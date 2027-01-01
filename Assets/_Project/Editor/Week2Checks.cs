@@ -32,6 +32,7 @@ namespace Chameleon.EditorTools
         {
             var art = All<Camp.WorldEffects>(scene).Single();
             var hand = art.Glove.vertices;
+            var sleeve = art.Sleeve.vertices;
             var net = art.HandNet.vertices;
             float tangent = Mathf.Tan(config.FirstPersonFov * .5f * Mathf.Deg2Rad);
             foreach (float aspect in new[] { 4f/3, 16f/9, 21f/9, 32f/9 })
@@ -41,17 +42,24 @@ namespace Chameleon.EditorTools
                 var swing = SwingPose.Sample(i * .02f, config.Swing);
                 var grip = HunterView.Grip(swing, aspect, action == 1 ? 1 : 0, action == 2 ? 1 : 0,
                     i % 2 == 0 ? .063f : -.075f);
-                void Project(Vector3[] vertices, float offset)
+                void Project(Vector3[] vertices, Pose pose, Vector3 scale)
                 {
                     foreach (var vertex in vertices)
                     {
-                        Vector3 point = grip.position + grip.rotation * (vertex + Vector3.forward * offset);
-                        if (point.z < HunterView.MinimumDepth || point.y > -.09f * tangent * point.z)
+                        Vector3 point = pose.position + pose.rotation * Vector3.Scale(vertex, scale);
+                        float margin = .08f * tangent * point.z;
+                        if (point.z < HunterView.MinimumDepth || (swing.Hit == 0 &&
+                            Mathf.Abs(point.x) < margin && Mathf.Abs(point.y) < margin))
                             throw new InvalidOperationException($"Check hunter grip at aspect {aspect}, frame {i}.");
                     }
                 }
-                Project(hand, HunterView.GripSpacing);
-                Project(net, 0);
+                var left = new Pose(grip.position + grip.rotation * Vector3.forward * HunterView.GripSpacing, grip.rotation);
+                HunterView.Sleeve(grip.position, grip.rotation, 1, out var rightArm, out var rightScale);
+                HunterView.Sleeve(left.position, grip.rotation, -1, out var leftArm, out var leftScale);
+                Project(sleeve, leftArm, leftScale);
+                Project(sleeve, rightArm, rightScale);
+                Project(hand, left, Vector3.one);
+                Project(net, grip, Vector3.one);
             }
         }
 
@@ -162,17 +170,13 @@ namespace Chameleon.EditorTools
             if (UnityEngine.Object.FindObjectsByType<PlayerCapture>(FindObjectsSortMode.None)
                 .Any(p => p.IsSpawned && !p.NetworkObject.IsPlayerObject))
                 throw new InvalidOperationException("Unexpected non-player avatar in multiplayer.");
-            var shelters = new System.Collections.Generic.HashSet<ulong>();
             foreach (var actor in players.Where(p => p != selected))
             {
                 var mask = actor.GetComponent<ChameleonCamouflage>();
-                bool hidden = mask && mask.TargetId != 0;
                 if (actor.Role != PlayerRole.Chameleon ||
                     actor.GetComponent<CharacterController>().enabled != (actor.IsFree && mask && !mask.Immobilized))
                     throw new InvalidOperationException($"Role or motor mismatch for {actor.ActorId}.");
-                if (hidden && (!shelters.Add(mask.TargetId) || !MaskTargetRegistry.TryResolve(mask.TargetId, out _)))
-                    throw new InvalidOperationException($"Missing or shared shelter for {actor.ActorId}.");
-                if (!mask || (actor.BlocksMask && ((mask.State != CamoState.Normal && mask.State != CamoState.Revealed) || mask.TargetId != 0)))
+                if (!mask || mask.TargetId != 0 || (actor.BlocksMask && mask.State != CamoState.Normal))
                     throw new InvalidOperationException($"Mask mismatch for {actor.ActorId}.");
                 if (actor.IsFree) continue;
                 bool inCell = actor.State == PlayerCaptureState.Caged;
@@ -281,11 +285,11 @@ namespace Chameleon.EditorTools
                 if (CheckPath(Sample(deck + Vector3.back * 6.7f),
                     Sample(deck + new Vector3(0,3,-1)), "Lookout ramp") > 9)
                     throw new InvalidOperationException("Check the treehouse stairs.");
-                var trail = roots.Single(t => t.name == "MailboxTrail").Cast<Transform>().ToArray();
+                var trail = roots.Single(t => t.name == "PondTrail").Cast<Transform>().ToArray();
                 float trailLength = 0;
                 for (int i = 1; i < trail.Length; ++i)
                     trailLength += CheckPath(Sample(trail[i-1].position), Sample(trail[i].position), trail[i].name);
-                Debug.Log($"[Camp] Mailbox trail length {trailLength:0.0} m.");
+                Debug.Log($"[Camp] Pond trail length {trailLength:0.0} m.");
                 Debug.Log($"[Camp] {motor.name} NavMesh connected the starts, cage, evidence spots, bridge, fords, ravine banks and passes.");
             }
             finally

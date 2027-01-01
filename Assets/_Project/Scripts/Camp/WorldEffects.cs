@@ -1,26 +1,22 @@
 using Chameleon.Core;
-using Chameleon.Camouflage;
 using Chameleon.Players;
 using UnityEngine;
 
 namespace Chameleon.Camp
 {
-    // One shared set of meshes and one existing spatial voice pool for the whole map.
+    // One shared set of effect meshes for the whole map.
     [DefaultExecutionOrder(100), RequireComponent(typeof(CampWorld), typeof(CampSound))]
     public sealed class WorldEffects : MonoBehaviour
     {
         [SerializeField] private Mesh[] _bits;
-        [SerializeField] private Mesh _photoBody, _flash, _glove, _handNet;
+        [SerializeField] private Mesh _photoBody, _flash, _glove, _handNet, _sleeve;
+        internal Mesh Sleeve => _sleeve;
         internal Mesh Glove => _glove;
         internal Mesh HandNet => _handNet;
         internal Material Paint => _paint;
         [SerializeField] private Material _paint;
-        [SerializeField] private AudioClip[] _sounds;
         private RoundDirector _match;
-        private CampSound _audio;
         private Camera _camera;
-        private double _nextSound;
-        private int _site;
         // CharacterStride submits one burst per photographer before this component's LateUpdate.
         private readonly Vector4[] _bursts = new Vector4[LobbyState.Capacity - 1];
         private readonly Light[] _bulbs = new Light[LobbyState.Capacity - 1];
@@ -32,7 +28,6 @@ namespace Chameleon.Camp
         private void Awake()
         {
             _match = GetComponent<RoundDirector>();
-            _audio = GetComponent<CampSound>();
             _camera = Camera.main;
         }
 
@@ -42,12 +37,12 @@ namespace Chameleon.Camp
             float kick = 4 * flash * (1 - flash);
             rotation *= Quaternion.Euler(-14 * kick, 0, 7 * kick - 12 * (1 - raised));
             Vector3 position = grip + rotation * Vector3.forward * (.139f * scale);
-            DrawEye(_photoBody, position, rotation, scale);
+            Draw(_photoBody, position, rotation, scale);
             if (flash <= 0) return;
             Vector3 bulb = position + rotation * new Vector3(0, .316f, .105f);
             var cfg = _match.Config;
             var facing = _camera ? _camera.transform.rotation : rotation;
-            DrawEye(_flash, bulb, facing * Quaternion.Euler(0, 0, 24 * (1 - flash)), cfg.FlashSize * flash);
+            Draw(_flash, bulb, facing * Quaternion.Euler(0, 0, 24 * (1 - flash)), cfg.FlashSize * flash);
             if (_burstCount < _bursts.Length)
                 _bursts[_burstCount++] = new Vector4(bulb.x, bulb.y, bulb.z, cfg.FlashIntensity * flash);
         }
@@ -58,21 +53,15 @@ namespace Chameleon.Camp
             UpdateFlashes();
         }
 
-        internal void DrawEye(Mesh mesh, Vector3 position, Quaternion rotation, float scale)
+        private void Draw(Mesh mesh, Vector3 position, Quaternion rotation, float scale)
         {
             if (!mesh || scale < .001f || _camera && (_camera.transform.position-position).sqrMagnitude > 32*32) return;
             var draw = new RenderParams(_paint) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };
             Graphics.RenderMesh(draw, mesh, 0, Matrix4x4.TRS(position, rotation, Vector3.one * scale));
         }
 
-        internal void Draw(int bit, Vector3 pos, Quaternion rot, float size)
-        {
-            if (size <= .001f || (_camera && (_camera.transform.position - pos).sqrMagnitude > 32*32)) return;
-            var draw = new RenderParams(_paint) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };
-            Graphics.RenderMesh(draw, _bits[bit], 0, Matrix4x4.TRS(pos, rot, Vector3.one * size));
-        }
-
-        internal void Sound(int index, Vector3 p, float volume) => _audio.Play(_sounds[index], p, volume);
+        private void Draw(int bit, Vector3 position, Quaternion rotation, float size) =>
+            Draw(_bits[bit], position, rotation, size);
 
         private void Wake(ChameleonController player, float time)
         {
@@ -131,12 +120,6 @@ namespace Chameleon.Camp
             if (hunter) Wake(hunter.Movement, time);
             foreach (var actor in _match.Actors.Players.Values)
                 if (actor && actor.IsFree && !actor.Mask.Immobilized) Wake(actor.Movement, time);
-            if (_match.Now >= _nextSound)
-            {
-                _nextSound = _match.Now + .93;
-                _site = (_site + 3) % sites.Length;
-                Sound(11 + _site, sites[_site].position + Vector3.up, .24f);
-            }
             Vector3 fire = new Vector3(0, 0, 18);
             for (int i = 0; i < 9; i++)
             {

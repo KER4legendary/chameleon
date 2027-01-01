@@ -38,10 +38,10 @@ def routes():
     trail = [(30,-37.1), (19,-33), (-9,-28), (-12,-30), (-15,-32), (-28,-30),
              (-39,-21), (-30,-4), (-6,18), (0,20)]
     for i, (x,z) in enumerate(trail):
-        scene.node('MailboxTrail', f'Trail_{i+1:02}', (x,z,.19 if x == -12 else height(x,z)))
+        scene.node('PondTrail', f'Trail_{i+1:02}', (x,z,.19 if x == -12 else height(x,z)))
     scene.node('Views', 'TowerSight', (31.15,33.15,15.85))
     route = [('Camp', -2, 20), ('South', road(9), 9), ('Bend', road(-6), -6),
-             ('Road', road(-18), -18), ('Gate', road(-31), -31), ('Mailbox', 30, -36.5),
+             ('Road', road(-18), -18), ('Gate', road(-31), -31), ('SouthGate', 30, -36.5),
              ('Hay', 23, -26), ('EastBank', -9, -28), ('Bridge', -12, -30),
              ('WestBank', -15, -32), ('SouthShore', -28, -30), ('Pond', -40, -21),
              ('Burrow', -35, 4), ('CampReturn', -6, 18), ('Pass', gully(31), 31),

@@ -15,14 +15,8 @@ namespace Chameleon.Camouflage
         private EyeAimPose _left, _right;
         private ChameleonController _motion;
         private Transform _tongue, _eyeL, _eyeR;
-        private Vector3 _leftScale, _rightScale;
-        private void CloseEyes(float amount)
-        {
-            if (!_eyeL || !_eyeR) return;
-            Vector3 scale = Vector3.Lerp(Vector3.one, new Vector3(1, .045f, .72f), amount);
-            _eyeL.localScale = Vector3.Scale(_leftScale, scale);
-            _eyeR.localScale = Vector3.Scale(_rightScale, scale);
-        }
+        private Vector3 _leftScale, _rightScale, _leftCenter, _rightCenter;
+        private float _closed;
         private Quaternion _tongueRest;
         private Vector3 _previous;
         private Vector2 _angle, _velocity;
@@ -47,6 +41,8 @@ namespace Chameleon.Camouflage
             _eyeR = rig.EyeR;
             _leftScale = _eyeL.localScale;
             _rightScale = _eyeR.localScale;
+            _leftCenter = _eyeL.localPosition;
+            _rightCenter = _eyeR.localPosition;
             _tongue = rig.Tongue;
             if (_tongue) _tongueRest = _tongue.localRotation;
             _left = new EyeAimPose(rig.EyeL, _leftForward, _leftUp);
@@ -60,6 +56,20 @@ namespace Chameleon.Camouflage
         }
         private void HoldThisFrame() => _heldFrame = Time.frameCount;
 
+        private void CloseEyes(float amount)
+        {
+            if (amount == _closed || !_eyeL || !_eyeR) return;
+            _closed = amount;
+            // Retract along the two socket axes, independent of the last gaze rotation.
+            // Flattening the eyeballs in their own rotating frames leaves discs sticking out.
+            var inset = _config.ClosedEyeInset * amount;
+            float scale = Mathf.Lerp(1, _config.ClosedEyeScale, amount);
+            _eyeL.localPosition = _leftCenter + new Vector3(inset.x, -inset.y, -inset.z);
+            _eyeR.localPosition = _rightCenter - inset;
+            _eyeL.localScale = _leftScale * scale;
+            _eyeR.localScale = _rightScale * scale;
+        }
+
         private void LateUpdate()
         {
             if (!_morph.IsSpawned || !_morph.IsClient)
@@ -70,10 +80,7 @@ namespace Chameleon.Camouflage
                 _morph.PublishPose(_heldFrame == Time.frameCount, _motion && _motion.HoldingBreath,
                     _left.Angles, _right.Angles);
             var posture = _morph.Pose;
-            // While peeking the separate observation eyes open at the validated socket.
-            // Keep the embedded eyes closed to avoid a second pair of pupils.
-            float closed = _morph.IsClinging ? _morph.Cling.Weight(_morph.Now, _morph.Config) :
-                _morph.IsProp ? 1 - _morph.Charge.Body(_morph.Now, _morph.Config) : 0;
+            float closed = _morph.IsClinging ? _morph.Cling.Weight(_morph.Now, _morph.Config) : 0;
             CloseEyes(closed);
             bool held = posture.Locked || closed > 0;
             if (posture.Locked && !_morph.IsOwner)

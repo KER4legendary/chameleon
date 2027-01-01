@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f97181ce11aa508baf63fb9c7611d621, type: 3}
   m_Name: Round
   m_EditorClassIdentifier: Assembly-CSharp::Chameleon.Core.RoundConfig
+  TutorialWalkMeters: 2
+  TutorialRunMeters: 4
+  TutorialClueSpot: 0
+  TutorialSafeSpot: 3
   HunterGoal: 250
   CaptureReward: 10
   BotCapturePenalty: 10
@@ -31,8 +35,6 @@ MonoBehaviour:
   Lockout: 3
   Reach: 2.45
   ReadDistance: 4
-  MailboxRadius: 5
-  MailboxGrace: 6
   Questions:
   - День рождения жены
   - Дата первой охоты
@@ -47,10 +49,6 @@ MonoBehaviour:
   - "7316"
   KeyRange: 3.3
   KeyCooldown: 35
-  ZoneRadius: 8
-  ArrestSeconds: 5
-  BaitSeconds: 25
-  BaitCooldown: 6
   NoticeSeconds: 2.5
   ReachSeconds: 0.45
   RaiseCamera: 0.3
@@ -59,6 +57,11 @@ MonoBehaviour:
   FlashSize: 0.43
   FlashRange: 5.5
   FlashIntensity: 1.65
+  BirdsVolume: 0.38
+  FireVolume: 0.72
+  DropsVolume: 0.85
+  FireRange: 13
+  DropsRange: 11
   HearingRange: 28
   StepLength: 1.15
   TwitchInterval: 1.2
@@ -69,8 +72,4 @@ MonoBehaviour:
   DoorRoomReach: 2.95
   DoorClearance: 0.08
   CountdownSeconds: 3
-  FlyReach: 1.55
-  FlyRespawnSeconds: 14
-  FlyHintDistance: 18
   FlyViewDistance: 34
-  FlyStrikeSeconds: 0.3
