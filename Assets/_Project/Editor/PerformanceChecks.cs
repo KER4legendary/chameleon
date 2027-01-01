@@ -59,7 +59,7 @@ namespace Chameleon.EditorTools
             Check(gait.Landing == 0, "capture interrupts flight " + fps);
             gait.Step(cfg, input, dt);
             gait.Step(cfg, new MotionInput { Mask = 1 }, dt);
-            Check(gait.Landing == 0, "shelter interrupts flight " + fps);
+            Check(gait.Landing == 0, "surface cling interrupts flight " + fps);
         }
 
         [MenuItem("Chameleon/Camp/Check character motion")]
@@ -116,9 +116,13 @@ namespace Chameleon.EditorTools
                 foreach (int carry in new[] { 0, 1 })
                 {
                     var grip = HunterView.Grip(phase, aspect, 0, carry, .06f);
-                    Vector3 rim = grip.position + grip.rotation * Vector3.forward * .65f;
-                    Check(Vector3.Dot(grip.rotation * Vector3.up, Vector3.up) > .94f &&
-                        rim.z > grip.position.z + .58f && rim.y < -.12f, "forward and upright hoop");
+                    var shaft = grip.rotation * Vector3.forward;
+                    var opening = grip.rotation * Vector3.up;
+                    Vector3 rim = grip.position + shaft * HunterView.RimDistance;
+                    if (phase.Hit == 0)
+                        Check(shaft.y > .98f && opening.z > .97f && rim.y > 0, "upright, forward-facing net");
+                    else
+                        Check(rim.z > grip.position.z + .39f && Mathf.Abs(rim.x) < .07f, "stroke towards target");
                 }
                 var reserve = SprintReserve.Full;
                 reserve.Step(cfg, true, .5f);

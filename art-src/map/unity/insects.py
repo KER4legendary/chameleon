@@ -51,11 +51,7 @@ def script():
     m.ball((.104,-.041,0),(.119,.061,.012),'a0ece5',8,turn(-.37),glow=143)
     m.ball((.133,-.031,.006),(.069,.024,.009),'ecffff',8,turn(-.28),glow=195)
     u.asset('FlyWing',m)
-    m=Mesh()
-    m.beam((0,0,0),(0,1,0),.018,'ee5772',.012,n=7)
-    m.ball((0,1,0),(.033,.035,.033),'ff95a0',8)
-    u.asset('TongueTip',m)
     return u.script('Camouflage/FlyHunt',
         '  _body: '+u.assets['MeadowFly']+'\n  _wing: '+u.assets['FlyWing']+
-        '\n  _tongue: '+u.assets['TongueTip']+'\n  _paint: '+u.material('Paint')+
+        '\n  _paint: '+u.material('Paint')+
         '\n  _spots:\n'+''.join('  - '+u.vec(p)+'\n' for p in perches()))

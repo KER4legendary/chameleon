@@ -7,14 +7,18 @@ from village import box_collider, FRONT, BEAM, IRON, GOLD
 import unity_scene as u
 
 
-# Clear, level spots shared by the safe and the clue board. Both face local -Z in Unity.
+# Clear, level spots shared by the phone, safe and clue board. All face local -Z in Unity.
 EVIDENCE_SPOTS = [
     ('Cabin', 4.85, 25.2, 70),
     ('West tent', -19, 12, 24),
-    ('Old oak', -35.5, 5, 58),
+    ('Old oak', -33.6, 4.1, 58),
     ('Green tent', 9.7, 4.5, 80),
     ('Ridge', 22, 15, -45),
-    ('South tent', 13.8, -24, 35),
+    ('South clearing', 13.8, -24, 35),
+    ('West bank', -17, -9, -35),
+    ('East hill', 34, 16, -25),
+    ('Pines', 40, -19, -45),
+    ('North woods', -22, 25, 30),
 ]
 
 
@@ -68,26 +72,12 @@ def add_world():
         f.box((s*.39,0,.015),(.14,.81,.19),IRON)
     f.box((0,-.642,1.83),(.25,.041,.065),IRON)
     place('Evidence','Fridge',-3.98,23.76,f,angle=-12,collider=box_collider(1.2,1.24,2.1))
-    for i,(x,z,yaw,base,trim) in enumerate([(-19,16,24,'a44232','edaf63'),(6,6,-29,'387a6d','edd69b'),
-                                             (13,-20,42,'bd8736','773727')]):
+    for i,(x,z,yaw,base,trim) in enumerate([(-19,16,24,'a44232','edaf63'),(6,6,-29,'387a6d','edd69b')]):
         place('Canvas',f'CanvasTent{i+1}',x,z,tent(base,trim),yaw,collider=[
             ((s*1.384,0,.999),(1.07,3.79,2.1)) for s in (-1,1)]+[((0,1.78,1),(3.8,.17,2.1))])
-    m=Mesh()
-    for i in range(60):
-        a,b=i*tau/60,(i+.72)*tau/60
-        def p(t):
-            dx,dz=8*cos(t),8*sin(t)
-            return (dx,dz,height(dx,dz+18)+.115)
-        m.beam(p(a),p(b),.069,'53ddfc' if i%2 else 'fff0b0',n=6,glow=228)
-    place('Evidence','Police ring',0,18,m,z=0,shadows=False)
-    m=Mesh()
-    m.beam((0,0,.03),(0,0,.96),.11,BEAM)
-    m.profile((0,0,.94),[(0,.33),(.16,.29),(.34,.14),(.48,.27)],GOLD)
-    m.ball((0,0,1.79),(.34,.31,.414),'ffbc30',12,glow=180)
-    for s in (-1,1):
-        m.ball((.37*s,0,1.97),(.27,.066,.36),'ecffd6',10,turn(0,s*.69),glow=120)
-        m.ball((.157*s,-.239,1.86),(.14,.105,.15),IRON)
-    place('Evidence','Golden bait',-2,18,m,shadows=False)
+    # Keep existing scene file IDs stable when adding the four outlying markers.
+    for label,x,z,yaw in EVIDENCE_SPOTS[6:]:
+        place('Evidence spots','Spot '+label,x,z,angle=yaw)
     for name in ['Apple','Carrot','Bread']:
         m=Mesh()
         if name=='Apple':
@@ -104,7 +94,7 @@ def add_world():
 
 
 def evidence():
-    for label,x,z,yaw in EVIDENCE_SPOTS:
+    for label,x,z,yaw in EVIDENCE_SPOTS[:6]:
         place('Evidence spots','Spot '+label,x,z,angle=yaw)
     board=Mesh()
     board.box((0,0,.68),(.18,.18,1.56),BEAM,.025)
@@ -129,8 +119,13 @@ def sound_fields():
     def clip(name):
         return u.ref(u.P/'Audio'/(name+'.wav'),8300000,3)
     steps = ['Steps', 'StepDirt', 'StepLeaves', 'StepTrail']
-    cues = ['Shutter','Deposit','Key','Food','Siren','Knock','Safe','Launch','Explosion','CabinHinge','NetSnap']
+    cues = ['Shutter','Key','Siren','Safe','CabinHinge','NetSnap']
     return f"""  _music: {u.ref(u.P/'Audio'/'Grove.ogg',8300000,3)}
+  _birds: {u.ref(u.P/'Audio'/'ForestBirds.ogg',8300000,3)}
+  _fire: {u.ref(u.P/'Audio'/'Fireplace.ogg',8300000,3)}
+  _water: {u.ref(u.P/'Audio'/'MineDrops.ogg',8300000,3)}
+  _campfire: {tr('Campfire')}
+  _mine: {tr('Mine')}
   _twitch: {clip('Twitch')}
   _jump: {clip('Jump')}
   _landing: {clip('Landing')}
@@ -140,8 +135,19 @@ def sound_fields():
 """+''.join('  - '+clip(name)+'\n' for name in steps)+'  _cues:\n'+''.join('  - '+clip(name)+'\n' for name in cues)
 
 
+def world():
+    import placement
+    from sites import SITES
+    fields=placement.fields()
+    for k,names in [('_fixtures',['Wardrobe panel','Letter drawer 0','Letter drawer 1','Letter drawer 2','Sliding sash','Kitchen shutter']),
+                    ('_hands',['Minute','Hour']),('_sites',SITES)]:
+        fields+='  '+k+':\n'+''.join('  - '+tr(name)+'\n' for name in names)
+    fields+='  _lights:\n'+''.join('  - '+u.local(row[-1]+2)+'\n' for row in u.nodes if row[1] in ('Opaline pendant','Desk lamp'))
+    return u.script('Camp/CampWorld',fields)
+
+
 def scripts():
-    import book, effects
+    import effects
     import insects
     spots=''.join('  - '+tr('Spot '+label)+'\n' for label,*_ in EVIDENCE_SPOTS)
     fields=f"""  _events: {config('CaptureEvents')}
@@ -149,10 +155,8 @@ def scripts():
   _safe: {tr('Safe')}
   _clue: {tr('Clue board')}
   _evidenceSpots:
-{spots}  _mail: {tr('Police mailbox')}
+{spots}  _phone: {tr('Police phone')}
   _van: {tr('Overgrown van')}
-  _zone: {tr('Police ring')}
-  _lure: {tr('Golden bait')}
 """
     controls=f"""  _feed: {config('RoundFeed')}
   _camera: {{fileID: 1707069598}}
@@ -160,7 +164,7 @@ def scripts():
     return [u.script('Core/RoundDirector',fields),u.script('Core/RoundClient',controls),
             u.script('UI/RoundHud','  _feed: '+config('RoundFeed')+'\n'),u.script('Camp/CampSound',sound_fields()),
             u.script('Core/LobbySync',''),
-            u.script('Camp/CabinDoor',f"  _hinge: {tr('Cabin Door')}\n"),insects.script(),book.world(),effects.script()]
+            u.script('Camp/CabinDoor',f"  _hinge: {tr('Cabin Door')}\n"),insects.script(),world(),effects.script()]
 
 
 def scenes():

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Chameleon.Evidence;
 using Chameleon.Poacher;
 using Unity.Netcode;
@@ -11,19 +12,17 @@ namespace Chameleon.Core
     {
         [SerializeField] private RoundConfig _config;
         [SerializeField] private CaptureEvents _events;
-        [SerializeField] private Transform _safe, _clue, _mail, _van, _zone, _lure;
+        [SerializeField] private Transform _safe, _clue, _phone, _van;
         [SerializeField] private Transform[] _evidenceSpots;
-        private readonly NetworkVariable<RoundState> _state = new NetworkVariable<RoundState>();
-        private NetworkList<Contribution> _files;
-        private readonly System.Collections.Generic.HashSet<ulong> _caught = new System.Collections.Generic.HashSet<ulong>();
+        private RoundState _authority, _placed;
+        private readonly Dictionary<ulong, Contribution> _files = new();
+        private readonly HashSet<ulong> _caught = new();
         private bool _resultsVisible;
-        private static int _previousPair = -1, _previousSafeSpot = -1, _previousClueSpot = -1;
+        private static int _previousPair = -1, _previousSafeSpot = -1, _previousClueSpot = -1, _previousPhoneSpot = -1;
         private Vector3 _parked;
         private readonly Transform[] _passengers = new Transform[Chameleon.Cage.Prisoners.Capacity];
         private Chameleon.Cage.Cage _cell;
         private LobbySync _room;
-        internal Chameleon.Camouflage.FlyHunt Flies { get; private set; }
-        internal Camouflage.ObjectReservations Reservations { get; } = new();
         internal Chameleon.Camp.WorldEffects Effects { get; private set; }
         internal Chameleon.Camp.CampWorld World { get; private set; }
         private Chameleon.Camp.CabinDoor _door;
@@ -32,19 +31,33 @@ namespace Chameleon.Core
         internal void DoorSound(Vector3 origin) => CueRpc(CampCue.CabinHinge, origin, 0);
         internal bool Multiplayer => _room && !_room.Practice;
         internal string NameOf(ulong id) => _room ? _room.State.NameOf(id) : $"Игрок {id + 1}";
-        public RoundState State => _state.Value;
+        internal PlayerCapture LocalPlayer
+        {
+            get
+            {
+                if (_events.Players.TryGetValue(NetworkManager.LocalClientId, out var actor)) return actor;
+                var hunter = _events.Hunter;
+                return hunter && hunter.IsOwner && hunter.NetworkObject.IsPlayerObject ? hunter.Movement.Capture : null;
+            }
+        }
+
+        public RoundState State
+        {
+            get
+            {
+                if (IsServer) return _authority;
+                var local = IsSpawned ? LocalPlayer : null;
+                return local ? local.Report.Round : default;
+            }
+        }
         public bool Ended => State.Phase == RoundPhase.Results;
         public bool Departing => Ended && State.Result != RoundResult.Arrest;
-        public bool Suspicious => State.Phase == RoundPhase.Finale && State.BaitUntil > Now;
-        public bool Guarded => State.Phase != RoundPhase.Lobby && !Ended && RoundRules.Guarded(State, Now, _config);
         public Transform Passenger(int slot) => slot < 0 || slot >= _passengers.Length ? _van : _passengers[slot];
         internal RoundConfig Config => _config;
         internal CaptureEvents Actors => _events;
-        internal Transform Mail => _mail;
+        internal Transform Phone => _phone;
         internal Transform Safe => _safe;
         internal Transform Clue => _clue;
-        internal Transform Zone => _zone;
-        internal NetworkList<Contribution> Scores => _files;
         internal double Now => NetworkManager.ServerTime.Time;
         internal event Action<ulong, Response, int> Feedback;
         internal event Action<CampCue, Vector3, int> Sound;
@@ -52,13 +65,11 @@ namespace Chameleon.Core
 
         private void Awake()
         {
-            _files = new NetworkList<Contribution>();
             _cell = GetComponent<Chameleon.Cage.Cage>();
             _room = GetComponent<LobbySync>();
             Effects = GetComponent<Chameleon.Camp.WorldEffects>();
             World = GetComponent<Chameleon.Camp.CampWorld>();
             _door = GetComponent<Chameleon.Camp.CabinDoor>();
-            Flies = GetComponent<Chameleon.Camouflage.FlyHunt>();
             _parked = _van.position;
             for (int i = 0; i < _passengers.Length; ++i)
             {
@@ -67,7 +78,6 @@ namespace Chameleon.Core
                 place.localPosition = new Vector3(-1.85f + (i / 2) * 1.15f, 1.1f, i % 2 == 0 ? -.57f : .57f);
                 _passengers[i] = place;
             }
-            _zone.localScale = new Vector3(_config.ZoneRadius / 8f, 1, _config.ZoneRadius / 8f);
             PlaceEvidence(default, default);
             RenderObjects(default, 0);
         }
@@ -77,23 +87,20 @@ namespace Chameleon.Core
             _events.Round = this;
             if (IsServer)
             {
-                _state.Value = default;
+                _authority = default;
                 _files.Clear();
                 _caught.Clear();
                 _events.OnCaught += OnCatch;
                 _events.OnFreed += OnRelease;
                 NetworkManager.OnClientDisconnectCallback += OnLeft;
             }
-            _state.OnValueChanged += PlaceEvidence;
-            PlaceEvidence(default, State);
             RenderObjects(State, Now);
         }
 
         public override void OnNetworkDespawn()
         {
             ClearMasks();
-            _state.OnValueChanged -= PlaceEvidence;
-            PlaceEvidence(State, default);
+            _authority = default;
             _events.OnCaught -= OnCatch;
             _events.OnFreed -= OnRelease;
             if (NetworkManager) NetworkManager.OnClientDisconnectCallback -= OnLeft;
@@ -110,9 +117,8 @@ namespace Chameleon.Core
             _cell.ResetSeats();
             if (World) World.ResetWorld();
             if (_door) _door.ResetForLobby();
-            if (Flies) Flies.ResetForLobby();
             _files.Clear();
-            _state.Value = default;
+            _authority = default;
             _events.Close();
         }
 
@@ -122,42 +128,50 @@ namespace Chameleon.Core
             if (active)
             {
                 if (before.Phase != RoundPhase.Lobby && before.SafeSpot == after.SafeSpot &&
-                    before.ClueSpot == after.ClueSpot) return;
+                    before.ClueSpot == after.ClueSpot && before.PhoneSpot == after.PhoneSpot) return;
                 var safe = _evidenceSpots[after.SafeSpot];
                 var clue = _evidenceSpots[after.ClueSpot];
+                var phone = _evidenceSpots[after.PhoneSpot];
+                _phone.SetPositionAndRotation(phone.position, phone.rotation);
                 _safe.SetPositionAndRotation(safe.position, safe.rotation);
                 _clue.SetPositionAndRotation(clue.position, clue.rotation);
             }
             _safe.gameObject.SetActive(active);
             _clue.gameObject.SetActive(active);
+            _phone.gameObject.SetActive(active);
         }
 
         private void RenderObjects(RoundState s, double now)
         {
+            if (!_placed.Equals(s))
+            {
+                PlaceEvidence(_placed, s);
+                _placed = s;
+            }
             bool results = s.Phase == RoundPhase.Results;
             if (results && !_resultsVisible) _events.Close();
             _resultsVisible = results;
-            bool finale = s.Phase == RoundPhase.Finale;
-            if (_zone.gameObject.activeSelf != finale) _zone.gameObject.SetActive(finale);
-            bool show = finale && s.BaitUntil > now;
-            if (_lure.gameObject.activeSelf != show) _lure.gameObject.SetActive(show);
             float departure = s.Phase == RoundPhase.Results && s.Result != RoundResult.Arrest
                 ? Mathf.Clamp01((float)(now - s.Finish) / _config.DriveSeconds) : 0;
             _van.position = _parked + _van.right * (_config.DriveDistance * departure * departure);
         }
 
-        internal int FileIndex(ulong id)
+        private void Publish(RoundState state)
         {
-            for (int i = 0; i < _files.Count; ++i) if (_files[i].Owner == id) return i;
-            return -1;
-        }
+            RoundRules.Step(ref state, _config, Now);
+            _authority = state;
+            var hunter = _events.Hunter;
+            if (hunter && hunter.IsSpawned && hunter.NetworkObject.IsPlayerObject)
+                hunter.Movement.Capture.Report = new RoundReport { Round = state.ForRole(true) };
 
-        private int Register(ulong id)
-        {
-            int index = FileIndex(id);
-            if (index >= 0) return index;
-            _files.Add(new Contribution { Owner = id });
-            return _files.Count - 1;
+            var report = new RoundReport { Round = state.ForRole(false) };
+            foreach (var file in _files.Values)
+                report.Team.Add(new TeamEntry { Owner = file.Owner, Pocket = file.Pocket });
+            foreach (var actor in _events.Players.Values)
+            {
+                if (!actor || !actor.IsSpawned || !_files.TryGetValue(actor.ActorId, out report.Local)) continue;
+                actor.Report = report;
+            }
         }
 
         private void OnRelease(ulong id) => _caught.Remove(id);
@@ -169,33 +183,25 @@ namespace Chameleon.Core
                 actor.State != PlayerCaptureState.Caught ||
                 !RoundRules.ScoreCapture(ref state, Now, _config, _caught, id, !actor.NetworkObject.IsPlayerObject)) return;
             CueRpc(CampCue.NetSnap, actor.Center, 0);
-            if (!actor.NetworkObject.IsPlayerObject)
+            if (_files.TryGetValue(id, out var file))
             {
-                _state.Value = state;
-                if (Ended) FinishRound();
-                return;
+                int seized = CaseLedger.Confiscate(ref file, ref state);
+                _files[id] = file;
+                if (seized > 0) actor.FeedbackRpc(Response.Confiscated, seized);
             }
-            int index = Register(id);
-            var file = _files[index];
-            int seized = CaseLedger.Confiscate(ref file, ref state);
-            _state.Value = state;
-            _files[index] = file;
+            Publish(state);
             if (Ended) FinishRound();
-            if (seized > 0) FeedbackRpc(id, Response.Confiscated, seized);
         }
 
         private void OnLeft(ulong id)
         {
             if (!IsSpawned || !IsServer || Ended) return;
             OnRelease(id);
-            int index = FileIndex(id);
-            if (index < 0) return;
-            var file = _files[index];
+            if (!_files.TryGetValue(id, out var file)) return;
+            _files.Remove(id);
             var state = State;
             CaseLedger.Confiscate(ref file, ref state);
-            _state.Value = state;
-            if (file.Delivered == 0) _files.RemoveAt(index);
-            else _files[index] = file;
+            Publish(state);
         }
 
         private void Update()
@@ -216,16 +222,21 @@ namespace Chameleon.Core
                 _previousPair = RoundRules.PickIndex(_config.Codes.Length, _previousPair);
                 _previousSafeSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousSafeSpot);
                 _previousClueSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousClueSpot, _previousSafeSpot);
+                _previousPhoneSpot = RoundRules.PickIndex(_evidenceSpots.Length, _previousPhoneSpot,
+                    _previousSafeSpot, _previousClueSpot);
                 if (World) World.Begin();
-                state = RoundRules.Begin(Now, _previousPair, _config, _previousSafeSpot, _previousClueSpot);
+                state = RoundRules.Begin(Now, _previousPair, _previousSafeSpot, _previousClueSpot, _previousPhoneSpot);
             }
+            bool joined = false;
             foreach (var actor in _events.Players.Values)
-                if (actor && actor.IsSpawned) Register(actor.OwnerClientId);
-            Vector3 position = hunter.transform.position;
-            RoundRules.Step(ref state, _config, Now, Inside(position),
-                Near(position, _mail, _config.MailboxRadius));
+            {
+                if (!actor || !actor.IsSpawned || _files.ContainsKey(actor.ActorId)) continue;
+                _files.Add(actor.ActorId, new Contribution { Owner = actor.ActorId });
+                joined = true;
+            }
+            RoundRules.Step(ref state, _config, Now);
             if (Multiplayer) RoundRules.CheckCage(ref state, Now, _events.Players.Count, _cell.Count);
-            if (!state.Equals(State)) _state.Value = state;
+            if (joined || !state.Equals(State)) Publish(state);
             if (Ended) FinishRound();
         }
 
@@ -234,24 +245,16 @@ namespace Chameleon.Core
             if (IsServer)
                 foreach (var actor in _events.Players.Values)
                     if (actor && actor.IsSpawned && actor.Mask) actor.Mask.ForceNormal();
-            Reservations.Clear();
         }
 
         private void FinishRound()
         {
             ClearMasks();
-            CueRpc(CampCue.Siren, _zone.position, 0);
+            if (State.Result == RoundResult.Arrest) CueRpc(CampCue.Siren, _phone.position, 0);
         }
 
         internal static bool Near(Vector3 position, Transform point, float range) =>
             (position - point.position).sqrMagnitude <= range * range;
-
-        internal bool Inside(Vector3 position)
-        {
-            var delta = position - _zone.position;
-            delta.y = 0;
-            return delta.sqrMagnitude <= _config.ZoneRadius * _config.ZoneRadius;
-        }
 
         internal bool Reach(PlayerCapture actor, Transform target, float distance)
         {
@@ -279,14 +282,14 @@ namespace Chameleon.Core
             return visible ? value : 0;
         }
 
-        private bool Photo(PlayerCapture actor, int sequence, Vector3 aim, ref Contribution file)
+        private bool Photo(PlayerCapture actor, int sequence, Vector3 aim, ref Contribution file, ref RoundState state)
         {
             if (file.CameraReady > Now || !_events.Hunter ||
                 !(aim.sqrMagnitude > .98f && aim.sqrMagnitude < 1.02f)) return false;
             int points = Preview(actor, aim, out _);
-            if (!CaseLedger.Photograph(ref file, sequence, points, Now, _config)) return false;
+            if (!CaseLedger.Photograph(ref file, ref state, sequence, points, Now, _config)) return false;
             actor.Movement.Gesture(true, aim);
-            FeedbackRpc(actor.OwnerClientId, points > 0 ? Response.Photo : Response.Miss, points);
+            actor.FeedbackRpc(points > 0 ? Response.Photo : Response.Miss, points);
             return true;
         }
 
@@ -297,24 +300,24 @@ namespace Chameleon.Core
                 current != actor) return;
             ulong id = actor.OwnerClientId;
             if (!actor.IsFree || actor.Mask.Immobilized) return;
-            int index = Register(id);
-            var file = _files[index];
+            if (!_files.TryGetValue(id, out var file)) return;
             var state = State;
             int amount = 0;
             Response response;
             switch (action)
             {
                 case RoundCommand.Photograph:
-                    if (state.Phase != RoundPhase.CaseBuilding || !Photo(actor, value, aim, ref file)) return;
-                    _files[index] = file;
+                    if (!Photo(actor, value, aim, ref file, ref state)) return;
+                    _files[id] = file;
+                    Publish(state);
                     return;
-                case RoundCommand.Submit:
-                    if (!Reach(actor, _mail, _config.Reach)) return;
-                    amount = file.Pocket;
-                    if (!CaseLedger.Submit(ref file, ref state, _config.Goal)) return;
-                    response = Response.Submitted;
-                    CueRpc(state.Phase == RoundPhase.Finale ? CampCue.Siren : CampCue.Deposit, _mail.position, 0);
-                    break;
+                case RoundCommand.CallPolice:
+                    if (!Reach(actor, _phone, _config.Reach) ||
+                        !RoundRules.CallPolice(ref state, Now, _config, id)) return;
+                    actor.Movement.Gesture(false, default);
+                    Publish(state);
+                    FinishRound();
+                    return;
                 case RoundCommand.Safe:
                     if (!Reach(actor, _safe, _config.Reach) || value < 0 || value > 9999 || Now < file.SafeReady) return;
                     int before = file.Pocket;
@@ -331,24 +334,15 @@ namespace Chameleon.Core
                     response = Response.Freed;
                     CueRpc(CampCue.Key, transform.position, 0);
                     break;
-                case RoundCommand.Bait:
-                    if (!Inside(actor.transform.position) || !RoundRules.Lure(ref state, Now, _config)) return;
-                    response = Response.Bait;
-                    CueRpc(CampCue.Knock, _lure.position, 0);
-                    break;
                 default: return;
             }
-            _files[index] = file;
-            if (!state.Equals(State)) _state.Value = state;
+            _files[id] = file;
+            Publish(state);
             actor.Movement.Gesture(false, default);
-            FeedbackRpc(id, response, amount);
+            actor.FeedbackRpc(response, amount);
         }
 
-        [Rpc(SendTo.ClientsAndHost)]
-        private void FeedbackRpc(ulong id, Response response, int amount)
-        {
-            if (NetworkManager.LocalClientId == id) Feedback?.Invoke(id, response, amount);
-        }
+        internal void Notify(ulong id, Response response, int amount) => Feedback?.Invoke(id, response, amount);
 
         [Rpc(SendTo.ClientsAndHost)]
         private void CueRpc(CampCue cue, Vector3 origin, int variant) => Sound?.Invoke(cue, origin, variant);

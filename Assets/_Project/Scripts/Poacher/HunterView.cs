@@ -11,7 +11,7 @@ namespace Chameleon.Poacher
         private readonly Renderer[] _body;
         private readonly ShadowCastingMode[] _shadows;
         private readonly Collider[] _walls = new Collider[16];
-        private float _inspect, _place, _carry, _clearance = 1;
+        private float _place, _carry, _clearance = 1;
 
         internal HunterView(PoacherController owner)
         {
@@ -32,16 +32,26 @@ namespace Chameleon.Poacher
         }
 
         internal const float MinimumDepth = .12f;
-        internal const float GripSpacing = .24f;
+        internal const float GripSpacing = .16f;
+        internal const float RimDistance = .54f;
 
-        // Both models share one rigid grip frame. Local +Z is the shaft, +Y the hoop normal.
         internal static Pose Grip(SwingPose swing, float aspect, float use, float carry, float bob)
         {
             float width = Mathf.Clamp(aspect / 1.45f, .52f, 1);
-            var position = new Vector3(width * (.265f - .075f * swing.Hit + .024f * swing.Draw),
-                Mathf.Min(-.215f, -.242f + bob - .035f * carry - .042f * use),
-                .525f + .146f * swing.Hit - .064f * swing.Draw + .035f * use);
+            var position = new Vector3(width * (.32f - .12f * swing.Hit + .035f * swing.Draw),
+                -.30f + bob * .45f - .035f * carry - .042f * use,
+                .68f + .135f * swing.Hit - .025f * swing.Draw + .035f * use);
             return new Pose(position, swing.GripRotation(carry, use));
+        }
+
+        // Gloves stay locked to the wood. Each sleeve follows its own wrist from below the frame.
+        internal static void Sleeve(Vector3 grip, Quaternion rotation, int side, out Pose pose, out Vector3 stretch)
+        {
+            var elbow = new Vector3(.375f * side, -.435f, .255f);
+            var wrist = grip + rotation * new Vector3(-side * .075f, -.066f, -.03f);
+            var forearm = wrist - elbow;
+            pose = new Pose(elbow, Quaternion.LookRotation(forearm, Vector3.up));
+            stretch = new Vector3(1, 1, forearm.magnitude);
         }
 
         internal void Draw(Camera camera)
@@ -53,24 +63,27 @@ namespace Chameleon.Poacher
             var art = round.Effects;
             var cfg = _owner.Config;
             float ease = 1 - Mathf.Exp(-Time.deltaTime * cfg.PoseResponse);
-            _inspect = Mathf.Lerp(_inspect, _owner.Action == CaptureAction.Inspect ? 1 : 0, ease);
             _place = Mathf.Lerp(_place, _owner.Action == CaptureAction.Place ? 1 : 0, ease);
             _carry = Mathf.Lerp(_carry, _owner.Carrying ? 1 : 0, ease);
             var swing = _owner.SwingPose;
             var stride = player.Stride.Motion;
             float sway = .017f * Mathf.Sin(stride.Phase * 2 * Mathf.PI) * stride.Weight;
             float bounce = .046f * stride.Airborne - .058f * stride.Landing;
-            float use = Mathf.Max(_inspect, Mathf.Max(_place, player.Stride.ReachWeight));
+            float use = Mathf.Max(_place, player.Stride.ReachWeight);
             var pose = Grip(swing, camera.aspect, use, _carry, sway + bounce);
             Quaternion grip = pose.rotation;
             Vector3 right = pose.position;
             Vector3 left = right + grip * (Vector3.forward * GripSpacing);
 
+            Sleeve(right, grip, 1, out var rightArm, out var rightScale);
+            Sleeve(left, grip, -1, out var leftArm, out var leftScale);
             // Include the complete motion envelope at this pose, from the camera to the rim.
             // A central ray misses door frames and the side of the hoop at oblique angles.
             var bounds = new Bounds(Vector3.zero, Vector3.zero);
-            Include(ref bounds, art.Glove.bounds, left, grip);
-            Include(ref bounds, art.HandNet.bounds, right, grip);
+            Include(ref bounds, art.Sleeve.bounds, leftArm.position, leftArm.rotation, leftScale);
+            Include(ref bounds, art.Sleeve.bounds, rightArm.position, rightArm.rotation, rightScale);
+            Include(ref bounds, art.Glove.bounds, left, grip, Vector3.one);
+            Include(ref bounds, art.HandNet.bounds, right, grip, Vector3.one);
             // The camera is inside the envelope. Smaller scales are wholly inside the tested box.
             // Pull in immediately, ease out only after there is room for the entire rig.
             float minimum = cfg.NearPlane / MinimumDepth;
@@ -82,25 +95,27 @@ namespace Chameleon.Poacher
             }
             _clearance = Mathf.Min(scale, Mathf.Lerp(_clearance, scale, ease));
             var draw = new RenderParams(art.Paint) { camera = camera, shadowCastingMode = ShadowCastingMode.Off };
-            void Hand(Mesh mesh, Vector3 point, Quaternion rotation)
+            void Part(Mesh mesh, Vector3 point, Quaternion rotation, Vector3 size)
             {
                 var t = camera.transform;
                 var matrix = Matrix4x4.TRS(t.TransformPoint(point * _clearance), t.rotation * rotation,
-                    Vector3.one * _clearance);
+                    size * _clearance);
                 Graphics.RenderMesh(draw, mesh, 0, matrix);
             }
-            Hand(art.Glove, left, grip);
-            Hand(art.HandNet, right, grip);
+            Part(art.Sleeve, leftArm.position, leftArm.rotation, leftScale);
+            Part(art.Sleeve, rightArm.position, rightArm.rotation, rightScale);
+            Part(art.Glove, left, grip, Vector3.one);
+            Part(art.HandNet, right, grip, Vector3.one);
         }
 
-        private static void Include(ref Bounds bounds, Bounds mesh, Vector3 at, Quaternion rotation)
+        private static void Include(ref Bounds bounds, Bounds mesh, Vector3 at, Quaternion rotation, Vector3 size)
         {
             Vector3 half = mesh.extents;
             for (int i = 0; i < 8; ++i)
             {
                 var corner = new Vector3((i & 1) == 0 ? half.x : -half.x,
                     (i & 2) == 0 ? half.y : -half.y, (i & 4) == 0 ? half.z : -half.z);
-                bounds.Encapsulate(at + rotation * (mesh.center + corner));
+                bounds.Encapsulate(at + rotation * Vector3.Scale(mesh.center + corner, size));
             }
         }
 

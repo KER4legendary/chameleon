@@ -25,7 +25,7 @@ namespace Chameleon.Players
         public bool CancelMaskPressed => !Suspended && _cancelMask.WasPressedThisFrame();
         public bool HoldEyesHeld => !Suspended && _holdEyes.IsPressed();
         public bool JumpPressed => !Suspended && _jump.WasPressedThisFrame();
-        public bool BreathHeld(bool sheltered) => !Suspended && (_holdBreath.IsPressed() || sheltered && _jump.IsPressed());
+        public bool BreathHeld => !Suspended && _holdBreath.IsPressed();
 
         public ChameleonInput()
         {

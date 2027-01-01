@@ -575,15 +575,15 @@ namespace Chameleon.Core
         {
             Text(26, 103, 372, _hunter ? "ОХОТНИК" : "ХАМЕЛЕОН", Leaf, true);
             Text(26, 132, 372, _practice ? "Тренировка" : _manager.IsHost ? $"Хост   /   UDP {_activePort}" : _endpoint, Muted);
-            if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска    V   Прижаться    Q   Поза", Leaf);
+            if (Camp && !_hunter) Text(26, 154, 372, "C   Окраска    ЛКМ / V   Прилипнуть    Q   Поза", Leaf);
             Text(26, 178, 372, "WASD  Ходьба   Shift  Бег   Пробел  Прыжок   Мышь  Обзор", Cream);
-            Text(26, 208, 372, _hunter ? "ЛКМ   Замах       ПКМ   Осмотр" : "ЛКМ   Укрытие / пипетка    E   Выйти", Cream);
-            Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Выглянуть     Ctrl   Дыхание", Cream);
+            Text(26, 208, 372, _hunter ? "ЛКМ   Замах сачком" : Camp ? "ЛКМ   Пипетка    V / E   Отлипнуть" : "ЛКМ   Маскировка    E   Отмена", Cream);
+            Text(26, 238, 372, _hunter ? "F   Посадить в клетку" : "ПКМ   Фиксация глаз     Ctrl   Дыхание", Cream);
             if (Camp) Text(26, 268, 372, _hunter ? "G   Дверь дома" :
                 "X Фото   R Улики и ключ   G Дверь   H Предметы", Cream);
             if (Camp) Text(26, 289, 372, _hunter ?
                 (_practice ? "Вид от первого лица   •   Тренировка" : "Цель   •   Все в клетке или 250 очков") :
-                "400 в ящик   •   Затем приманка и арест", Leaf);
+                "Соберите улики   •   R у телефона вызовет копов", Leaf);
             if (Button(new Rect(26, 317, 372, 43), "Продолжить", true)) SetMenu(false);
             if (_front != null && Button(new Rect(26,370,372,43),"Настройки")) _pauseSettings = true;
             if (Room.CanRematch && Button(new Rect(26, 423, 372, 43), "Вернуть всех в лобби")) Room.Send(LobbyCommand.Rematch);

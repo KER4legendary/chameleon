@@ -39,28 +39,18 @@ namespace Chameleon.EditorTools
         {
             var world = root.GetComponent<CampWorld>();
             var effects = root.GetComponent<WorldEffects>();
-            foreach (string field in new[] { "_photoBody", "_flash", "_glove", "_handNet" })
+            foreach (string field in new[] { "_photoBody", "_flash", "_glove", "_sleeve", "_handNet" })
                 Link<Mesh>(effects, field);
             Links(world, "_sites", 8);
             Links(world, "_fixtures", 6);
             Links(world, "_hands", 2);
             Links(world, "_lights", 2);
             Links(effects, "_bits", 10);
-            Links(effects, "_sounds", 19);
             Link<Material>(effects, "_paint");
-            var book = Link<PropBook>(world, "_book");
             var targets = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MaskTarget>(true)).ToArray();
-            if (targets.Length != 298 || book.Rules.Length != 85 ||
-                book.Rules.Any(r => r.Sockets == null || r.Sockets.Length == 0 ||
-                    r.Sockets.Any(s => s.Direction.sqrMagnitude < .9f || s.Radius <= 0 ||
-                        s.Spacing < 2*s.Radius || s.Extension <= 0 || s.HeightLimit < s.Position.y)))
-                throw new InvalidOperationException("Invalid shelter catalogue or observation points.");
-            foreach (var target in targets)
-            {
-                int index = Field(target, "_rule").intValue;
-                if ((uint)index >= book.Rules.Length || book.Rules[index].Name != target.DisplayName)
-                    throw new InvalidOperationException("PropBook label mismatch at " + target.name);
-            }
+            if (targets.Length != 298 || targets.Select(t => t.DisplayName).Distinct().Count() != 85 ||
+                targets.Select(t => t.TargetId).Distinct().Count() != targets.Length || targets.Any(t => !t.IsConfigured))
+                throw new InvalidOperationException("Invalid scenery labels, materials or IDs.");
             var groups = Field(world, "_groups");
             var shuffled = new System.Collections.Generic.HashSet<MaskTarget>();
             for (int i = 0; i < groups.arraySize; i++)
@@ -95,13 +85,13 @@ namespace Chameleon.EditorTools
             var config = Link<RoundConfig>(root, "_config");
             if (config.Questions.Length != 3 || config.Answers.Length != 3 || config.Codes.Length != 3 ||
                 config.Codes.Distinct().Count() != 3 || config.Codes.Any(s => s.Length != 4 || !s.All(char.IsDigit)) ||
-                config.ArrestSeconds >= config.BaitSeconds)
-                throw new InvalidOperationException("Check clue pairs or arrest timing.");
-            foreach (string key in new[] { "_safe", "_clue", "_van", "_mail", "_zone", "_lure" })
+                config.Goal <= 0 || config.Reach <= 0)
+                throw new InvalidOperationException("Check clue pairs and call requirements.");
+            foreach (string key in new[] { "_safe", "_clue", "_van", "_phone" })
                 Link<Transform>(root, key);
             var spots = Field(root, "_evidenceSpots");
-            if (spots.arraySize < 3)
-                throw new InvalidOperationException("Need at least three spots to move both items each round.");
+            if (spots.arraySize < 4)
+                throw new InvalidOperationException("Need at least four spots to move all three items each round.");
             var markers = Enumerable.Range(0, spots.arraySize)
                 .Select(i => spots.GetArrayElementAtIndex(i).objectReferenceValue as Transform).ToArray();
             if (markers.Any(t => !t)) throw new InvalidOperationException("Missing evidence spot.");
@@ -114,8 +104,10 @@ namespace Chameleon.EditorTools
                 throw new InvalidOperationException("Missing release sites or traps.");
             Links(audio, "_cues", Enum.GetValues(typeof(CampCue)).Length);
             Links(audio, "_steps", 4);
-            foreach (string key in new[] { "_jump", "_landing", "_netSwipe", "_splash", "_twitch", "_music" })
+            foreach (string key in new[] { "_jump", "_landing", "_netSwipe", "_splash", "_twitch", "_music", "_birds", "_fire", "_water" })
                 Link<AudioClip>(audio, key);
+            Link<Transform>(audio, "_campfire");
+            Link<Transform>(audio, "_mine");
             Link<Camera>(client, "_camera");
             if (Link<CaptureEvents>(cell, "_events") != Link<CaptureEvents>(root, "_events") ||
                 Link<RoundFeed>(client, "_feed") != Link<RoundFeed>(root.GetComponent<RoundHud>(), "_feed"))

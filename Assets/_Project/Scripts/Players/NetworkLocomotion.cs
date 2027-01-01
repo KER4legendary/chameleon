@@ -13,7 +13,7 @@ namespace Chameleon.Players
 
         private PlayerCapture _capture;
         internal bool CurrentVersion => !_capture || _capture.ReleaseVersion == _motion.Value.ReleaseVersion;
-        private uint Visit => _capture && _capture.Mask ? _capture.Mask.Charge.Version : 0;
+        private uint Visit => _capture && _capture.Mask ? _capture.Mask.Attachment.Version : 0;
         private bool CanMove => (!_capture || _capture.IsFree && (!_capture.Mask || !_capture.Mask.Immobilized)) &&
             CurrentVersion && Visit == _motion.Value.VisitVersion;
         public LocomotionSnapshot Motion => CanMove && (!_capture || !_capture.RoundOver) ? _motion.Value : default;

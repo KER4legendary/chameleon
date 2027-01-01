@@ -8,9 +8,11 @@ namespace Chameleon.Poacher
     {
         public float Draw, Hit, Follow;
         private float _strikeAngle, _followAngle;
+        // Lift the shaft to vertical, then turn the opening 180° around it.
+        // Both views use this exact frame. The forward stroke brings the rim onto the reticle.
         internal Quaternion GripRotation(float carry, float use) =>
-            Quaternion.Euler(1 - 7 * Draw + _strikeAngle * Hit + _followAngle * Follow + 3 * carry + 5 * use,
-                -6 + 8 * Draw - 2 * Hit, -3 + 5 * Draw);
+            Quaternion.Euler(-90 - 5 * Draw + _strikeAngle * Hit + _followAngle * Follow + 8 * carry + 12 * use,
+                6 * Draw - 26 * Hit, 0) * Quaternion.AngleAxis(180, Vector3.forward);
 
         public static SwingPose Sample(float elapsed, NetSwingConfig cfg)
         {

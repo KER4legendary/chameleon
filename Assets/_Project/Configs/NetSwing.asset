@@ -15,7 +15,7 @@ MonoBehaviour:
   <Windup>k__BackingField: 0.6
   <Recovery>k__BackingField: 0.42
   <Cooldown>k__BackingField: 2
-  <SwingDegrees>k__BackingField: 3
+  <SwingDegrees>k__BackingField: 58
   <LiftDegrees>k__BackingField: 28
   <CancelResponse>k__BackingField: 19
   <FollowDegrees>k__BackingField: 4

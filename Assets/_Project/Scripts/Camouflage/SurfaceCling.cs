@@ -1,7 +1,25 @@
+using Unity.Netcode;
 using UnityEngine;
 
 namespace Chameleon.Camouflage
 {
+    // Contact, safe return and colour travel as one server-owned snapshot.
+    internal struct SurfaceAttachment : INetworkSerializeByMemcpy
+    {
+        internal uint Version;
+        internal CamoState Mode;
+        internal Vector3 Entry, Exit;
+        internal bool RestoreColor;
+        internal SurfaceCling Cling;
+
+        internal void Stop(bool voluntary)
+        {
+            Cling = default;
+            Mode = voluntary && RestoreColor ? CamoState.ColorCamouflage : CamoState.Normal;
+            RestoreColor = false;
+        }
+    }
+
     internal enum ClingPose : byte { Spread, Reach, Squat, Hug, Diagonal, Curl }
 
     // One immutable contact on stationary scenery. No ticking timers or RPC history needed by a new peer.

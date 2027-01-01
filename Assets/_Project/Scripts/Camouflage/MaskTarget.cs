@@ -9,28 +9,15 @@ namespace Chameleon.Camouflage
         [SerializeField] private ulong _targetId;
         [SerializeField] private Material _skinMaterial;
         [SerializeField] private string _displayName;
-        [SerializeField] private int _rule;
-        internal int RuleIndex => _rule;
-        internal MeshFilter[] Parts { get; private set; }
-        internal MeshRenderer[] Renderers { get; private set; }
-        internal Bounds LocalBounds { get; private set; }
         public ulong TargetId => _targetId;
         public Material SkinMaterial => _skinMaterial;
         public string DisplayName => string.IsNullOrWhiteSpace(_displayName) ? name : _displayName;
         public bool IsConfigured => _targetId != 0 && _skinMaterial;
 
-        public MeshFilter Shape { get; private set; }
         public MeshRenderer Paint { get; private set; }
-        internal bool HasShape => Shape && Shape.sharedMesh && Paint && Paint.sharedMaterial;
         private Collider _surface;
         internal Collider Surface => _surface;
         internal Collider[] Surfaces { get; private set; }
-        internal bool InReach(Vector3 origin, float distance)
-        {
-            if (!_surface || !_surface.enabled) return false;
-            return ClosestTo(origin, out var contact) && Vector3.Distance(origin, contact) <= distance;
-        }
-
         private bool ClosestTo(Vector3 origin, out Vector3 contact)
         {
             if (!(_surface is MeshCollider mesh) || mesh.convex)
@@ -72,70 +59,11 @@ namespace Chameleon.Camouflage
             return ClosestTo(high, out contact) && Clear(contact);
         }
 
-        private Vector3[] _sockets;
-
-        // Authored local points are projected onto the individual variant (logs, trees, rocks).
-        // Cache in local space so a new round can freely rotate, move and scale this item.
-        internal Vector3[] SocketPositions(EyeSocket[] sockets)
-        {
-            if (_sockets != null) return _sockets;
-            _sockets = new Vector3[sockets.Length];
-            Vector3[] vertices = Shape.sharedMesh.isReadable ? Shape.sharedMesh.vertices : null;
-            for (int i = 0; i < sockets.Length; i++)
-            {
-                var socket = sockets[i];
-                Vector3 axis = socket.Direction.normalized;
-                Vector3 point = socket.Position;
-                float distance = float.NegativeInfinity;
-                float closest = float.MaxValue;
-                Vector3 fallback = LocalBounds.ClosestPoint(point);
-                if (vertices != null)
-                {
-                    foreach (var v in vertices)
-                    {
-                        Vector3 local = transform.InverseTransformPoint(Shape.transform.TransformPoint(v));
-                        Vector3 delta = local - point;
-                        if (delta.sqrMagnitude < closest) { fallback = local; closest = delta.sqrMagnitude; }
-                        float depth = Vector3.Dot(delta, axis);
-                        if (depth > Mathf.Max(.21f, socket.Extension * 2) && socket.Style != PeekStyle.Side) continue;
-                        if (Vector3.ProjectOnPlane(delta, axis).sqrMagnitude < socket.Spacing * socket.Spacing)
-                            distance = Mathf.Max(distance, depth);
-                    }
-                }
-                _sockets[i] = float.IsNegativeInfinity(distance) ? fallback : point + axis*distance;
-            }
-            return _sockets;
-        }
-
         private void OnEnable()
         {
             _surface = GetComponent<Collider>();
             Surfaces = GetComponentsInChildren<Collider>();
-            Parts = GetComponentsInChildren<MeshFilter>();
-            Renderers = new MeshRenderer[Parts.Length];
-            Shape = null;
-            Paint = null;
-            var combined = new Bounds();
-            for (int i = 0; i < Parts.Length; i++)
-            {
-                var part = Parts[i];
-                var paint = Renderers[i] = part.GetComponent<MeshRenderer>();
-                if (!part.sharedMesh || !paint || !paint.enabled || !paint.sharedMaterial) continue;
-                Bounds b = part.sharedMesh.bounds;
-                if (!Shape)
-                {
-                    Shape = part;
-                    Paint = paint;
-                    combined = new Bounds(transform.InverseTransformPoint(part.transform.TransformPoint(b.center)), Vector3.zero);
-                }
-                for (int j = 0; j < 8; j++)
-                {
-                    Vector3 corner = b.center + Vector3.Scale(b.extents,
-                        new Vector3((j&1)==0 ? -1 : 1, (j&2)==0 ? -1 : 1, (j&4)==0 ? -1 : 1));
-                    combined.Encapsulate(transform.InverseTransformPoint(part.transform.TransformPoint(corner)));
-                }
-            }
-            LocalBounds = combined;
+            Paint = GetComponentInChildren<MeshRenderer>();
             if (Application.isPlaying) MaskTargetRegistry.Add(this);
         }
         private void OnDisable() { if (Application.isPlaying) MaskTargetRegistry.Remove(this); }

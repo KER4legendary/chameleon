@@ -35,10 +35,8 @@ namespace Chameleon.UI
             string action = _status.Action switch
             {
                 CaptureAction.Swing => "Замах",
-                CaptureAction.Inspect => "Осмотр укрытия",
                 CaptureAction.Place => "Посадка в клетку",
                 CaptureAction.Escape => "Сачок временно не действует",
-                CaptureAction.Reveal => "Тебя видно",
                 _ => null
             };
             if (action != null) return action;
@@ -46,9 +44,7 @@ namespace Chameleon.UI
             if (_status.Carrying)
                 return (_status.Prisoners >= Chameleon.Cage.Prisoners.Capacity ? "Клетка занята" : _status.InRange ? "Удерживай F для посадки" :
                     $"До клетки  {_status.CageDistance:0.0} м");
-            string net = _status.SwingCooldown > 0 ? "Сачок не готов" : "ЛКМ  Замах";
-            string inspect = _status.InspectCooldown > 0 ? "Осмотр недоступен" : "ПКМ  Осмотр";
-            return $"Удерживай    ·    {net}    /    {inspect}";
+            return _status.SwingCooldown > 0 ? "Сачок не готов" : "Удерживай ЛКМ для замаха";
         }
 
         private void OnGUI()
@@ -67,7 +63,7 @@ namespace Chameleon.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float x = Screen.width / scale * .5f;
             float y = Screen.height / scale - 76;
-            if (_status.Occupant != LobbyState.Nobody)
+            if (_status.Role == PlayerRole.Poacher && _status.Occupant != LobbyState.Nobody)
             {
                 var cell = new Rect(x - 138, 16, 276, 32);
                 BreathStyle.Panel(cell, BreathStyle.Pine, 11);
@@ -80,7 +76,7 @@ namespace Chameleon.UI
             {
                 var box = new Rect(x - 250, y, 500, 48);
                 BreathStyle.Panel(box, _status.Action == CaptureAction.None ? BreathStyle.Pine : BreathStyle.Shade, 14);
-                Color color = _status.State != PlayerCaptureState.Free || _status.Action == CaptureAction.Reveal ? Amber : Leaf;
+                Color color = _status.State != PlayerCaptureState.Free ? Amber : Leaf;
                 _message.normal.textColor = color;
                 GUI.Label(box, BreathStyle.Fit(_message,text,472), _message);
                 if (_status.Duration > 0)

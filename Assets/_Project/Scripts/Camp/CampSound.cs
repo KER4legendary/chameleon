@@ -10,6 +10,9 @@ namespace Chameleon.Camp
     {
         [SerializeField] private AudioClip _music, _twitch, _jump, _landing, _splash, _netSwipe;
         [SerializeField] private AudioClip[] _steps, _cues;
+        [SerializeField] private AudioClip _birds, _fire, _water;
+        [SerializeField] private Transform _campfire, _mine;
+        private AudioSource _forest, _crackle, _drips;
         private RoundDirector _match;
         private AudioSource _track, _ui;
         private readonly AudioSource[] _pool = new AudioSource[14];
@@ -31,12 +34,26 @@ namespace Chameleon.Camp
             _track.loop = true;
             _track.volume = 0;
             _ui = Source(gameObject, false);
+            var cfg = _match.Config;
+            _forest = Loop(gameObject, _birds, cfg.BirdsVolume, 0);
+            _crackle = Loop(_campfire.gameObject, _fire, cfg.FireVolume, cfg.FireRange);
+            _drips = Loop(_mine.gameObject, _water, cfg.DropsVolume, cfg.DropsRange);
             for (int i = 0; i < _pool.Length; ++i)
             {
                 var sound = new GameObject("Camp voice " + i);
                 sound.transform.SetParent(transform, false);
                 _pool[i] = Source(sound, true);
             }
+        }
+
+        private AudioSource Loop(GameObject target, AudioClip clip, float volume, float range)
+        {
+            var loop = Source(target, range > 0);
+            loop.clip = clip;
+            loop.volume = volume;
+            loop.loop = true;
+            if (range > 0) loop.maxDistance = range;
+            return loop;
         }
 
         private AudioSource Source(GameObject target, bool spatial)
@@ -53,16 +70,24 @@ namespace Chameleon.Camp
 
         private void OnEnable() { _match.Sound += Cue; _match.Closed += Stop; }
         private void OnDisable() { _match.Sound -= Cue; _match.Closed -= Stop; Stop(); }
-        private void Stop()
+        private void StopLoops()
         {
             if (_track) { _track.Stop(); _track.volume = 0; }
+            if (_forest) _forest.Stop();
+            if (_crackle) _crackle.Stop();
+            if (_drips) _drips.Stop();
+        }
+
+        private void Stop()
+        {
+            StopLoops();
             if (_ui) _ui.Stop();
             foreach (var source in _pool) if (source) source.Stop();
             _beats.Clear();
             _swinging = false;
         }
 
-        internal void Play(AudioClip clip, Vector3 at, float volume, float pitch = 1)
+        private void Play(AudioClip clip, Vector3 at, float volume, float pitch = 1)
         {
             var source = _pool[_next++ % _pool.Length];
             source.transform.position = at;
@@ -120,19 +145,25 @@ namespace Chameleon.Camp
             if (!_match.IsSpawned || !_match.IsClient) return;
             if (_match.State.Phase == RoundPhase.Lobby)
             {
-                if (_track.isPlaying || _beats.Count > 0) Stop();
+                if (_track.isPlaying || _ui.isPlaying || _beats.Count > 0) Stop();
                 return;
             }
             if (!_match.Actors.Hunter) return;
-            if (_match.Ended) { if (_track.isPlaying) _track.Stop(); return; }
-            if (!_track.isPlaying) _track.Play();
+            if (_match.Ended) { if (_track.isPlaying) StopLoops(); return; }
+            if (!_track.isPlaying)
+            {
+                _track.Play();
+                _forest.Play();
+                _crackle.Play();
+                _drips.Play();
+            }
             var hunter = _match.Actors.Hunter;
             Foley(ulong.MaxValue, hunter.Movement, 1);
             // Hit rises on the forward stroke of the replicated swing, including misses.
             bool swinging = hunter.SwingPose.Hit > 0;
             if (swinging && !_swinging) Play(_netSwipe, hunter.Position, .68f);
             _swinging = swinging;
-            float risk = _match.Suspicious ? 1f : 0;
+            float risk = 0;
             foreach (var actor in _match.Actors.Players.Values)
             {
                 if (!actor || !actor.IsSpawned) continue;

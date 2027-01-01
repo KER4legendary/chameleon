@@ -33,39 +33,27 @@ namespace Chameleon.Camouflage
                 else if (input.MaskPressed) _camouflage.AimSurface(Camera.main, true);
                 return;
             }
-            if (_camouflage && _camouflage.IsProp)
-            {
-                if (input.CancelMaskPressed || input.MaskPressed) CancelPressed?.Invoke();
-                else
-                {
-                    _camouflage.RequestLook(input.HoldEyesHeld);
-                }
-                return;
-            }
             if (!_motor.enabled) return;
             if (input.HoldEyesHeld) _camouflage?.HoldEyes();
             if (!_config) return;
             if (input.CancelMaskPressed) { CancelPressed?.Invoke(); return; }
-            if (input.ClingPressed && _player.Capture && _player.Capture.Match)
+            if (_player.Capture && _player.Capture.Match)
             {
-                _camouflage.AimSurface(Camera.main, false);
+                if (input.ClingPressed || input.MaskPressed) _camouflage.AimSurface(Camera.main, false);
                 return;
             }
-            if (input.MaskPressed) PrimaryPressed?.Invoke(Pick(Camera.main, transform, _motor.bounds.center, _config,
-                _player.Capture && _player.Capture.Match));
+            if (input.MaskPressed) PrimaryPressed?.Invoke(Pick(Camera.main, transform, _motor.bounds.center, _config));
         }
 
-        public static MaskTarget Pick(Camera camera, Transform actor, Vector3 actorCenter, CamouflageConfig config, bool camp = false)
+        public static MaskTarget Pick(Camera camera, Transform actor, Vector3 actorCenter, CamouflageConfig config)
         {
             if (!camera || !config) return null;
             var ray = camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            var length = Vector3.Distance(ray.origin, actorCenter) +
-                (camp ? Mathf.Max(config.ObjectReach, config.AimDistance) : config.AimDistance);
+            var length = Vector3.Distance(ray.origin, actorCenter) + config.AimDistance;
             if (!FirstHit(ray, length, config.AimMask, actor, out var hit, out var target) || !target ||
                 !target.isActiveAndEnabled || !target.IsConfigured) return null;
             if (Application.isPlaying && (!MaskTargetRegistry.TryResolve(target.TargetId, out var resolved) || resolved != target))
                 return null;
-            if (camp) return ShelterAccess.Reach(target, actorCenter, actor, config.ObjectReach, out _) ? target : null;
             var delta = hit.point - actorCenter;
             var range = delta.magnitude;
             if (range > config.AimDistance) return null;

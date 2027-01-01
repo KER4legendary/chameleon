@@ -9,60 +9,42 @@ namespace Chameleon.Camouflage
     public sealed class CamouflageSkin : MonoBehaviour
     {
         [SerializeField] private Renderer[] _renderers;
+        // Only the legacy prop morph leaves the eye slots unchanged.
         [SerializeField] private Material[] _unmaskedMaterials;
         private ChameleonCamouflage _morph;
         private SkinBlendBinding _binding;
         private Material _mask;
         private bool _color;
-        private readonly WatchEyes _eyes = new();
-        private Transform _visual;
-        private bool[] _off;
         public float AppliedBlend { get; private set; }
 
         private void Awake() => _morph = GetComponent<ChameleonCamouflage>();
         private void LateUpdate()
         {
-            if (_morph.IsProp && MaskTargetRegistry.TryResolve(_morph.TargetId, out var prop))
-            {
-                HideInside(prop);
-                return;
-            }
-            RestoreBody();
-            if (_morph.IsSpawned && !_morph.Revealed && _morph.Actor && _morph.Actor.Match &&
+            if (_morph.IsSpawned && _morph.Actor && _morph.Actor.Match &&
                 _morph.Actor.IsFree && !_morph.Actor.RoundOver)
             {
                 if (_morph.IsClinging) _morph.Actor.Movement.Stride.PlantPaws(_morph);
                 var tint = _morph.IsClinging ? _morph.Cling.Dye : _morph.Tint;
                 float seconds = _morph.Config.ColorMode.Transition;
                 Color sample = tint.At(_morph.Now, seconds);
+                float closure = _morph.IsClinging ? _morph.Cling.Weight(_morph.Now, _morph.Config) : 0;
                 if (_morph.IsClinging && _morph.Cling.Releasing)
-                    sample.a *= _morph.Cling.Weight(_morph.Now, _morph.Config);
+                    sample.a *= closure;
                 if (sample.a > .001f)
                 {
                     if (!_color)
                     {
                         Restore();
-                        var paint = _morph.Config.BlendTemplate;
-                        _binding = new SkinBlendBinding(_renderers, paint, paint, _unmaskedMaterials);
+                        _binding = SkinBlendBinding.ForPigment(_renderers, _morph.Config.BlendTemplate, _unmaskedMaterials);
                         _color = true;
                     }
                     AppliedBlend = sample.a;
                     float progress = _morph.IsClinging ? 1 : Mathf.Clamp01((float)(_morph.Now-tint.EnabledAt) / seconds);
-                    _binding.SetPigment(sample, progress, transform.position.y);
+                    _binding.SetPigment(sample, progress, transform.position.y, closure);
                     return;
                 }
             }
             if (_color) Restore();
-            if (_morph.IsSpawned && _morph.Revealed)
-            {
-                if (_mask || _binding == null)
-                {
-                    Restore();
-                    var glow = _morph.Config.BlendTemplate;
-                    if (glow) _binding = new SkinBlendBinding(_renderers, glow, glow, _unmaskedMaterials, true);
-                }
-                return;
-            }
             if (!_morph.IsSpawned || _morph.State == CamoState.Normal ||
                 !MaskTargetRegistry.TryResolve(_morph.TargetId, out var target)) { Restore(); return; }
             var template = _morph.Config.BlendTemplate;
@@ -77,40 +59,8 @@ namespace Chameleon.Camouflage
             _binding.SetBlend(AppliedBlend);
         }
 
-        private void HideInside(MaskTarget prop)
-        {
-            if (!_visual)
-            {
-                Restore();
-                _visual = _morph.Visual;
-                _off ??= new bool[_renderers.Length];
-                for (int i = 0; i < _off.Length; i++) _off[i] = _renderers[i].forceRenderingOff;
-            }
-            var visit = _morph.Charge;
-            float size = visit.Body(_morph.Now, _morph.Config);
-            var feet = visit.Mode == CamoState.LeavingObject ? visit.Exit : visit.Entry;
-            var center = prop.transform.TransformPoint(prop.LocalBounds.center);
-            var inside = Vector3.MoveTowards(visit.Contact, center, .13f);
-            _visual.position = Vector3.Lerp(inside, feet, size);
-            _visual.localScale = Vector3.one * Mathf.Max(.001f, size);
-            for (int i = 0; i < _renderers.Length; i++)
-                _renderers[i].forceRenderingOff = _off[i] || size <= .001f;
-            AppliedBlend = 1 - size;
-            _eyes.Draw(_morph);
-        }
-
-        private void RestoreBody()
-        {
-            if (!_visual) return;
-            _visual.localScale = Vector3.one;
-            for (int i = 0; i < _renderers.Length; i++)
-                if (_renderers[i]) _renderers[i].forceRenderingOff = _off[i];
-            _visual = null;
-        }
-
         private void Restore()
         {
-            RestoreBody();
             _binding?.Dispose();
             _binding = null; _color = false; _mask = null; AppliedBlend = 0f;
         }
@@ -122,8 +72,9 @@ namespace Chameleon.Camouflage
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), MaskMap = Shader.PropertyToID("_MaskMap");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), MaskColor = Shader.PropertyToID("_MaskColor");
         private static readonly int BaseST = Shader.PropertyToID("_BaseMap_ST"), MaskST = Shader.PropertyToID("_MaskMap_ST");
-        private static readonly int Blend = Shader.PropertyToID("_MorphBlend");
+        private static readonly int Blend = Shader.PropertyToID("_MorphBlend"), Adapt = Shader.PropertyToID("_Adapt");
         private readonly List<Part> _parts = new List<Part>();
+        private readonly List<(MaterialPropertyBlock Block, Color Open, Color Closed)> _eyes = new();
         private float _last = -1f;
 
         private sealed class Part
@@ -133,7 +84,7 @@ namespace Chameleon.Camouflage
             public MaterialPropertyBlock[] OriginalBlocks, Working;
         }
 
-        public SkinBlendBinding(Renderer[] renderers, Material template, Material mask, Material[] unmasked = null, bool reveal = false)
+        public SkinBlendBinding(Renderer[] renderers, Material template, Material mask, Material[] unmasked = null)
         {
             if (!template || !mask) throw new ArgumentNullException("A blend template and mask material are required.");
             if (renderers == null) return;
@@ -157,7 +108,6 @@ namespace Chameleon.Camouflage
                     work.SetTexture(BaseMap, baseTex); work.SetTexture(MaskMap, maskTex);
                     work.SetVector(BaseST, baseST); work.SetVector(MaskST, maskST);
                     work.SetFloat(Blend, 0f);
-                    work.SetFloat("_Reveal", reveal ? 1f : 0f);
                     part.Working[i] = work; swapped[i] = template;
                 }
                 renderer.sharedMaterials = swapped;
@@ -194,8 +144,30 @@ namespace Chameleon.Camouflage
             return null;
         }
 
-        public void SetPigment(Color color, float progress, float feet)
+        // The eye slots also draw the brows, nostrils, teeth and mouth outline. Include them
+        // in the dye. While closing, blend their source colour to the model's primary skin.
+        internal static SkinBlendBinding ForPigment(Renderer[] renderers, Material paint, Material[] eyes)
         {
+            var binding = new SkinBlendBinding(renderers, paint, paint);
+            if (eyes == null) return binding;
+            foreach (var part in binding._parts)
+            {
+                if (part.Working.Length == 0 || part.Working[0] == null) continue;
+                var skin = part.Working[0].GetColor(BaseColor);
+                for (int i = 0; i < part.Working.Length; ++i)
+                {
+                    var block = part.Working[i];
+                    if (block != null && Array.IndexOf(eyes, part.Originals[i]) >= 0)
+                        binding._eyes.Add((block, block.GetColor(BaseColor), skin));
+                }
+            }
+            return binding;
+        }
+
+        public void SetPigment(Color color, float progress, float feet, float closure = 0)
+        {
+            foreach (var eye in _eyes)
+                eye.Block.SetColor(BaseColor, Color.Lerp(eye.Open, eye.Closed, closure));
             foreach (var part in _parts)
             {
                 if (!part.Renderer) continue;
@@ -205,7 +177,7 @@ namespace Chameleon.Camouflage
                     if (block == null) continue;
                     block.SetColor(MaskColor, color);
                     block.SetFloat(Blend, color.a);
-                    block.SetVector("_Adapt", new Vector4(1, progress, feet, 0));
+                    block.SetVector(Adapt, new Vector4(1, progress, feet, closure));
                     part.Renderer.SetPropertyBlock(block, i);
                 }
             }
@@ -238,6 +210,7 @@ namespace Chameleon.Camouflage
                     if (part.Working[i] != null) part.Renderer.SetPropertyBlock(part.OriginalBlocks[i], i);
             }
             _parts.Clear();
+            _eyes.Clear();
         }
     }
 }

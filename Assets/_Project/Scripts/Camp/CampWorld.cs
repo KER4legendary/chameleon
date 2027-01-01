@@ -81,9 +81,7 @@ namespace Chameleon.Camp
         [SerializeField] private PropGroup[] _groups;
         [SerializeField] private Transform[] _fixtures, _hands, _sites;
         [SerializeField] private Light[] _lights;
-        [SerializeField] private PropBook _book;
         internal readonly SurfacePalette Palette = new();
-        internal PropBook Book => _book;
         internal Transform[] Sites => _sites;
         private readonly NetworkVariable<uint> _seed = new NetworkVariable<uint>();
         private readonly NetworkVariable<int> _switches = new NetworkVariable<int>();

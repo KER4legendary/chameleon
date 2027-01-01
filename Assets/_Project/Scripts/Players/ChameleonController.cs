@@ -70,8 +70,7 @@ namespace Chameleon.Players
         private Vector3 _horizontalVelocity;
         private JumpMotion _jump;
         internal PlayerCapture Capture => _capture;
-        internal bool Sheltered => _capture && _capture.Mask && _capture.Mask.IsProp;
-        internal bool HoldingBreath => _input?.BreathHeld(Sheltered) == true;
+        internal bool HoldingBreath => _input?.BreathHeld == true;
 
         private SprintReserve _reserve;
         public float Stamina => _reserve.Level;
@@ -206,7 +205,7 @@ namespace Chameleon.Players
                 return;
 
             var dt = Time.deltaTime;
-            if (!_motor.enabled || Sheltered || Riding)
+            if (!_motor.enabled || Riding)
             {
                 if (!_hunter) _reserve.Step(_config, false, dt);
                 if (_motor.enabled && Riding) Ride(dt);

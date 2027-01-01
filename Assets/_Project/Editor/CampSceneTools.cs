@@ -216,15 +216,14 @@ namespace Chameleon.EditorTools
             if (swarm.gameObject != room.gameObject || spots.arraySize != 50 ||
                 Enumerable.Range(0, spots.arraySize).Select(i => spots.GetArrayElementAtIndex(i).vector3Value)
                     .Distinct().Count() != spots.arraySize ||
-                new[] { "_body", "_wing", "_tongue", "_paint" }.Any(k => !flies.FindProperty(k).objectReferenceValue))
+                new[] { "_body", "_wing", "_paint" }.Any(k => !flies.FindProperty(k).objectReferenceValue))
                 throw new InvalidOperationException("Check fly perches, rendering and network object.");
             var camouflage = player.GetComponent<CamouflageAim>().Config;
-            if (!camouflage || camouflage.CapacitySeconds <= 0 || camouflage.SecondsPerFly <= 0 ||
-                !camouflage.ColorMode || !camouflage.EyeShell || !camouflage.EyePupil || !camouflage.EyeLid ||
-                !camouflage.BlendTemplate || !camouflage.BlendTemplate.HasProperty("_Adapt") ||
-                camouflage.ObjectReach <= 0 || camouflage.OpenSeconds <= 0 || camouflage.CloseSeconds <= 0 ||
+            if (!camouflage || !camouflage.ColorMode || !camouflage.BlendTemplate ||
+                !camouflage.BlendTemplate.HasProperty("_Adapt") || camouflage.SurfaceReach <= 0 ||
+                camouflage.DropperReach <= 0 || camouflage.PoseSeconds <= 0 ||
                 All<MaskTarget>().Any(t => !t.GetComponentInChildren<MeshFilter>() || !t.GetComponentInChildren<MeshRenderer>()))
-                throw new InvalidOperationException("Invalid disguise budget or missing shape.");
+                throw new InvalidOperationException("Invalid surface settings or missing shape.");
             CabinChecks.Validate();
             var door = All<CabinDoor>().Single();
             var hinge = new SerializedObject(door).FindProperty("_hinge").objectReferenceValue as Transform;
@@ -233,20 +232,21 @@ namespace Chameleon.EditorTools
                 || Mathf.Abs(leaf.center.x - leaf.size.x * .5f) > .001f || Mathf.Abs(leaf.center.z) > .001f)
                 throw new InvalidOperationException("Check the networked cabin door, pivot and collider.");
             var lamps = new SerializedObject(All<CampLighting>().Single()).FindProperty("_lamps");
-            if (lamps.arraySize != 8 || Enumerable.Range(0, lamps.arraySize)
+            if (lamps.arraySize != 7 || Enumerable.Range(0, lamps.arraySize)
                 .Select(i => lamps.GetArrayElementAtIndex(i).objectReferenceValue as Light)
-                .Where(light => light && light.type == LightType.Point && light.range > 0).Distinct().Count() != 8)
-                throw new InvalidOperationException("Assign eight distinct point lights to CampLighting.");
+                .Where(light => light && light.type == LightType.Point && light.range > 0).Distinct().Count() != 7)
+                throw new InvalidOperationException("Assign seven distinct point lights to CampLighting.");
             var network = All<NetworkManager>().Single().NetworkConfig;
             if (director.FindProperty("_room").objectReferenceValue != room ||
                 !room.GetComponent<NetworkObject>() || !room.GetComponent<Chameleon.Core.RoundDirector>() ||
-                !network.ConnectionApproval || network.ProtocolVersion != 18)
+                !network.ConnectionApproval || network.ProtocolVersion != 19)
                 throw new InvalidOperationException("Lobby, protocol or approval callback configuration missing.");
             ValidateVisual(player, director, "_chameleonVisual", 1);
             ValidateVisual(hunter.gameObject, director, "_poacherVisual", 2);
             var rig = player.GetComponent<ChameleonRig>();
             var skin = player.GetComponentInChildren<SkinnedMeshRenderer>();
-            if (!rig || !rig.IsValid() || !rig.Tongue || !skin.bones.Contains(rig.Tongue) || !skin.bones.Contains(rig.EyeL) || !skin.bones.Contains(rig.EyeR)
+            if (!rig || !rig.IsValid() || !rig.Tongue || !skin || !skin.sharedMesh ||
+                !skin.bones.Contains(rig.Tongue) || !skin.bones.Contains(rig.EyeL) || !skin.bones.Contains(rig.EyeR)
                 || rig.Tail.Any(t => !skin.bones.Contains(t)) || !skin.bones.Contains(rig.Torso)
                 || skin.sharedMaterials.Count(EyeTrackingSetup.IsAuthoredEyeMaterial) != 2)
                 throw new InvalidOperationException("Invalid chameleon bones or eye materials.");
@@ -254,9 +254,12 @@ namespace Chameleon.EditorTools
             var keep = mask.FindProperty("_unmaskedMaterials");
             var slots = mask.FindProperty("_renderers");
             if (slots.arraySize != 1 || slots.GetArrayElementAtIndex(0).objectReferenceValue != skin ||
+                !skin.sharedMaterial || EyeTrackingSetup.IsAuthoredEyeMaterial(skin.sharedMaterial) ||
+                skin.sharedMaterials.Length != skin.sharedMesh.subMeshCount || skin.sharedMaterials.Any(m => !m) ||
+                keep.arraySize != 2 ||
                 !skin.sharedMaterials.Where(EyeTrackingSetup.IsAuthoredEyeMaterial).All(m =>
                     Enumerable.Range(0, keep.arraySize).Any(i => keep.GetArrayElementAtIndex(i).objectReferenceValue == m)))
-                throw new InvalidOperationException("Mask must cover the body and leave both eye materials intact.");
+                throw new InvalidOperationException("Camp dye needs a primary skin, every submesh and both eye slots for lid closure.");
             var net = new SerializedObject(hunter.GetComponent<NetSwing>()).FindProperty("_net").objectReferenceValue as Transform;
             if (!net || net.name != "net_swing" || !net.parent || net.parent.name != "arm_R_hand"
                 || !hunter.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.bones.Contains(net)))

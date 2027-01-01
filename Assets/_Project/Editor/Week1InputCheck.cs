@@ -71,15 +71,15 @@ namespace Chameleon.EditorTools
                     throw new InvalidOperationException($"Action check failed: {input.Move}, {input.Sprint}, {input.Look}, {input.Zoom}");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
                 InputSystem.Update();
-                if (!input.JumpPressed || input.BreathHeld(false) || !input.BreathHeld(true))
-                    throw new InvalidOperationException("Space must jump outside and hold breath inside a shelter.");
+                if (!input.JumpPressed || input.BreathHeld)
+                    throw new InvalidOperationException("Space must only jump.");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.LeftCtrl));
                 InputSystem.Update();
-                if (!input.BreathHeld(false))
-                    throw new InvalidOperationException("Ctrl must hold breath outside a shelter.");
+                if (!input.BreathHeld)
+                    throw new InvalidOperationException("Ctrl must hold breath.");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 InputSystem.Update();
-                if (input.Move != Vector2.zero || input.Sprint || input.BreathHeld(true))
+                if (input.Move != Vector2.zero || input.Sprint || input.BreathHeld)
                     throw new InvalidOperationException("Actions did not return to neutral.");
                 Debug.Log("[Week 1] Movement, jump, breath, look, wheel, mask and release PASS.");
             }

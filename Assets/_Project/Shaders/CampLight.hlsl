@@ -4,8 +4,8 @@
 float _CampLighting;
 float4 _CabinEntry; // hinge world position, opening width
 float4 _CabinLeaf;  // XZ offset of the moving edge, height, unused
-float4 _CampPoints[8];
-float4 _CampTints[8];
+float4 _CampPoints[7];
+float4 _CampTints[7];
 float4 _PhotoBursts[5]; // One position and peak brightness per chameleon.
 float _PhotoCount, _PhotoFalloff;
 
@@ -69,7 +69,7 @@ half3 CampBounce(float3 p, half3 n, half room)
     if (room < 1)
     {
         half3 outside = CampLamp(0,p,n) + CampLamp(1,p,n);
-        outside += CampLamp(5,p,n) + CampLamp(6,p,n) + CampLamp(7,p,n);
+        outside += CampLamp(5,p,n) + CampLamp(6,p,n);
         warm += outside * (1 - room);
     }
     return warm;

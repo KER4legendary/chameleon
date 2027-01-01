@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[3]
 RATE=24000
 audio=ROOT/'Assets/_Project/Audio'
 rng=np.random.default_rng(413)
-names=['Shutter','Deposit','Key','Food','Siren','Knock','Safe','Launch','Explosion','Steps','Twitch','Pursuit','CabinHinge']
+names=['Shutter','Deposit','Key','Food','Knock','Safe','Launch','Explosion','Steps','Twitch','Pursuit','CabinHinge']
 
 
 def t(duration):
@@ -58,7 +58,7 @@ def generate():
     save('Launch',.35,[(0,tone(160,.22,3,1200)),(.03,hiss(.31,1700,6500,13))])
     save('Deposit',.85,[(i*.12,tone(f,.47),.55) for i,f in enumerate((392,493.88,587.33,783.99))])
     save('Food',.5,[(0,tone(552,.3,2,114)),(.26,tone(250,.2,3,660))])
-    save('Siren',1.64,[(i*.39,tone(550 if i%2 else 760,.42,1.3,585 if i%2 else 800),.53) for i in range(4)])
+    # Siren.wav is edited from CC0 field recordings by police_call.py.
     save('Explosion',1.08,[(0,tone(170,.6,5,29)),(0,hiss(1,40,1700,6),2.6),(.07,hiss(.68,700,4000,10))])
     pulse=[]
     for bar,root in enumerate([2,2,10,7,2,5,10,9]):
